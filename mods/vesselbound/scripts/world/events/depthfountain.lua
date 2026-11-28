@@ -1,7 +1,6 @@
---- Creates a Depth Fountain - simplified copy of DarkFountain.
---- Manual tiling instead of drawWrapped to avoid jitter on non-POT textures.
---- Bottom and edge are stretched horizontally with a pixelate shader.
---- Blue-purple palette, slowed animation, bottom uses same color as edge.
+
+
+
 ---@class DepthFountain : Event
 local DepthFountain, super = Class(Event, "depthfountain")
 
@@ -34,12 +33,12 @@ function DepthFountain:init(x, y, properties)
     self.bg_color = { 0, 0, 0 }
 
     self.palette = {
-        { 0x0E / 255, 0x2B / 255, 0xAD / 255 }, -- #0E2BAD синий
-        { 0x1A / 255, 0x3C / 255, 0xC3 / 255 }, -- #1A3CC3 синий
-        { 0x4B / 255, 0x2D / 255, 0xD8 / 255 }, -- #4B2DD8 сине-фиолетовый
-        { 0x6A / 255, 0x2D / 255, 0xD8 / 255 }, -- #6A2DD8 фиолетовый
-        { 0xA4 / 255, 0x6E / 255, 0xFC / 255 }, -- #A46EFC светлый фиолетовый
-        { 0x2D / 255, 0x0E / 255, 0xAD / 255 }, -- #2D0EAD тёмно-синий (замыкает цикл)
+        { 0x0E / 255, 0x2B / 255, 0xAD / 255 }, 
+        { 0x1A / 255, 0x3C / 255, 0xC3 / 255 }, 
+        { 0x4B / 255, 0x2D / 255, 0xD8 / 255 }, 
+        { 0x6A / 255, 0x2D / 255, 0xD8 / 255 }, 
+        { 0xA4 / 255, 0x6E / 255, 0xFC / 255 }, 
+        { 0x2D / 255, 0x0E / 255, 0xAD / 255 }, 
     }
 
     self.shift = 0

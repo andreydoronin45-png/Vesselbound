@@ -1,9 +1,9 @@
--- scripts/hooks/Game.lua
+
 local Game, super = HookSystem.hookScript(Game)
 
 function Game:load(...)
     super.load(self, ...)
-    -- Saved spell lists replace the defaults; restore Fireshock on old saves.
+
     local ralsei = self:getPartyMember("ralsei")
     if ralsei and not ralsei:hasSpell("fire_shock") then
         ralsei:addSpell("fire_shock")

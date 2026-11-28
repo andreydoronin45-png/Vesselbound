@@ -25,7 +25,7 @@
 ---@class ShatterUtils
 local ShatterUtils = {}
 
----cursed thing that basically just makes random if more than one value
+
 local function randomRange(value, default_min, default_max)
     if type(value) == "table" then
         return MathUtils.random(value[1] or default_min, value[2] or value[1] or default_max)
@@ -57,7 +57,7 @@ local function polygonContains(px, py, polygon)
         local x2, y2 = next_point[1], next_point[2]
         local cross = (px - x1) * (y2 - y1) - (py - y1) * (x2 - x1)
 
-        -- CollisionUtil's ray cast does not explicitly include boundaries so i get to do this abysmal dogshit
+
         if math.abs(cross) < 0.0001
             and px >= math.min(x1, x2) - 0.0001
             and px <= math.max(x1, x2) + 0.0001
@@ -122,7 +122,7 @@ local function generateRingedPolygons(width, height, count, center_x, center_y, 
 
     local polygons = {}
 
-    --  inner ring
+
     for i, point in ipairs(inner) do
         local next_point = inner[(i % #inner) + 1]
         table.insert(polygons, {
@@ -132,7 +132,7 @@ local function generateRingedPolygons(width, height, count, center_x, center_y, 
         })
     end
 
-    -- outer ring
+
     for i, point in ipairs(inner) do
         local next_i = (i % #inner) + 1
         local next_point = inner[next_i]
@@ -161,7 +161,7 @@ local function generateRingedPolygons(width, height, count, center_x, center_y, 
     return polygons
 end
 
--- kinda cursed and only useful for the arena shatter but whaateverrrr
+
 local function findSharpestVertex(polygon)
     local point_count = #polygon
     local sharpest_x, sharpest_y = polygon[1][1], polygon[1][2]
@@ -197,7 +197,7 @@ local function findSharpestVertex(polygon)
     return sharpest_x, sharpest_y
 end
 
----cause otherwise you could theoretically have like. tiny evil fuck you polygons
+
 local function rasterizeMasks(width, height, pixel_size, polygons)
     local masks = {}
     for i = 1, #polygons do
@@ -270,12 +270,7 @@ local function rasterizeMasks(width, height, pixel_size, polygons)
     return masks
 end
 
----Captures an Object's draw output and spawns a bunch of shards out of it.
----
----Because this captures `Object:drawSelf()` rather than reading a Sprite
----texture, it also works with procedural Objects such as Arena. Probably. Hopefully.
----
----example:    local shards = ShatterUtils.shatterObject(Game.battle.arena)
+
 ---@param source Object
 ---@param options? ShatterOptions
 ---@return ShatterShard[] shards

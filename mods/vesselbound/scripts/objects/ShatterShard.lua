@@ -1,6 +1,6 @@
----A shard from a captured source canvas and a pixel mask.
----
----`mask.runs` contains `{x, y, width, height}` rectangles in source coordinates
+
+
+
 ---@class ShatterShard : Object
 ---@field canvas love.Canvas
 ---@field mask ShatterMask
@@ -34,7 +34,7 @@ function ShatterShard:init(x, y, width, height, source, mask)
     self.canvas = love.graphics.newCanvas(bounds.width, bounds.height)
     self.canvas:setFilter("nearest", "nearest")
 
-    -- we bake the mask once cause otherwise we'd be redrawing it every frame for no reason (this is mildly cursed but its OK)
+
     love.graphics.push("all")
     Draw.pushCanvas(self.canvas, {clear = true, stencil = true})
     love.graphics.stencil(function()
