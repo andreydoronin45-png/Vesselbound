@@ -3,6 +3,7 @@
 
 mods/*
 !mods/example/
+!mods/vesselbound/
 
 build/
 output/

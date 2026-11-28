@@ -1,0 +1,12 @@
+{
+  "id": "playable_flowers",
+  "authors": [
+    "R_023",
+    "Sam Deluxe & FireRainV"
+  ],
+  "optionalDependencies": [
+    "moreparty"
+  ],
+  "version": "v0.5.0",
+  "engineVer": "v0.10.0"
+}

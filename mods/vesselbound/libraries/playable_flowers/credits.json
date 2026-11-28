@@ -1,0 +1,15 @@
+{
+    "id": "playable_flowers",
+
+    "authors": [
+        "R_023", //
+        
+        
+        "Sam Deluxe & FireRainV" // for Rude Modifier library
+    ],
+
+    "optionalDependencies": ["moreparty"],
+
+    "version": "v0.5.0", //current patch: new vessel stats and spells
+    "engineVer": "v0.10.0",
+}
