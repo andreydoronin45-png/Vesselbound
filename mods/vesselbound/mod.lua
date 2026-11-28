@@ -1,6 +1,6 @@
 function Mod:init()
 
-    Mod.logger = Logger("My Project", ConsoleFormats.GREEN)
+    Mod.logger = Logger("Vesselbound", ConsoleFormats.GREEN)
 
 
     Game:registerEvent("squeak", function(data)

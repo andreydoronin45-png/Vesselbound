@@ -60,34 +60,45 @@ end
 
 function KnightExplosionSlashes:chooseSlashPosition()
     local arena = Game.battle and Game.battle.arena
-    if not arena then return SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 end
+    if not arena then return SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, 0 end
     local cx, cy = arena:getCenter()
     local soul = Game.battle.soul
-    local x, y
-    for attempt = 1, 14 do
-        x = cx + love.math.random(-83, 83)
-        y = cy + love.math.random(-33, 33)
-
-        if not soul or math.abs(x - soul.x) >= 28 or attempt == 14 then break end
+    local best_x, best_y, best_angle, best_score
+    for attempt = 1, 60 do
+        local x = cx + love.math.random(-74, 74)
+        local y = cy + love.math.random(-36, 36)
+        local angle = math.rad(love.math.random(0, 120))
+        local score = 100
+        if soul then
+            score = math.abs((soul.x - x) * math.cos(angle)
+                + (soul.y - y) * math.sin(angle))
+        end
+        if self.last_slash_x then
+            local dx, dy = x - self.last_slash_x, y - self.last_slash_y
+            local separation = math.sqrt(dx * dx + dy * dy)
+            score = math.min(score, separation * 0.9)
+        end
+        if not best_score or score > best_score then
+            best_x, best_y, best_angle, best_score = x, y, angle, score
+        end
+        if score >= 48 then break end
     end
-    return x, y
+    self.last_slash_x, self.last_slash_y = best_x, best_y
+    return best_x, best_y, best_angle
 end
-
 
 function KnightExplosionSlashes:makeSlash()
     local arena = Game.battle and Game.battle.arena
     if not arena then return end
-    local x, y = self:chooseSlashPosition()
-    local rotation = math.rad(love.math.random(0, 120))
+    local x, y, rotation = self:chooseSlashPosition()
 
-    local warning = self:track(Sprite("bullets/explosion_warning", x, y))
+    local warning = self:track(Sprite("bullets/explosion_warm_warning", x, y))
     warning:setOrigin(0.5, 0.5)
     warning.layer = BATTLE_LAYERS["above_bullets"]
     warning.rotation = math.rad(60)
     warning:setScale(4, 0.8)
     arena.mask:addChild(warning)
     warning:setScreenPos(x, y)
-
 
     self.timer:tween(WARNING_TIME, warning, {rotation = rotation}, "out-quad")
     self.timer:tween(WARNING_FADE_TIME, warning, {alpha = 0}, "out-quad")
@@ -128,7 +139,8 @@ function KnightExplosionSlashes:activateSlash(x, y, rotation)
     Game.battle:shake(3, 0.1)
     Assets.playSound("knight_slash", 1.25, 0.9)
 
-    self:makeExplosion(x, y, rotation)
+    local burst_x, burst_y = slash:getRelativePos(13.5, 99, Game.battle)
+    self:makeExplosion(burst_x, burst_y, rotation)
     self.timer:after(0.5, function()
         if slash.parent then slash.damage = 0 end
     end)
@@ -143,23 +155,24 @@ function KnightExplosionSlashes:makeExplosion(x, y, rotation)
     local circle = self:spawnEffect("bullets/explosion_ball", x, y)
     circle:setScale(0)
     circle.alpha = 0.4
-    circle.color = {0, 0.1, 1}
+    circle.color = {1, 0.18, 0.04}
     drawAdditive(circle)
 
     local core = self:spawnEffect("bullets/explosion_ball", x, y)
     core:setScale(0)
     core.alpha = 1
+    core.color = {1, 0.77, 0.54}
 
     local glow = self:spawnEffect("effects/explosion_hazy_glow", x, y)
     glow:setScale(0)
     glow.alpha = 0.2
-    glow.color = {0, 0.1, 1}
+    glow.color = {1, 0.23, 0.06}
     drawAdditive(glow)
 
     local shine = self:spawnEffect("effects/explosion_vfx_shine", x, y)
     shine:setScale(0)
     shine.alpha = 0
-    shine.color = {0, 0.5, 1}
+    shine.color = {1, 0.47, 0.12}
     drawAdditive(shine)
 
     self.timer:tween(EXPLOSION_GROW, shine,
@@ -199,7 +212,7 @@ function KnightExplosionSlashes:makeExplosion(x, y, rotation)
             vortex:setScale(0.25)
             vortex.alpha = 0
             vortex.rotation = math.rad(math.random(90, 360))
-            vortex.color = {0, 0.1, 1}
+            vortex.color = {1, 0.20, 0.05}
             drawAdditive(vortex)
             self.timer:tween(0.1, vortex, {alpha = 0.25})
             self.timer:tween(0.15, vortex,
@@ -219,7 +232,7 @@ function KnightExplosionSlashes:makeExplosion(x, y, rotation)
             BATTLE_LAYERS["above_bullets"])
         crack:setScale(0.17)
         crack.rotation = math.rad(math.random(-360, 360))
-        crack.color = {0.2, 0, 1}
+        crack.color = {1, 0.20, 0.06}
         self.timer:after(1.5, function()
             self.timer:tween(1, crack, {color = {0, 0, 0}}, "linear", function()
                 if crack.parent then crack:remove() end
@@ -229,7 +242,7 @@ function KnightExplosionSlashes:makeExplosion(x, y, rotation)
         local glow2 = self:spawnEffect("effects/explosion_hazy_glow", x, y)
         glow2:setScale(0.8)
         glow2.alpha = 0.3
-        glow2.color = {0.2, 0.4, 1}
+        glow2.color = {1, 0.31, 0.09}
         drawAdditive(glow2)
         self.timer:tween(2, glow2,
             {scale_x = 1.9, scale_y = 1.9, alpha = 0}, "out-cubic", function()
@@ -239,7 +252,7 @@ function KnightExplosionSlashes:makeExplosion(x, y, rotation)
         if Game.battle.camera then Game.battle.camera:shake(3.5, 3.5, 0.5) end
 
         self.timer:tween(0.1, circle,
-            {scale_y = 2.25, scale_x = 2.25, color = {0, 0.7, 1}, alpha = 0.7},
+            {scale_y = 2.25, scale_x = 2.25, color = {1, 0.40, 0.10}, alpha = 0.7},
             "out-cubic", function()
                 self.timer:tween(0.1, circle,
                     {scale_y = 0, scale_x = 0}, "out-cubic", function()
@@ -249,7 +262,7 @@ function KnightExplosionSlashes:makeExplosion(x, y, rotation)
             end)
 
         self.timer:tween(0.1, glow,
-            {scale_y = 1.65, scale_x = 1.65, color = {0, 0.7, 1}, alpha = 0.6},
+            {scale_y = 1.65, scale_x = 1.65, color = {1, 0.31, 0.07}, alpha = 0.6},
             "out-cubic", function()
                 self.timer:tween(0.1, glow,
                     {scale_y = 0, scale_x = 0}, "out-cubic", function()
@@ -264,10 +277,10 @@ function KnightExplosionSlashes:makeExplosion(x, y, rotation)
                 ring:setScale(0)
                 ring.alpha = 0.7
                 ring.rotation = math.rad(math.random(-360, 360))
-                ring.color = {0, 1, 1}
+                ring.color = {1, 0.55, 0.20}
                 drawAdditive(ring)
                 self.timer:tween(1, ring,
-                    {scale_x = 1.6, scale_y = 1.6, color = {0, 0.4, 1}, alpha = 0},
+                    {scale_x = 1.6, scale_y = 1.6, color = {1, 0.22, 0.05}, alpha = 0},
                     "out-cubic", function()
                         if ring.parent then ring:remove() end
                     end)
@@ -353,7 +366,7 @@ function KnightExplosionSlashes:positionKrisForBarrage(number)
     local target_x = next_from_right and self.original_x
         or (2 * center_x - self.original_x + LEFT_POSITION_OFFSET)
     kris.x = target_x + (self.kris_on_left and RETURN_OFFSET or -RETURN_OFFSET)
-    kris.y = center_y + 28
+    kris.y = (number > #COUNTS) and self.original_y or (center_y + 28)
     self:setKrisPose("cyan_reappear")
     self:setKrisVisible(true)
     self.timer:tween(MOVE_TIME, kris, {x = target_x}, "out-quad")

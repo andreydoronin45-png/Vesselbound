@@ -15,6 +15,7 @@ function Knight:init()
 
     self.max_health = 7400
     self.health = self.max_health
+    self.tired_percentage = -1
     self.attack = 25
     self.defense = 25
     self.money = 100

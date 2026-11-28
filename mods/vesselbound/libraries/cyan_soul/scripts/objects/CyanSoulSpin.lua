@@ -44,19 +44,11 @@ function CyanSoulSpin:collectCutBullets(cut)
     Object.startCache()
     for _, bullet in ipairs(Game.stage:getObjects(Bullet)) do
         if bullet.parent and bullet.collider and bullet.cyan_knife_destroyable ~= false
-        and self.collider:meetsObject(bullet) then
+            and self.collider:meetsObject(bullet) then
             cut[bullet] = true
         end
     end
     Object.endCache()
-end
-
-function CyanSoulSpin:finishCuts(cut)
-    for bullet, _ in pairs(cut) do
-        if bullet.parent then
-            CyanSoulBreak.destroyBullet(self, bullet)
-        end
-    end
 end
 
 function CyanSoulSpin:cutSwept(from_rotation, to_rotation)
@@ -70,24 +62,14 @@ function CyanSoulSpin:cutSwept(from_rotation, to_rotation)
         self:collectCutBullets(cut)
     end
 
-    self:finishCuts(cut)
-    self:setTransformForSoulRotation(to_rotation)
-    self.last_cut_rotation = to_rotation
-end
-
-function CyanSoulSpin:cutFullSpinGrace()
-    if self.turns < 4 then return end
-
-    local cut = {}
-
-    for i = 0, self.grace_samples - 1 do
-        local rotation = self.start_rotation + ((math.pi * 2) * (i / self.grace_samples))
-        self:setTransformForSoulRotation(rotation)
-        self:collectCutBullets(cut)
+    for bullet in pairs(cut) do
+        if bullet.parent then
+            CyanSoulBreak.destroyBullet(self, bullet)
+        end
     end
 
-    self:finishCuts(cut)
-    self:setTransformForSoulRotation(self.end_rotation)
+    self:setTransformForSoulRotation(to_rotation)
+    self.last_cut_rotation = to_rotation
 end
 
 function CyanSoulSpin:syncToSoul(do_cut, rotation_override)
@@ -100,7 +82,7 @@ function CyanSoulSpin:syncToSoul(do_cut, rotation_override)
         soul_rotation = (self.soul and self.soul.current_rotation or self.start_rotation)
     end
 
-    if do_cut and not self.finishing then
+    if do_cut and not self.finishing and self.soul and self.soul.spinning then
         self:cutSwept(self.last_cut_rotation or soul_rotation, soul_rotation)
     else
         self:setTransformForSoulRotation(soul_rotation)
@@ -110,7 +92,6 @@ end
 function CyanSoulSpin:update()
     if self.finishing then
         self.finish_timer = self.finish_timer + DT
-        self:cutFullSpinGrace()
 
         if self.finish_timer >= self.finish_frame_time then
             self:remove()

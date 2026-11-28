@@ -9,9 +9,6 @@ function Bullet:init(...)
     super.init(self, ...)
 end
 
--- Arena-mask bullets use parent-local positions, while the SOUL uses battle
--- coordinates. Compare both in screen space so the barrier reaches the real
--- projectile location (especially Explosion Slashes and their stars).
 local function inAuraRange(bullet, soul, aura)
     if not aura or (aura.scale_x or 0) <= 0 or (aura.scale_y or 0) <= 0 then
         return false
@@ -29,21 +26,14 @@ function Bullet:update()
     local in_range = aura and inAuraRange(self, soul, aura)
 
     if soul and soul.cyan_active then
-        -- Cyan Patience should slow bullets *while* the aura is active,
-        -- rather than multiplying their speed once and setting a permanent flag.
-        -- Explosion Stars recalculate physics.speed every update, so the old
-        -- one-time reduction was immediately overwritten and became invisible.
         if in_range and soul.isPatienceActive and soul:isPatienceActive() then
             local physics = self.physics
             if physics then
-                -- Reduce speed only for this frame's actual physics movement.
-                -- Restore it afterwards so scripted speed curves, and bullets
-                -- leaving the barrier, retain their intended original values.
                 local speed = physics.speed
                 local speed_x = physics.speed_x
                 local speed_y = physics.speed_y
                 local gravity = physics.gravity
-                local factor = self.aqua_slow_factor or 0.5
+                local factor = 0.35
                 if speed ~= nil then physics.speed = speed * factor end
                 if speed_x ~= nil then physics.speed_x = speed_x * factor end
                 if speed_y ~= nil then physics.speed_y = speed_y * factor end
@@ -57,7 +47,6 @@ function Bullet:update()
             end
         end
     elseif in_range and not self.aqua_slowed then
-        -- Retain the playable_flowers Aqua SOUL's original one-time behavior.
         if self.physics.speed ~= nil then
             self.physics.speed = self.physics.speed * self.aqua_slow_factor
         end

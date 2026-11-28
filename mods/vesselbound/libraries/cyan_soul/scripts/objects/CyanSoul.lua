@@ -15,7 +15,6 @@ function CyanSoul:init(x, y, color)
     self.aqua_circle = aqua_circle(false, 0, 0)
     self:addChild(self.aqua_circle)
     self.custom_grazed = {}
-    self.spin_body_collider = CircleCollider(self, 0, 0, 14)
 
     self.facing = "down"
     self.facing_angle = math.pi / 2
@@ -106,7 +105,7 @@ function CyanSoul:doMovement()
     local spinning_now = self.spinning or (self.spin_visual and self.spin_visual.parent)
 
 
-    self.speed = spinning_now and 5 or (self:isPatienceActive() and 2.4 or 3.2)
+    self.speed = spinning_now and 5 or (self:isPatienceActive() and 2.8 or 3.2)
     super.doMovement(self)
     if self.spinning and self.spin_visual and self.spin_visual.parent then
         self.spin_visual:syncToSoul(true)
@@ -151,7 +150,9 @@ function CyanSoul:startSpin()
 
 
     if self.controls_locked or not self:isPatienceActive() then return false end
-    local turns = 8 
+    local barrier_scale = self.aqua_circle and self.aqua_circle.scale_x or 0
+    local barrier_fraction = Utils.clamp(barrier_scale / 2.5, 0, 1)
+    local turns = math.max(1, math.min(8, math.ceil(barrier_fraction * 8)))
 
     self.spinning = true
     self.patience_held = false
@@ -165,9 +166,9 @@ function CyanSoul:startSpin()
     elseif Input.down("left") then
         direction = 1
     end
-    self.spin_angle = direction * math.pi * 4
+    self.spin_angle = direction * (math.pi / 2) * turns
 
-    self.spin_duration = self.full_spin_duration
+    self.spin_duration = self.full_spin_duration * (turns / 8)
     self.current_rotation = self.spin_from_rotation
     self.sprite.rotation = self.spin_from_rotation
 
@@ -225,29 +226,11 @@ function CyanSoul:updateCharge()
 end
 
 function CyanSoul:onCollide(bullet)
-    if self.cyan_active and self.spinning and bullet.cyan_knife_destroyable ~= false then
-        CyanSoulBreak.destroyBullet(self.spin_visual or self, bullet)
+    if self.cyan_active and (self.spinning or
+        (self.spin_visual and self.spin_visual.parent)) then
         return
     end
     super.onCollide(self, bullet)
-end
-
-function CyanSoul:cutSpinBodyBullets()
-    if not self.cyan_active or not self.spinning or not Game.stage then return end
-
-    local cut = {}
-    Object.startCache()
-    for _, bullet in ipairs(Game.stage:getObjects(Bullet)) do
-        if bullet.parent and bullet.collider and bullet.cyan_knife_destroyable ~= false
-        and bullet:meetsCollider(self.spin_body_collider) then
-            cut[#cut + 1] = bullet
-        end
-    end
-    Object.endCache()
-
-    for _, bullet in ipairs(cut) do
-        CyanSoulBreak.destroyBullet(self.spin_visual or self, bullet)
-    end
 end
 
 function CyanSoul:update()
@@ -277,7 +260,7 @@ function CyanSoul:update()
 
         self.graze_collider.collidable = not spin_active
         if self:isPatienceActive() then
-            self.aqua_circle:grow(2)
+            self.aqua_circle:grow(2.5)
         else
             self.aqua_circle:shrink()
         end
@@ -290,7 +273,6 @@ function CyanSoul:update()
     end
 
     super.update(self)
-    self:cutSpinBodyBullets()
     if self.cyan_active and self.spin_visual and self.spin_visual.parent then
         self.afterimage_timer = self.afterimage_timer + DTMULT
         if self.afterimage_timer >= 2 then

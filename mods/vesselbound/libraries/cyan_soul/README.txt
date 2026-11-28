@@ -1,27 +1,20 @@
-CYAN SOUL LIBRARY 1.0.9 (Kristal v0.11.0-dev)
+CYAN SOUL — VESSELBOUND VERSION
 
-The library contains the cyan SOUL, spin, bullet break effect, sprites, and charge
-sound. Copy the cyan_soul folder into your mod's libraries folder.
+This is the cyan SOUL library used in Vesselbound, modified from the original cyan SOUL 1.0.9 library. The controls and spin behavior here are different from the original version.
 
 CONTROLS
-- Arrow keys: move the heart.
-- Movement speed relative to the red SOUL: 75% normally, 50% while Z is held,
-  125% during the spin and its brief recovery frame.
-- Hold Z, then release to spin. A tap below 25% charge does nothing.
-- Every spin starts with the knife pointing down. Hold Left on release to spin
-  clockwise (down, left, up, right), or Right to spin counterclockwise (down,
-  right, up, left). Without either, it spins clockwise.
-- The heart points down outside the spin; during the spin it rotates with
-  the knife and leaves a short afterimage trail.
-- Charge tiers: 25% = 90 degrees, 50% = 180 degrees,
-  75% = 270 degrees, 100% = 360 degrees.
+- Arrow keys: Move.
+- Normal movement: 80% of the standard SOUL speed.
+- Hold Z: Activate the Patience barrier. Nearby bullets move at 35% speed inside it, and the SOUL moves at 70% speed while holding Z.
+- The barrier grows to 2.5x size.
+- Release Z: Spin immediately. Spin strength depends on how far the barrier grew, from a 90-degree swipe up to 720 degrees (two full turns). No separate charge-up.
+- Normal grazing works without the barrier. Grazing is disabled during the spin and its recovery.
 
-BULLET BREAK
-- A spin destroys bullets it touches and releases three cyan TP pellets.
-  They scatter, leave afterimages, then fly to the TP bar.
-- While spinning, breakable bullets touching the SOUL's body are destroyed
-  without dealing damage. Unbreakable bullets still hurt.
-- Set bullet.cyan_knife_destroyable = false to prevent a bullet being cut.
-- Set bullet.cyan_tp_pellets to a number to override the default of three.
-- Events: onCyanSpin(soul, quarter_turns, spin_angle) and
-  onCyanKnifeCutBullet(spin, bullet).
+KNIFE AND BULLETS
+- The SOUL itself is invincible during the spin and recovery but does not destroy bullets on contact.
+- Only the knife's rotating hitbox can cut breakable bullets while actively spinning.
+- Cutting an Explosion Star produces one TP pellet worth 1 TP.
+- Explosion Stars cannot be cut inside 20 pixels of their spawn point or in the first 0.18 seconds.
+- Bullets can use cyan_knife_destroyable = false to prevent knife cutting and cyan_tp_pellets to control the pellet count.
+
+Spin timing, cutting, and Patience behavior are implemented in this project's cyan SOUL and bullet-hook scripts.
