@@ -20,15 +20,38 @@ function Knight:init()
     self.defense = 25
     self.money = 100
     self.spare_points = 20
-    self.waves = {"knight_explosion_slashes"}
+    self.waves = {"knight_explosion_slashes", "knight_fire_swing"}
     self.check = "AT 74 DF 25\n* Kris's soulless body, remade\n into a being of pure darkness."
     self.text = {"* The knight that makes\nwith blackened knife..."}
 
 
-    for _, sprite in ipairs({self.sprite, self.overlay_sprite}) do
-        if sprite then
-            sprite:addFX(OutlineFX({242/255, 101/255, 34/255, 0.5},
-                {thickness = 1}))
+    local sprite = self.sprite
+    if sprite then
+        local glow = Sprite("effects/knight_silhouette_glow/idle_1", 0, 0)
+        glow.layer = -1
+        glow.alpha = 0.95
+        sprite.draw_children_below = 0
+        sprite:addChild(glow)
+        function glow:draw()
+            local host = self.parent
+            local name = host and host.sprite
+            if name == "idle" then name = "idle_" .. tostring(host.frame or 1) end
+            if name then
+                local path = "effects/knight_silhouette_glow/" .. name
+                if self.current_glow ~= path then
+                    if Assets.getTexture(path) then
+                        self:setSprite(path)
+                        self.alpha = 0.95
+                    else
+                        self.alpha = 0
+                    end
+                    self.current_glow = path
+                end
+            end
+            local mode, alpha = love.graphics.getBlendMode()
+            love.graphics.setBlendMode("add", "alphamultiply")
+            Sprite.draw(self)
+            love.graphics.setBlendMode(mode, alpha)
         end
     end
 end
@@ -39,6 +62,7 @@ function Knight:update()
     local y = self.float_base_y + math.sin(self.float_time * 2.4) * 3
     self.sprite.y = y
     if self.overlay_sprite then self.overlay_sprite.y = y end
+
 
 end
 
