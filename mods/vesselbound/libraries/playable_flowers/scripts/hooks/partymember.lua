@@ -1,9 +1,9 @@
 local PartyMember, super = HookSystem.hookScript(PartyMember)
---this hook is about timed buffs logic
 
 
 
-function PartyMember:addStatBuff(stat, amount, max, turns) -- changed so addStatBuff supports temporary buffs per turns
+
+function PartyMember:addStatBuff(stat, amount, max, turns) 
 	local buffs = self:getStatBuffs()
 	local previous_amount = buffs[stat] or 0
 	super.addStatBuff(self, stat, amount, max)
@@ -20,8 +20,8 @@ function PartyMember:addStatBuff(stat, amount, max, turns) -- changed so addStat
 	end
 end
 
-function PartyMember:onTurnStart(battler) --counts down each turn
-	-- perseverance immediatelty runs out next turn
+function PartyMember:onTurnStart(battler) 
+	
 	if self.perseverance == true then
 		self.perseverance = false
 	end
@@ -39,7 +39,7 @@ function PartyMember:onTurnStart(battler) --counts down each turn
 				buffs[buff.stat] = (buffs[buff.stat] or 0) - buff.amount
 				if buffs[buff.stat] == 0 then
 					buffs[buff.stat] = nil
-                    --print(battler, "buffs has expired")
+                    
 				end
 				table.remove(timed_buffs, index)
                 
@@ -51,7 +51,7 @@ function PartyMember:onTurnStart(battler) --counts down each turn
 		end
 	end
 
-if self.regen then --regen health logic
+if self.regen then 
 	local regen = self.regen
 	if regen then
 		if regen.turns > 0  and Game.battle.turn_count >1 then
@@ -68,7 +68,7 @@ if self.regen then --regen health logic
 
 	end
 
-	local weapon = battler.chara:getWeapon() --Tough Gloves passive
+	local weapon = battler.chara:getWeapon() 
 	if weapon and weapon.id == "tough_gloves" and Game.battle.turn_count >1 then
 	Game:giveTension(10)
 	print("gainTP")
@@ -79,7 +79,7 @@ if self.regen then --regen health logic
 end
 
 
-function PartyMember:resetBuffs() --hooked so it can resets timed buffs table too
+function PartyMember:resetBuffs() 
 	self.timed_stat_buffs = nil
 	super.resetBuffs(self)
 end

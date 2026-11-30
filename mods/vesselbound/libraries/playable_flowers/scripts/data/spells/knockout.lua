@@ -3,29 +3,29 @@ local spell, super = Class(Spell, "knockout")
 function spell:init()
     super.init(self)
 
-    -- Display name
+    
     self.name = "Knockout"
-    -- Name displayed when cast (optional)
+    
     self.cast_name = nil
     self.cast_anim = nil
 
-    -- Battle description
+    
     self.effect = "Knockout\ndamage"
-    -- Menu description
+    
     self.description = "Knock the enemy out cold, Sparing them if they became TIRED. Damage depends on Attack"
 
-    -- TP cost
+    
     self.cost = 32
 
-    -- Target mode (ally, party, enemy, enemies, or none)
+    
     self.target = "enemy"
 
-    -- Tags that apply to this spell
+    
     self.tags = {"spare_tired", "damage"}
 end
 
 
---todo: animation, hitsound then knockout.
+
 function spell:onCast(user, target)
     local _, yellowhat_count = user.chara:checkArmor("yellowhat")
     local magic_part = user.chara:getStat("magic") * 3
@@ -49,15 +49,15 @@ function spell:onCast(user, target)
         Assets.playSound("saber3")
         wait(0.15)
         target:statusMessage("msg", "knockout", {255/255, 155/255, 75/255})
-        target:hurt(math.ceil(damage/8), user) -- deal less damage if already tired
+        target:hurt(math.ceil(damage/8), user) 
         Assets.playSound("snd_orange_knockout")
         wait(0.15)
         target:spare(true)
     else
-        Assets.playSound("snd_anime_punch") -- perfect punch!
+        Assets.playSound("snd_anime_punch") 
         wait(0.15)
         target:hurt(damage, user)
-        if target.tired == true then  --check again after damage
+        if target.tired == true then  
             target:move(0,-30, 1)
             target:statusMessage("msg", "knockout", {255/255, 155/255, 75/255})
             Assets.playSound("snd_orange_knockout")

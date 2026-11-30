@@ -6,7 +6,7 @@ function LightTransition:init(x, y, map)
 	self.circle = Assets.getTexture("ui/lightcircle")
 	self.pillar = Assets.getTexture("ui/lightpillar")
 
-    --self:setLayer(WORLD_LAYERS["top"] + 1)
+    
 	self.map = map
 
 
@@ -31,7 +31,7 @@ function LightTransition:init(x, y, map)
 	self.kris_only = true
 	self.ralsei_animation = true
 
-	-- cutscene
+	
 	self.cutsceneSettings = {
 		fake_layer = 500,
 		fake_speed_y = 3,
@@ -102,7 +102,7 @@ function LightTransition.cutscene(cutscene, self, player)
 	end
 	Assets.playSound("dtrans_lw")
 
-	-- kris
+	
 	kris.visible = false
 	local fakeKris = Sprite("party/kris/dark_transition/dark", kris.x - 29, kris.y - 86)
 	fakeKris.physics.speed_y = settings.fake_speed_y
@@ -110,7 +110,7 @@ function LightTransition.cutscene(cutscene, self, player)
 
 
 
-	--fakeKris:setOrigin(0.5, 0.5)
+	
 	fakeKris:setScale(2, 2)
 	fakeKris:play(1 / 15, true)
 
@@ -118,10 +118,10 @@ function LightTransition.cutscene(cutscene, self, player)
 
 	Game.world:addChild(fakeKris)
 
-	-- sus
+	
 	local fakeSusie
 
-	-- no
+	
 	local fakeNoelle
 
 
@@ -133,7 +133,7 @@ function LightTransition.cutscene(cutscene, self, player)
 		fakeSusie.physics.speed_y = settings.fake_speed_y
 		fakeSusie.physics.gravity = settings.fake_gravity
 
-		--fakeKris:setOrigin(0.5, 0.5)
+		
 		fakeSusie:setScale(2, 2)
 		fakeSusie:play(1 / 15, true)
 
@@ -155,7 +155,7 @@ function LightTransition.cutscene(cutscene, self, player)
 
 		Game.world:addChild(fakeNoelle)
 	end
-	--]]
+	
 
 	self:beforeFadeCallback()
 	cutscene:wait(cutscene:fadeOut(settings.fadeOut_speed, { color = { 1, 1, 1 } }))
@@ -174,7 +174,7 @@ function LightTransition.cutscene(cutscene, self, player)
 
 	cutscene:fadeIn(settings.fadeIn_speed, { color = { 1, 1, 1 } })
 
-	--self:afterEndCallback()
+	
 end
 
 function LightTransition:update()
@@ -185,7 +185,7 @@ function LightTransition:update()
 		local ox = self.x
 		local oy = self.y + self.height * .5
 
-		-- instance_create(random_range((x - (sprite_width / 2)), (x + (sprite_width / 2))), (y - random(sprite_height)), obj_dw_transition_particle)
+		
 		local particle = LightTransitionParticle(math.random((ox - (self.width * .75)), (ox + (self.width * .75))),
 			(oy - math.random(self.height + 240)))
 		self:addChild(particle)
@@ -220,14 +220,14 @@ function LightTransition:drawLight(moreAlpha)
 
 	for i = 1, 3 do
 		local sinoff = math.sin(((i * .25) + (self.pillarsiner / 10)))
-		-- draw_sprite_ext(sprite_index, 0, x, y, ((image_xscale - (0.3 * i)) + (sin(sinoff) * 0.1)), image_yscale, 0, c_white, ((((0.7 - alphadist) + (sin(sinoff) * 0.01)) + pillaralpha) / 2))
+		
 		love.graphics.push('all')
 
 		local alpha = ((((0.7 - alphadist) + (math.sin(sinoff) * 0.01)) + self.pillaralpha) / 2)
 		love.graphics.setColor(1, 1, 1, alpha + moreAlpha)
 		love.graphics.draw(self.circle, 0, 0, 0, ((2 - (0.3 * i)) + (math.sin(sinoff) * 0.1)), 1, ox, 0)
 
-		-- draw_sprite_ext(sprite_index, 1, x, y, ((pillarscale - (0.3 * i)) + (sin(sinoff) * 0.1)), image_yscale, 0, c_white, ((((0.4 - alphadist) + (sin(sinoff) * 0.01)) + pillaralpha) / 3))
+		
 		local alpha = ((((0.4 - alphadist) + (math.sin(sinoff) * 0.01)) + self.pillaralpha) / 3)
 		love.graphics.setColor(1, 1, 1, alpha + moreAlpha)
 		love.graphics.draw(self.pillar, 0, -240, 0, ((self.pillarscale - (0.3 * i)) + (math.sin(sinoff) * 0.1)), 1, ox,
@@ -249,10 +249,10 @@ function LightTransition:getLightAlpha()
 end
 
 function LightTransition:draw(moreAlpha)
-	-- love.graphics.push('all')
-	-- love.graphics.scale(1, 0.5)
-	-- self.collider:draw(1, 0, 0, 1)
-	-- love.graphics.pop()
+	
+	
+	
+	
 	super.draw(self)
 
 	self:drawLight(self:getLightAlpha())

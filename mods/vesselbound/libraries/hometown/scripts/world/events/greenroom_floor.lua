@@ -1,5 +1,5 @@
----@class GreenRoomFloor : Object
----@GreenRoomFloor fun(...) : Object
+
+
 local GreenRoomFloor, super = Class(Event)
 
 function GreenRoomFloor:init(data)

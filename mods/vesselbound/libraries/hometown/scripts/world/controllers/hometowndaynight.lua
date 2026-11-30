@@ -41,7 +41,7 @@ function HometownDayNight:postLoad()
             }
             self.callback:setLayer(WORLD_LAYERS["above_events"])
             Game.world:addChild(self.callback)
-            ---@type love.Shader
+            
             self.shader = BGPaletteFX(self.palette, self.night).shader
             if Game.world.map.image_layers["overlay"] then
                 Game.world.map.image_layers["overlay"].color = Utils.mergeColor(COLORS["black"], COLORS["navy"], 0.5)
@@ -49,46 +49,46 @@ function HometownDayNight:postLoad()
             end
         end
     end
--- <<<<<<< HEAD
---     if Game:getFlag("hometown_time", "day") == "night" then
---         for index, value in ipairs(Game.world.stage:getObjects(Object)) do
---             if value.day_mode or value.sunrise_mode or value.sunset_mode then
---                 value:remove()
---             end
---         end
---     else
---         for index, value in ipairs(Game.world.stage:getObjects(Object)) do
---             if value.night_mode then
---                 value:remove()
---             end
---             if Game:getFlag("hometown_time", "day") == "sunrise" and value.sunrise_mode then
---                 value:remove()
---             end
---             if Game:getFlag("hometown_time", "day") == "sunset" and value.sunset_mode then
---                 value:remove()
---             end
---         end
---     end
---     if Game.stage:hasWeather("rain") then
---         for index, value in ipairs(Game.world.stage:getObjects(Object)) do
---             if value.rain_mode == 0 then
---                 value:remove()
---             end
---         end
---     else
---         for index, value in ipairs(Game.world.stage:getObjects(Object)) do
---             if value.rain_mode == 1 then
---                 value:remove()
---             end
---         end
---     end
--- end
 
--- function HometownDayNight:postLoad()
---     super.postLoad(self)
---     self:setLayer(-10000)
---     self.done = true
--- =======
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     if Game:getFlag("hometown_time", "day") == "night" then
         for index, value in ipairs(Game.world.stage:getObjects(Object)) do
             if value.day_mode then
@@ -102,7 +102,7 @@ function HometownDayNight:postLoad()
             end
         end
     end
--- >>>>>>> 8c94661e (Finally, Church palette.)
+
 end
 
 function HometownDayNight:onRemove(parent)

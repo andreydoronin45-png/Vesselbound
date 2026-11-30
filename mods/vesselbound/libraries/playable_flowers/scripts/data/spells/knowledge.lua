@@ -5,24 +5,24 @@ local spell, super = Class(Spell, "knowledge")
 function spell:init()
     super.init(self)
 
-    -- Display name
+    
     self.name = "Knowledge"
-    -- Name displayed when cast (optional)
+    
     self.cast_name = nil
     self.cast_anim = "battle/spell_k"
 
-    -- Battle description
+    
     self.effect = "buff magic"
-    -- Menu description
+    
     self.description = "Share a knowledge with ally, increasing their magic for 4 turns. Stat bonus depends on caster magic"
 
-    -- TP cost
+    
     self.cost = 32
 
-    -- Target mode (ally, party, enemy, enemies, or none)
+    
     self.target = "ally"
 
-    -- Tags that apply to this spell
+    
     self.tags = {"buff"}
 end
 

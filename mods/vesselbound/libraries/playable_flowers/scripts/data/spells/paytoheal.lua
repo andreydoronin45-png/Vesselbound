@@ -3,23 +3,23 @@ local spell, super = Class(Spell, "pay_to_heal")
 function spell:init()
     super.init(self)
 
-    -- Display name
+    
     self.name = "Pay-To-Heal"
-    -- Name displayed when cast (optional)
+    
     self.cast_name = nil
 
-    -- Battle description
+    
     self.effect = "Heal\nEnemy"
-    -- Menu description
+    
     self.description = "Heal the enemy, they will be in DEBT to you."
 
-    -- TP cost
+    
     self.cost = 8
 
-    -- Target mode (ally, party, enemy, enemies, or none)
+    
     self.target = "enemy"
 
-    -- Tags that apply to this spell
+    
     self.tags = {"heal", "debt"}
 end
 

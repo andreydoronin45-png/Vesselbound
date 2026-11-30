@@ -1,7 +1,7 @@
 return {
 
 
-    ---@param cutscene BattleCutscene
+    
     susie_punch = function(cutscene, battler, enemy)
 
         cutscene:text("* Susie threw a punch at\nthe dummy.")

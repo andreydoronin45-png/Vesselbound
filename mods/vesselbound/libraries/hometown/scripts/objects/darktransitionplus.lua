@@ -73,7 +73,7 @@ function DarkTransitionPlus:init(final_y, options)
     self.linesfxtimer = 0
     self.megablack = false
 
-    -- CONFIG
+    
     self.quick_mode = options["quick_mode"]
     self.skiprunback = options["skiprunback"]
     self.has_head_object = options["has_head_object"]
@@ -93,7 +93,7 @@ function DarkTransitionPlus:init(final_y, options)
     self.dtrans_square         = Assets.newSound("dtrans_square")
     self.head_object_sprite    = Assets.getTexture(options["head_object_sprite"] or "misc/trash_ball")
 
-    -- Sprite stuff
+    
     self.use_sprite_index      = false
 
     if self.has_head_object then
@@ -107,7 +107,7 @@ function DarkTransitionPlus:init(final_y, options)
         self.character_data[1].sprite_holder:addChild(self.kris_head_object)
     end
 
-    -- Some nice hacks for deltatime support, since toby is very weird with cutscenes.
+    
     self.do_once = false
     self.do_once2 = false
     self.do_once3 = false
@@ -144,7 +144,7 @@ end
 function DarkTransitionPlus:update()
     super.update(self)
 
-    -- Process audio fading
+    
     if self.drone_get_louder then
         self.dronesfx_volume = self.dronesfx_volume + (DT / 4)
         if self.dronesfx_volume > 0.5 then
@@ -154,7 +154,7 @@ function DarkTransitionPlus:update()
         self.dronesfx:setVolume(self.dronesfx_volume)
     end
     if self.soundcon == 4 then
-        -- self.dronesfx needs to fade out from 0.5 to 0, taking 1 second
+        
         if self.dronesfx_volume < 0 then
             self.dronesfx:stop()
         else
@@ -225,8 +225,8 @@ function DarkTransitionPlus:update()
 end
 
 function DarkTransitionPlus:draw()
-    -- Draw a background cover.
-    -- In Deltarune, this is a 999x999 black marker.
+    
+    
     if self.megablack then
         Draw.setColor(0, 0, 0, self.black_fade)
         love.graphics.rectangle("fill", 0, 0, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
@@ -262,16 +262,16 @@ function DarkTransitionPlus:draw()
     end
     if (self.con == 8) then
         Game.world.music:fade(0, 1)
-        --mus_volume(global.currentsong[1], 0, 30)
-        --with (obj_mainchara)
-        --    cutscene = true
-        --with (obj_kris_headobj)
-        --{
-        --    follow = 0
-        --    depth = (obj_dw_transition.depth - 10)
-        --end
+        
+        
+        
+        
+        
+        
+        
+        
 
-        -- sprite code --
+        
         self.use_sprite_index = true
 
         for _, data in ipairs(self.character_data) do
@@ -293,9 +293,9 @@ function DarkTransitionPlus:draw()
         self.timer = self.timer + 1 * DTMULT
         if (self.quick_mode or self.skiprunback) then
             if (self.timer < 40) then
-                --snd_free_all()
+                
                 if (not self.skiprunback) then
-                    --snd_play(snd_locker)
+                    
                     Assets.playSound("locker")
 
                     self.doorblack = 1
@@ -303,10 +303,10 @@ function DarkTransitionPlus:draw()
                 self.velocity = 6
                 self.friction = 0.4
                 self.timer = 45
-                self.do_once = true -- Ugly deltatime hack: skip self.timer == 30
+                self.do_once = true 
 
-                -- TODO: offset...
-                --self.kris_x = self.kris_x - 4 * DTMULT
+                
+                
 
                 for _, data in ipairs(self.character_data) do
                     data.sprite_1.visible = true
@@ -319,19 +319,19 @@ function DarkTransitionPlus:draw()
             self.sprite_index = self.sprite_index + 0.2 * DTMULT
         end
         if (math.floor(self.timer) >= 30) and not self.do_once then
-            --snd_free_all()
+            
             for _, data in ipairs(self.character_data) do
                 data.sprite_1:stop()
             end
             self.do_once = true
             Assets.playSound("locker")
-            -- Destroy the dark door object here...
+            
             self.doorblack = 1
             self.sprite_index = 0
             self.velocity = 0
 
-            -- TODO: offset...
-            --self.kris_x = self.kris_x - 4
+            
+            
 
             for _, data in ipairs(self.character_data) do
                 data.sprite_1:setActor(data.party:getDarkTransitionActor())
@@ -353,20 +353,20 @@ function DarkTransitionPlus:draw()
             end
         end
         if (self.timer > 60 and self.timer < 68) then
-            -- TODO: Huh??
+            
             for _, data in ipairs(self.character_data) do
                 data.y = data.y - 1 * DTMULT
             end
-            --self.kris_y = self.kris_y - 1 * DTMULT -- ??????????????
+            
             self.sprite_index = self.sprite_index + 0.25 * DTMULT
         end
         if (math.floor(self.timer) >= 68) and not self.do_once3 then
             self.do_once3 = true
             self.friction = 0.15
             self.velocity = -4
-            -- TODO: offset...
-            --self.susie_y = self.susie_y - 2
-            --self.susie_x = self.susie_x - 2
+            
+            
+            
             self.con = 15
             self.soundtimer = 0
 
@@ -388,7 +388,7 @@ function DarkTransitionPlus:draw()
             else
                 love.graphics.rectangle("fill", x1, y1, w, h)
             end
-            --self:draw_rectangle((self.rx1 + self:camerax()), (self.ry1 + self:cameray()), (self.rx2 + self:camerax()), (self.ry2 + self:cameray()), false)
+            
         end
     end
     if (self.con == 15) then
@@ -462,8 +462,8 @@ function DarkTransitionPlus:draw()
     if (self.soundcon == 1) then
         self.dronesfx = Assets.newSound("dtrans_drone")
 
-        -- Volume starts at 0 and goes to 0.5 over 60 deltarune frames (2 seconds)
-        -- This is handled at the top of update
+        
+        
         self.dronesfx:setVolume(0)
         self.drone_get_louder = true
 
@@ -589,7 +589,7 @@ function DarkTransitionPlus:draw()
             for i = 1, self.sparkles do
                 local sparkle = DarkTransitionSparkle(self.sparestar, self.character_data[self.sparkles_character].x + 15, self.character_data[self.sparkles_character].y + 15)
                 sparkle:play(1 / 15)
-                -- We need to get the stage...
+                
                 self:addChild(sparkle)
             end
         end
@@ -652,9 +652,9 @@ function DarkTransitionPlus:draw()
     end
     if (self.con == 32) then
         if (math.floor(self.timer) >= 2) then
-            -- In Deltarune, the megablack marker gets spawned off-screen on the first frame (0) con is 32,
-            -- and it's moved on-screen on the third frame (2).
-            -- Here, we simulate that by drawing a black background on the third frame.
+            
+            
+            
             self.megablack = true
         end
         self.timer = self.timer + 1 * DTMULT
@@ -683,10 +683,10 @@ function DarkTransitionPlus:draw()
         if (self.timer >= 14) then
             self.soundcon = 4
 
-            -- self.dronesfx needs to fade out to 0, taking 30 deltarune frames (1 second)
-            -- snd_volume(self.dronesfx, 0, 30)
+            
+            
 
-            -- This fade is handled at the top of the update function, when `self.soundcon` is 4.
+            
 
             self.velocity = 13
             self.friction = 0
@@ -711,8 +711,8 @@ function DarkTransitionPlus:draw()
         self.timer = self.timer + 1 * DTMULT
         if (self.quick_mode and (self.timer < 31)) then
             self.timer = 31
-            self.do_once4 = true -- skip timer == 14
-            self.do_once5 = true -- skip timer == 30
+            self.do_once4 = true 
+            self.do_once5 = true 
         end
 
         for _, data in ipairs(self.character_data) do
@@ -735,11 +735,11 @@ function DarkTransitionPlus:draw()
             end
         end
         if (self.timer > 30) then
-            -- Goodbye accuracy :(
-            -- Because we have a configurable self.final_y, we should play the sound when they reach that
+            
+            
 
             if (self.character_data[1].y >= (self.final_y / 2) - self.character_data[1].sprite_1.height) then
-                -- Since our final_y is configurable, play the sound here
+                
                 Assets.playSound("dtrans_flip")
 
                 for i, data in ipairs(self.character_data) do
@@ -811,7 +811,7 @@ function DarkTransitionPlus:draw()
         end
         if ((math.floor(self.timer) >= 55) and not self.do_once12) then
             self.do_once12 = true
-            -- We're done!
+            
             if self.end_callback then
                 self.end_callback(self, self.character_data)
             end

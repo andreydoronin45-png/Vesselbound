@@ -2,24 +2,24 @@ local spell, super = Class(Spell, "pay_time")
 
 function spell:init()
     super.init(self)
-    -- Display name
+    
     self.name = "Pay Time"
-    -- Name displayed when cast (optional)
+    
     self.cast_name = nil
 
     self.effect = "debt:"
     self.select_anim = "battle/spell_ultready"
     self.cast_anim = "battle/spell_ultready"
-    -- Menu description
+    
     self.description = "Deal damage based on the debt amount you are owed, damage bonus depends on attack "
 
-    -- TP cost
+    
     self.cost = 40
 
-    -- Target mode (ally, party, enemy, enemies, or none)
+    
     self.target = "enemy"
 
-    -- Tags that apply to this spell
+    
     self.tags = {"damage", "debt"}
 end
 
@@ -49,12 +49,12 @@ function spell:onCast(user, target)
     if user.chara:checkWeapon("grill_pan") then
         damage = math.ceil(damage * 1.50)
     end
-    --
+    
     user:setAnimation("battle/spell_ultpause")
     Game.battle.music:pause()
-    --
+    
     Game.battle.timer:script(function(wait)
-    --addsound
+    
     wait(1.3)
     user:setAnimation("battle/spell_ult")
     wait(0.3)

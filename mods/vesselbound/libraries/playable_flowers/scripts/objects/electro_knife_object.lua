@@ -1,5 +1,5 @@
----@class ElectroKnifeObject : Sprite
----@overload fun(...) : ElectroKnifeObject
+
+
 local ElectroKnifeObject, super = Class(Sprite)
 
 function ElectroKnifeObject:init(red, user, target, actor, x, y, tx, ty, damage, after)
@@ -7,12 +7,12 @@ function ElectroKnifeObject:init(red, user, target, actor, x, y, tx, ty, damage,
 
     self:setOrigin(0.5, 0.5)
     self:setScale(1)
-    self.effect = Sprite("effects/seth/slam", tx, ty) --change later
+    self.effect = Sprite("effects/seth/slam", tx, ty) 
     self.effect:pause()
     self.effect:setOrigin(0.5, 0.5)
     self.effect:setScale(2)
 
-    --self:play(1/10, true)
+    
     self.target = target
     self.damage = damage
     self.user = user
@@ -24,7 +24,7 @@ function ElectroKnifeObject:init(red, user, target, actor, x, y, tx, ty, damage,
     self.rotation = 0
     self.physics.speed = 0
     self.physics.friction = 0
-    --self.physics.direction
+    
     self.physics.match_rotation = true
     self.phase = "start"
     self.spin_timer = 50
@@ -73,15 +73,15 @@ function ElectroKnifeObject:update()
         self.rotation = self.physics.direction
         self.physics.speed = self.physics.speed + DTMULT ^ 3
         if math.abs(self.x - (self.target_x + self.target.width)) <=self.target.width*1.5 then
-        --if Utils.dist(self.x, self.y, self.target_x, self.target_y) < 10 then
+        
 
             self.phase = "stuck"
-           -- print("hit!")
+           
            Assets.playSound("break1")
 
             self.physics.speed = 0
             self:setPosition(self.target_x, self.y)
-             self.target:hurt(math.ceil(self.damage/1.5), self.actor) --aqua damage 2/3
+             self.target:hurt(math.ceil(self.damage/1.5), self.actor) 
             if self.after_func then
                 self.after_func(self)
                 self.after_func = nil
@@ -100,7 +100,7 @@ function ElectroKnifeObject:update()
             if self.target.health < self.damage/2 then
                 self.target:hurt(self.target.health -1, self.user)
             else
-                self.target:hurt(math.ceil(self.damage/1.5), self.user) --seth damage 2/3
+                self.target:hurt(math.ceil(self.damage/1.5), self.user) 
             end
         Game.battle.timer:script(function(wait)
 

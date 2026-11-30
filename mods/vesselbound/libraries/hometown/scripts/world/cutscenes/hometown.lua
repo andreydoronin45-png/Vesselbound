@@ -1,5 +1,5 @@
 return {
-    ---@param cutscene WorldCutscene
+    
 
     hospitalpiano = function(cutscene, event)
         cutscene:text("* (It's an obligatory hospital piano,[wait:5] shrunk to fit in the corner.)")
@@ -284,7 +284,7 @@ return {
         end
     end,
 
-    blook = function(cutscene, event) --placeholder dialogue lol
+    blook = function(cutscene, event) 
         local blook = cutscene:getCharacter("napstablook")
         blook:setFacing("right")
         cutscene:text("* oh...[wait:5] hey...", nil)

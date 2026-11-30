@@ -1,5 +1,5 @@
----@class GreenEgg : Sprite
----@overload fun(...) : GreenEgg
+
+
 local GreenEgg, super = Class(Sprite)
 
 function GreenEgg:init(red, x, y, tx, ty, after)
@@ -27,13 +27,13 @@ end
 
 
 function GreenEgg:update()
-    if self.phase == "rise" and self.y + 35 < 0 then --fly above screen
+    if self.phase == "rise" and self.y + 35 < 0 then 
         self.phase = "align"
         self.physics.friction = 0
-        self.physics.speed = 90 -- re-allign quickly
+        self.physics.speed = 90 
         
 
-    else if self.phase =="rise" and self.physics.speed <= 1 then --just in case
+    else if self.phase =="rise" and self.physics.speed <= 1 then 
         self.physics.speed = self.physics.speed + 1
     end
 end

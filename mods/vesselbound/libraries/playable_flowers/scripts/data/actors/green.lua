@@ -3,45 +3,45 @@ local actor, super = Class(Actor, "green")
 function actor:init()
     super.init(self)
 
-    -- Display name (optional)
+    
     self.name = "Green"
 
-    -- Width and height for this actor, used to determine its center
+    
     self.width = 31
     self.height = 48
 
-    -- Hitbox for this actor in the overworld (optional, uses width and height by default)
+    
     self.hitbox = {3, 38, 22, 9}
 
-    -- A table that defines where the Soul should be placed on this actor if they are a player.
-    -- First value is x, second value is y.
+    
+    
     self.soul_offset = {15, 24}
 
-    -- Color for this actor used in outline areas (optional, defaults to red)
+    
     self.color = {130/255, 230/255, 130/255}
 
-    -- Path to this actor's sprites (defaults to "")
+    
     self.path = "party/green/dark"
-    -- This actor's default sprite or animation, relative to the path (defaults to "")
+    
     self.default = "walk"
 
-    -- Sound to play when this actor speaks (optional)
+    
     self.voice = nil
-    -- Path to this actor's portrait for dialogue (optional)
+    
     self.portrait_path = nil
-    -- Offset position for this actor's portrait (optional)
+    
     self.portrait_offset = nil
 
-    -- Whether this actor as a follower will blush when close to the player
+    
     self.can_blush = false
 
-    -- Table of sprite animations
+    
     self.animations = {
-        -- Movement animations
+        
         ["slide"]               = {"slide_new", 4/30, true},
         ["hide"]                = {"hide", 4/30, false},
 
-        -- Battle animations
+        
         ["battle/idle"]         = {"battle/idle", 1/6, true},
 
         ["battle/attack"]       = {"battle/attack", 1/15, false},
@@ -72,13 +72,13 @@ function actor:init()
         ["battle/victory"]      = {"battle/victory", 1/5, false},
         ["battle/transition_out"] = {"battle/transition_out", 1/15, false},
 
-        -- Cutscene animations
+        
         ["jump_fall"]           = {"fall", 1/5, true},
         ["jump_ball"]           = {"ball", 1/15, true},
         ["jump_ball_slow"]      = {"ball", 4/30, true},
     }
 
-    -- Tables of sprites to change into in mirrors
+    
     self.mirror_sprites = {
         ["walk/down"] = "walk/up",
         ["walk/up"] = "walk/down",
@@ -86,9 +86,9 @@ function actor:init()
         ["walk/right"] = "walk/right",
     }
 
-    -- Table of sprite offsets (indexed by sprite name)
+    
     self.offsets = {
-        -- Movement offsets
+        
         ["walk/left"] = {0, 0},
         ["walk/right"] = {0, 0},
         ["walk/up"] = {0, 0},
@@ -100,7 +100,7 @@ function actor:init()
         ["slide_animated"] = {-5, -2},
         ["slide_new"] = {-5, -2},
 
-        -- Battle offsets
+        
         ["battle/idle"] = {-10, -1},
 
         ["battle/attack"] = {-21, -10},
@@ -113,7 +113,7 @@ function actor:init()
         ["battle/defend"] = {-24, -9},
         ["battle/spell"] = {-8,-4},
         ["battle/spellend"] = {-8,-4},
-        ---
+        
         ["battle/spell_ultpause"] = {-7,-8},
         ["battle/spell_ultready"] = {-7,-8},
         ["battle/spell_ult"] = {-7,-8},
@@ -125,7 +125,7 @@ function actor:init()
         ["battle/intro"] = {-2, 0},
         ["battle/victory"] = {-9, 0},
 
-        -- Climb offsets
+        
         ["climb/climbing"] = {-5, -15},
         ["climb/fall"] = {-3, -14},
         ["climb/charge"] = {-4, -12},
@@ -137,7 +137,7 @@ function actor:init()
         ["climb/land_right"] = {-4, -13},
         ["climb/land_left"] = {-4, -13},
 
-        -- Cutscene offsets
+        
         ["pose"] = {-4, -2},
 
         ["fall"] = {-5, -6},
@@ -165,7 +165,7 @@ function actor:init()
 
 
     self.animations["slide"] = {"slide_animated", 4/30, true}
-    -- The x and y offsets of the ReviveSong spotlight
+    
     self.spotlight_offset = { -1, -2 }
 end
 

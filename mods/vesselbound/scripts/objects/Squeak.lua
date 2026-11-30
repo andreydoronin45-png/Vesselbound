@@ -1,4 +1,4 @@
----@class Squeak : Event
+
 local Squeak, super = Class(Event)
 
 function Squeak:init(x, y, shape)

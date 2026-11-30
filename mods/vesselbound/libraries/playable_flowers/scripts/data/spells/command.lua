@@ -3,25 +3,25 @@ local spell, super = Class(Spell, "command")
 function spell:init()
     super.init(self)
 
-    -- Display name
+    
     self.name = "Command"
-    -- Name displayed when cast (optional)
+    
     self.cast_name = nil
     self.color = {1, 0.2, 0.2}
 
-    -- Battle description
+    
     self.effect = "Buff\nAttack"
 
-    -- Menu description
+    
     self.description = "Command your ally to fight. reviving them and increasing their Attack for 3 turns"
 
-    -- TP cost
+    
     self.cost = 64
 
-    -- Target mode (ally, party, enemy, enemies, or none)
+    
     self.target = "ally"
 
-    -- Tags that apply to this spell
+    
     self.tags = {"heal", "buff"}
 end
 

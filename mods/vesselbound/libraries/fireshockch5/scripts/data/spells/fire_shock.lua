@@ -3,27 +3,27 @@ local spell, super = Class(Spell, "fire_shock")
 function spell:init()
     super.init(self)
 
-    -- Display name
+    
     self.name = "FireShock"
-    -- Name displayed when cast (optional)
+    
     self.cast_name = nil
 
     if not Kristal.getLibConfig("fireshockch5", "ralsei_defaultanimation") then
         self.cast_anim = "battle/fireball"
     end
 
-    -- Battle description
+    
     self.effect = "Damage\nw/ FIRE"
-    -- Menu description
+    
     self.description = "Deals magical FIRE damage to\none enemy."
 
-    -- TP cost
+    
     self.cost = 25
 
-    -- Target mode (ally, party, enemy, enemies, or none)
+    
     self.target = "enemy"
 
-    -- Tags that apply to this spell
+    
     self.tags = {"fire", "damage"}
 end
 
@@ -37,6 +37,11 @@ end
 
 function spell:onCast(user, target)
     user.chara:addFlag("fireshocks_used", 1)
+    local battle = Game.battle
+    local ember_equipped = user.chara:checkWeapon("ember_scarf")
+    if ember_equipped then
+        battle.ember_fireshocks_used = (battle.ember_fireshocks_used or 0) + 1
+    end
 
     local function createParticle(x, y, order, sprite)
         local sprite = Sprite(sprite or "effects/firespell/flame", x, y)
@@ -50,7 +55,7 @@ function spell:onCast(user, target)
     local x, y = target:getRelativePos(target.width/2, target.height/2, Game.battle)
 
     local function deleteAnimation(animation, number)
-        --shitty callbacks happen when sprite starts? Idk how to remove these sprites from existance
+        
     end
 
     local particles = {}
@@ -124,8 +129,16 @@ function spell:onCast(user, target)
         wait(4/30)
 
         local damage = self:getDamage(user, target)
+        if ember_equipped and target.parent then
+            target:statusMessage("msg", "burned")
+            Assets.playSound("spellcast", 0.5, 0.9)
+        end
         target:hurt(damage, user)
-        --target:hurt(damage, user, function() target:freeze() end)
+        if ember_equipped and not target.defeated and target.health > 0 then
+            battle.ember_burn = battle.ember_burn or {}
+            battle.ember_burn[target] = (battle.ember_burn[target] or 0) + math.max(1, math.floor(damage * 0.25 + 0.5))
+        end
+        
 
         Game.battle:finishActionBy(user)
     end)
@@ -136,7 +149,12 @@ end
 function spell:getDamage(user, target)
     local min_magic = MathUtils.clamp(user.chara:getStat("magic") - 10, 1, 999)
 
-    return math.ceil((min_magic * 30) + 90 + MathUtils.random(10))
+    local damage = (min_magic * 30) + 90 + MathUtils.random(10)
+    if user.chara:checkWeapon("ember_scarf") and Game.battle then
+        local uses = Game.battle.ember_fireshocks_used or 0
+        damage = damage * (1 + math.min(0.30, uses * 0.04))
+    end
+    return math.ceil(damage)
 end
 
 return spell

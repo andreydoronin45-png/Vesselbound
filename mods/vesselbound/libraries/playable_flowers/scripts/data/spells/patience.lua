@@ -2,24 +2,24 @@ local spell, super = Class(Spell, "patience")
 
 function spell:init()
     super.init(self)
-    -- Display name
+    
     self.name = "Patience"
-    -- Name displayed when cast (optional)
+    
     self.cast_name = nil
     self.cast_anim = "battle/team"
 
     self.effect = "Patience\nSoul"
     self.color = {0,1,1}
-    -- Menu description
+    
     self.description = "channel your PATIENCE SOUL into the Battlefield.\nPressing [bind:cancel] creates an aura slowing bullets"
 
-    -- TP cost
+    
     self.cost = 75
 
-    -- Target mode (ally, party, enemy, enemies, or none)
+    
     self.target = "none"
 
-    -- Tags that apply to this spell
+    
     self.tags = {"buff"}
 end
 
@@ -37,7 +37,7 @@ function spell:onCast(user, target)
         user:flash(nil,nil,nil,nil,{0, 1, 1})
         wait(0.2)
         user:setAnimation("battle/spell_ult_a")
-          -- show soul
+          
           wait(1)
         local x, y = user:getPosition(user.width, user.height/2, Game.battle)
         local soul = Sprite("effects/aqua/soul_outline", x+10,y-115)

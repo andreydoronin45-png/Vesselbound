@@ -2,7 +2,7 @@ local Knight, super = Class(EnemyBattler)
 
 function Knight:init()
     super.init(self)
-    self.name = "Kris"
+    self.name = "Knightmare"
     self:setActor("knight_kris")
     self:setAnimation("battle/idle")
 
@@ -16,10 +16,11 @@ function Knight:init()
     self.max_health = 7400
     self.health = self.max_health
     self.tired_percentage = -1
-    self.attack = 25
-    self.defense = 25
+    self.attack = 30
+    self.defense = 30
     self.money = 100
-    self.spare_points = 20
+    self.spare_points = 0
+    self.disable_mercy = true
     self.waves = {"knight_explosion_slashes", "knight_fire_swing"}
     self.check = "AT 74 DF 25\n* Kris's soulless body, remade\n into a being of pure darkness."
     self.text = {"* The knight that makes\nwith blackened knife..."}

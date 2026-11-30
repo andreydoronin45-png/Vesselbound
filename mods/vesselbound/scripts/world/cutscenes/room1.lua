@@ -1,7 +1,7 @@
 return {
 
 
-    ---@param cutscene WorldCutscene
+    
     wall = function(cutscene, event)
 
         cutscene:text("* The wall seems cracked.")

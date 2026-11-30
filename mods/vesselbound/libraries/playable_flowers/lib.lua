@@ -1,7 +1,7 @@
 local lib = {}
 function lib:init()
 
-    -- Register a custom Tiled event.
+    
     Game:registerEvent("squeak", function(data)
         return Squeak(data.x, data.y, {data.width, data.height, data.polygon})
     end)

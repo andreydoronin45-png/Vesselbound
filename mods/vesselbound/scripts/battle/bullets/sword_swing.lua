@@ -1,11 +1,11 @@
----@class SwingBullet : Bullet
+
 local SwingBullet, super = Class(Bullet)
 
----@param x number
----@param y number
----@param dir number
----@param speed number
----@param fatal boolean? 
+
+
+
+
+
 function SwingBullet:init(x, y, dir, speed, fatal)
     super.init(self, x, y, "bullets/swing_bullet")
 

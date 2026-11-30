@@ -5,24 +5,24 @@ local spell, super = Class(Spell, "perseverance")
 function spell:init()
     super.init(self)
 
-    -- Display name
+    
     self.name = "Perseverance"
-    -- Name displayed when cast (optional)
+    
     self.cast_name = nil
     self.color = {200/255, 0, 1}
 
-    -- Battle description
+    
     self.effect = "Party\nPERSIST"
-    -- Menu description
+    
     self.description = "With every inch of your power. the party will PERSEVERE during the next attack"
 
-    -- TP cost
+    
     self.cost = 84
 
-    -- Target mode (ally, party, enemy, enemies, or none)
+    
     self.target = "party"
 
-    -- Tags that apply to this spell
+    
     self.tags = {"buff"}
 end
 

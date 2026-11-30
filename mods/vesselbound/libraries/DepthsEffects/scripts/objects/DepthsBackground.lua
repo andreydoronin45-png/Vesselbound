@@ -1,8 +1,8 @@
---- The DepthsBackground object, used in Chapter 1's intro.
----
---- This object does not set its own layer. When creating it, make sure to set its layer appropriately.
----@class DepthsBackground : Object
----@overload fun(...) : DepthsBackground
+
+
+
+
+
 local DepthsBackground, super = Class(Object)
 
 function DepthsBackground:init(x, y)

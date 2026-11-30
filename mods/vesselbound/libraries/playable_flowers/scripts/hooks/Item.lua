@@ -3,11 +3,11 @@ local Item, super = HookSystem.hookScript(Item)
 function Item:init()
     super.init(self)
 
-    self.bolt_count = nil -- The amount of bolts (default: 1)
-    self.bolt_speed = nil -- The speed of the bolts (default: 8)
-    self.bolt_offset = nil -- The spawn offset of the bolts (default: 0)
-    self.bolt_acceleration = nil -- Bolts acceleration speed [also affected by 'self.bolt_speed'] (default: 0)
-    self.multibolt_variance = nil -- Distance between each bolt [can be a table to specify distance for each bolt { can also be a nested table to randomly choose the distance }] (default: 80)
+    self.bolt_count = nil 
+    self.bolt_speed = nil 
+    self.bolt_offset = nil 
+    self.bolt_acceleration = nil 
+    self.multibolt_variance = nil 
 end
 
 function Item:getBoltCount()
@@ -98,7 +98,7 @@ function Item:onAttack(action, battler, enemy, score, bolts, close)
         if damage > 0 then
             local bolt_count = (battler.chara:getWeapon() and battler.chara:getWeapon():getBoltCount()) or 1
             local tension_gain = MathUtils.round(enemy:getAttackTension(Game.battle:getActionBy(battler).action == "AUTOATTACK" and action.points or score / bolt_count or 0))
-            -- touch gloves bonus
+            
             if battler.chara:getWeapon("tough_gloves") then 
             tension_gain = tension_gain * 3
             Game:giveTension(tension_gain)
@@ -119,10 +119,10 @@ function Item:onAttack(action, battler, enemy, score, bolts, close)
             table.insert(enemy.dmg_sprites, dmg_sprite)
             local dmg_anim_speed = 1 / 15
             if attacksprite == "effects/attack/shard" then
-                -- Ugly hardcoding BlackShard animation speed accuracy for now
+                
                 dmg_anim_speed = 1 / 10
             end
-            dmg_sprite:play(dmg_anim_speed, false, function(s) s:remove(); TableUtils.removeValue(enemy.dmg_sprites, dmg_sprite) end) -- Remove itself and Remove the dmg_sprite from the enemy's dmg_sprite table when its removed
+            dmg_sprite:play(dmg_anim_speed, false, function(s) s:remove(); TableUtils.removeValue(enemy.dmg_sprites, dmg_sprite) end) 
             enemy.parent:addChild(dmg_sprite)
 
             local sound = enemy:getDamageSound() or "damage"
@@ -131,7 +131,7 @@ function Item:onAttack(action, battler, enemy, score, bolts, close)
             end
             enemy:hurt(damage, battler)
 
-            -- TODO: Call this even if damage is 0, will be a breaking change
+            
             battler.chara:onAttackHit(enemy, damage)
         else
             enemy:hurt(0, battler, nil, nil, nil, action.points ~= 0)
@@ -239,7 +239,7 @@ function Item:evaluateHit(battler, close)
     end
 end
 
--- Not 100% accurate damage for multi-bolt, but pretty close
+
 function Item:evaluateScore(battler, score, bolts, close)
     local bolt_count = (battler.chara:getWeapon() and battler.chara:getWeapon():getBoltCount()) or 1
 

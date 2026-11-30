@@ -25,4 +25,24 @@ function Battle:returnToWorld()
     end
 end
 
+function Battle:nextTurn()
+    super.nextTurn(self)
+    if self.state ~= "ACTIONSELECT" or not self.ember_burn then
+        return
+    end
+    local pending = self.ember_burn
+    self.ember_burn = nil
+    for enemy, amount in pairs(pending) do
+        if amount > 0 and not enemy.defeated and enemy.health > 0 and enemy.parent then
+            enemy.health = math.max(0, enemy.health - amount)
+            enemy:statusMessage("damage", amount, {1, 0.5, 0})
+            local sound = enemy:getDamageSound() or "damage"
+            if type(sound) == "string" then
+                Assets.stopAndPlaySound(sound)
+            end
+            enemy:checkHealth(nil, amount, nil)
+        end
+    end
+end
+
 return Battle

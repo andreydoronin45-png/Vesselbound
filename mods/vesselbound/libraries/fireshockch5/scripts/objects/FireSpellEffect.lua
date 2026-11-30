@@ -1,5 +1,5 @@
----@class IceSpellEffect : Sprite
----@overload fun(...) : IceSpellEffect
+
+
 local FireSpellEffect, super = Class(Sprite)
 
 function FireSpellEffect:init(x, y, hexagon, flame)

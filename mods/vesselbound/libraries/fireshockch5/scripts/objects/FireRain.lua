@@ -1,5 +1,5 @@
----@class HealSparkle : Sprite
----@overload fun(...) : HealSparkle
+
+
 local FireRain, super = Class(Sprite)
 
 function FireRain:init(x, y)

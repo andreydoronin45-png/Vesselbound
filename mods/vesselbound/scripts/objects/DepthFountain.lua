@@ -1,5 +1,5 @@
 
----@class DepthFountain : Event
+
 local DepthFountain, super = Class(Event, "depthfountain")
 
 function DepthFountain:init(x, y, properties)

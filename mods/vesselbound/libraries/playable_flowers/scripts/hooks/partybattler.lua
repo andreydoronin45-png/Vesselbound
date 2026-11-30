@@ -1,19 +1,20 @@
 local PartyBattler, super = HookSystem.hookScript(PartyBattler)
 
----@param amount number
----@param turns integer
----@param target PartyBattler
----@param caster PartyBattler?
----@param connected boolean 
----@param old_color Color
 
 
 
-function PartyBattler.init(self, chara, x, y) --Vessel stuff
+
+
+
+
+
+
+function PartyBattler.init(self, chara, x, y) 
     super.init(self, chara, x, y)
     self.connected = false
     self.usedup = false
     self.connected_afterimage_timer = 0
+    self.connected_drain_timer = 0
     if self.chara.id == "vessel" then
         self.savedata = {}
         print("clear_data")
@@ -21,16 +22,16 @@ function PartyBattler.init(self, chara, x, y) --Vessel stuff
    
 end
 
-function PartyBattler:heal(...) --Vessel is terminated, cant be brought back for the fight
+function PartyBattler:heal(...) 
     if self.usedup then
-        --self:statusMessage("msg", "miss", {1,0,0})
+        
 
         return 0
     end
     return super.heal(self, ...)
 end
 
-function PartyBattler:revive() -- no revive
+function PartyBattler:revive() 
     if self.usedup then
         self:statusMessage("msg", "miss", {1,0,0})
         return
@@ -40,16 +41,16 @@ end
 
 
 
--- Green's healing over time
+
 function PartyBattler:addRegen(amount, turn, target) 
-   -- print("target healing"..amount.."over"..turn)
+   
     target.chara.regen = {
         amounts = amount,
         turns = turn,
     }
 end
 
---perseverance status
+
 function PartyBattler:checkHealth(swoon) 
 	if self.chara.perseverance == true then
 		if self.chara.health <=0 then
@@ -61,19 +62,24 @@ function PartyBattler:checkHealth(swoon)
 end
 
 
-function PartyBattler:onConnect() --Vessel connect spell.
+function PartyBattler:onConnect() 
     self.old_color = self.chara.color
     self.connected = true
     self.connected_afterimage_timer = 0
-    
+    self.connected_drain_timer = 0
+    self.previous_soul_priority = self.chara.soul_priority
+    self.connection_bonuses = {}
+
     local stat_names = {"attack", "defense", "magic"}
 
     for _, name in ipairs(stat_names) do
         local value = self.chara:getStat(name)
         self.chara:addStatBuff(name, value)
+        self.connection_bonuses[name] = value
     end
     local bonus_health = self.chara:getStat("health")
     self.chara:addStatBuff("health", bonus_health*2)
+    self.connection_bonuses.health = bonus_health*2
     self.chara.soul_priority = 10
 
     if self.chara.id == "noelle" then
@@ -84,7 +90,28 @@ function PartyBattler:onConnect() --Vessel connect spell.
 
 end
 
-function PartyBattler:update() --emit funny red outline, should kris not have it?
+
+function PartyBattler:onDisconnect()
+    if not self.connected then return end
+    for stat, amount in pairs(self.connection_bonuses or {}) do
+        self.chara:addStatBuff(stat, -amount)
+    end
+    self.connection_bonuses = nil
+    self.connected_drain_timer = 0
+    self.connected = false
+    self.chara.color = self.old_color or self.chara.color
+    self.chara.soul_priority = self.previous_soul_priority or self.chara.soul_priority
+    self.old_color = nil
+    self.previous_soul_priority = nil
+    if self.chara.id == "noelle" then
+        self.chara:getActor().weirder = false
+    end
+    local max_hp = self.chara:getStat("health")
+    self.chara:setHealth(math.min(self.chara:getHealth(), max_hp))
+    self:checkHealth(false)
+end
+
+function PartyBattler:update() 
     super.update(self)
     if self.connected and self.sprite and self.parent and not Kristal.Config["simplifyVFX"] then
         self.connected_afterimage_timer = self.connected_afterimage_timer + DTMULT

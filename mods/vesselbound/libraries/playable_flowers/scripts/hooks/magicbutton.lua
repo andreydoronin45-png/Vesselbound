@@ -1,6 +1,6 @@
 local MagicButton, super = HookSystem.hookScript(MagicButton)
 
---vessel pseudo unique button
+
 function MagicButton:getTexture()
     if self.battler.chara.id == "vessel" then
         return Assets.getTexture("ui/battle/btn/vessel/magic_vessel")

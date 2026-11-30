@@ -14,6 +14,8 @@ function CyanSoul:init(x, y, color)
     self.allow_focus = false
     self.aqua_circle = aqua_circle(false, 0, 0)
     self:addChild(self.aqua_circle)
+    
+    self.aqua_circle.growth_step = 0.12
     self.custom_grazed = {}
 
     self.facing = "down"
@@ -151,7 +153,7 @@ function CyanSoul:startSpin()
 
     if self.controls_locked or not self:isPatienceActive() then return false end
     local barrier_scale = self.aqua_circle and self.aqua_circle.scale_x or 0
-    local barrier_fraction = Utils.clamp(barrier_scale / 2.5, 0, 1)
+    local barrier_fraction = Utils.clamp(barrier_scale / 1, 0, 1)
     local turns = math.max(1, math.min(8, math.ceil(barrier_fraction * 8)))
 
     self.spinning = true
@@ -260,7 +262,7 @@ function CyanSoul:update()
 
         self.graze_collider.collidable = not spin_active
         if self:isPatienceActive() then
-            self.aqua_circle:grow(2.5)
+            self.aqua_circle:grow(1)
         else
             self.aqua_circle:shrink()
         end

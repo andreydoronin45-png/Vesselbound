@@ -1,4 +1,4 @@
----@class Encounter : Encounter
+
 local Encounter, super = HookSystem.hookScript(Encounter)
 
 
