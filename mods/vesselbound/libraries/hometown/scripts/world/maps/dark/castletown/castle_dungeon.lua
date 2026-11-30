@@ -1,7 +1,7 @@
 return {
   version = "1.11",
   luaversion = "5.1",
-  tiledversion = "1.11.2",
+  tiledversion = "1.12.2",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 10,
-  nextobjectid = 11,
+  nextobjectid = 14,
   backgroundcolor = { 0, 0, 0 },
   properties = {
     ["inside"] = true,
@@ -144,6 +144,7 @@ return {
           width = 602,
           height = 190,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -157,6 +158,7 @@ return {
           width = 280,
           height = 104,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -170,6 +172,7 @@ return {
           width = 640,
           height = 264,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -183,6 +186,7 @@ return {
           width = 1360,
           height = 118,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -196,6 +200,7 @@ return {
           width = 38,
           height = 480,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -209,6 +214,7 @@ return {
           width = 80,
           height = 118,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -222,6 +228,7 @@ return {
           width = 38,
           height = 480,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -251,11 +258,69 @@ return {
           width = 80,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["map"] = "dark/castletown/castle_1f",
             ["marker"] = "entry_bf",
             ["sound"] = "escaped"
+          }
+        },
+        {
+          id = 11,
+          name = "enemy",
+          type = "",
+          shape = "rectangle",
+          x = 80,
+          y = 200,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["actor"] = "device_vessel",
+            ["chase"] = false,
+            ["encounter"] = "device_vessel_encounter",
+            ["once"] = false
+          }
+        },
+        {
+          id = 12,
+          name = "enemy",
+          type = "",
+          shape = "rectangle",
+          x = 160,
+          y = 200,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["actor"] = "kris",
+            ["chase"] = false,
+            ["encounter"] = "kris",
+            ["once"] = false
+          }
+        },
+        {
+          id = 13,
+          name = "enemy",
+          type = "",
+          shape = "rectangle",
+          x = 240,
+          y = 200,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["actor"] = "knight_kris",
+            ["chase"] = false,
+            ["encounter"] = "roaring_knight_kris",
+            ["once"] = false
           }
         }
       }
@@ -284,6 +349,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -297,6 +363,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }

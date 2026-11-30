@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="41" height="12" tilewidth="40" tileheight="40" infinite="0" backgroundcolor="#000000" nextlayerid="10" nextobjectid="11">
+<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="41" height="12" tilewidth="40" tileheight="40" infinite="0" backgroundcolor="#000000" nextlayerid="10" nextobjectid="14">
  <editorsettings>
   <export target="castle_dungeon.lua" format="lua"/>
  </editorsettings>
@@ -71,6 +71,30 @@
     <property name="map" value="dark/castletown/castle_1f"/>
     <property name="marker" value="entry_bf"/>
     <property name="sound" value="escaped"/>
+   </properties>
+  </object>
+  <object id="11" name="enemy" x="80" y="200" width="40" height="40">
+   <properties>
+    <property name="actor" value="device_vessel"/>
+    <property name="chase" type="bool" value="false"/>
+    <property name="encounter" value="device_vessel_encounter"/>
+    <property name="once" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="12" name="enemy" x="160" y="200" width="40" height="40">
+   <properties>
+    <property name="actor" value="kris"/>
+    <property name="chase" type="bool" value="false"/>
+    <property name="encounter" value="kris"/>
+    <property name="once" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="13" name="enemy" x="240" y="200" width="40" height="40">
+   <properties>
+    <property name="actor" value="knight_kris"/>
+    <property name="chase" type="bool" value="false"/>
+    <property name="encounter" value="roaring_knight_kris"/>
+    <property name="once" type="bool" value="false"/>
    </properties>
   </object>
  </objectgroup>

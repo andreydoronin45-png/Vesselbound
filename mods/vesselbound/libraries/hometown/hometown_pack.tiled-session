@@ -1,17 +1,17 @@
 {
-    "activeFile": "scripts/world/maps/dark/castletown/castle_1f.tmx",
+    "activeFile": "scripts/world/maps/dark/castletown/castle_door.tmx",
     "expandedProjectPaths": [
-        "scripts/world/maps",
-        "scripts/world/maps/dark/castletown",
+        "scripts/world",
         "scripts/world/maps/dark",
-        "scripts/world"
+        "scripts/world/maps",
+        "scripts/world/maps/dark/castletown"
     ],
     "fileStates": {
         "C:/git_projects/Vesselbound/mods/vesselbound/scripts/world/maps/grand_fountain.tmx": {
             "scale": 0.5,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 408,
+                "x": 319,
                 "y": 240
             }
         },
@@ -39,8 +39,16 @@
             "scale": 1.5,
             "selectedLayer": 3,
             "viewCenter": {
-                "x": 574,
-                "y": 218
+                "x": 590.3333333333333,
+                "y": 240
+            }
+        },
+        "scripts/world/maps/dark/castletown/castle_door.tmx": {
+            "scale": 1,
+            "selectedLayer": 2,
+            "viewCenter": {
+                "x": 601,
+                "y": 529
             }
         },
         "scripts/world/maps/dark/castletown/castle_front.tmx": {
@@ -63,15 +71,15 @@
             "scale": 1.3953125,
             "selectedLayer": 2,
             "viewCenter": {
-                "x": 319.64165733482645,
-                "y": 240.0895856662934
+                "x": 320,
+                "y": 240.08958566629343
             }
         },
         "scripts/world/tilesets/castle.tsx": {
             "scaleInDock": 1
         },
         "scripts/world/tilesets/castle_inside.tsx": {
-            "scaleInDock": 1
+            "scaleInDock": 1.5
         },
         "scripts/world/tilesets/castle_rounded_edges.tsx": {
             "scaleInDock": 1
@@ -86,6 +94,9 @@
             "scaleInDock": 1
         }
     },
+    "last.exportedFilePath": "C:/git_projects/Vesselbound/mods/vesselbound/libraries/hometown/scripts/world/maps/dark/castletown",
+    "map.lastUsedExportFilter": "Все файлы (*)",
+    "map.lastUsedFormat": "tmx",
     "map.tileHeight": 40,
     "map.tileWidth": 40,
     "openFiles": [
@@ -95,16 +106,19 @@
         "scripts/world/maps/dark/castletown/area_2_new.tmx",
         "scripts/world/maps/dark/castletown/castle_1f.tmx",
         "scripts/world/maps/fountain.tmx",
-        "C:/git_projects/Vesselbound/mods/vesselbound/scripts/world/maps/grand_fountain.tmx"
+        "C:/git_projects/Vesselbound/mods/vesselbound/scripts/world/maps/grand_fountain.tmx",
+        "scripts/world/maps/dark/castletown/castle_door.tmx"
     ],
     "project": "hometown_pack.tiled-project",
+    "property.type": "bool",
     "recentFiles": [
         "scripts/world/maps/dark/castletown/castle_front.tmx",
         "scripts/world/maps/dark/castletown/east_door.tmx",
         "scripts/world/maps/dark/castletown/area_1_light.tmx",
         "scripts/world/maps/dark/castletown/area_2_new.tmx",
-        "C:/git_projects/Vesselbound/mods/vesselbound/scripts/world/maps/grand_fountain.tmx",
+        "scripts/world/maps/dark/castletown/castle_1f.tmx",
         "scripts/world/maps/fountain.tmx",
-        "scripts/world/maps/dark/castletown/castle_1f.tmx"
+        "C:/git_projects/Vesselbound/mods/vesselbound/scripts/world/maps/grand_fountain.tmx",
+        "scripts/world/maps/dark/castletown/castle_door.tmx"
     ]
 }

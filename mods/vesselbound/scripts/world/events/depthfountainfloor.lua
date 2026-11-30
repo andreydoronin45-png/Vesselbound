@@ -4,7 +4,7 @@ local DepthFountainFloor, super = Class(Event, "depthfountainfloor")
 function DepthFountainFloor:init(x, y, shape)
     super.init(self, x, y, shape)
 
-    self:setColor(0x0E / 255, 0x2B / 255, 0xAD / 255)
+    self:setColor(0, 0, 0)
 
     self.fountain = nil
     self.siner = 0
@@ -43,17 +43,43 @@ function DepthFountainFloor:init(x, y, shape)
     self.floor_canvas = nil
 end
 
-function DepthFountainFloor:onAdd(parent)
-    super.onAdd(self, parent)
+function DepthFountainFloor:findFountain()
+    if self.fountain then return true end
+    local parent = self.parent
+    if not parent then return false end
 
-    if parent and parent.getObjects then
-        local fountain = parent:getObjects(DepthFountain)[1]
-        if fountain then
-            self.fountain = fountain
+    if parent.getObjects then
+        local ok, fountains = pcall(parent.getObjects, parent, DepthFountain)
+        if ok and fountains and fountains[1] then
+            self.fountain = fountains[1]
+            return true
         end
     end
 
+    if parent.children then
+        for _, obj in ipairs(parent.children) do
+            if obj ~= self and obj.getPaletteColor and obj.palette then
+                self.fountain = obj
+                return true
+            end
+            if obj.children then
+                for _, sub in ipairs(obj.children) do
+                    if sub ~= self and sub.getPaletteColor and sub.palette then
+                        self.fountain = sub
+                        return true
+                    end
+                end
+            end
+        end
+    end
+
+    return false
+end
+
+function DepthFountainFloor:onAdd(parent)
+    super.onAdd(self, parent)
     self:setLayer(-50)
+    self:findFountain()
 end
 
 function DepthFountainFloor:update()
@@ -63,6 +89,15 @@ function DepthFountainFloor:update()
 
     self.float_x = (self.float_x + self.scroll_speed * DTMULT) % self.tex_w
     self.float_y = (self.float_y + self.scroll_speed * DTMULT) % self.tex_h
+
+    if not self.fountain then
+        self:findFountain()
+    end
+
+    if self.fountain and self.fountain.getPaletteColor then
+        local c = self.fountain:getPaletteColor(self.fountain.shift)
+        self:setColor(c[1], c[2], c[3])
+    end
 end
 
 function DepthFountainFloor:drawFloorTile()
@@ -91,37 +126,14 @@ function DepthFountainFloor:renderToCanvas()
     love.graphics.push("all")
     Draw.pushCanvas(self.floor_canvas, { clear = true })
 
-    local r, g, b
-
-    if self.fountain and self.fountain.getPaletteColor then
-        local c = self.fountain:getPaletteColor(self.fountain.shift)
-        r, g, b = c[1], c[2], c[3]
-    else
-        local shift_speed = 0.1
-        local t = (self.siner * shift_speed / 30) % 1
-
-        local palette = {
-            { 0x0E / 255, 0x2B / 255, 0xAD / 255 },
-            { 0x1A / 255, 0x3C / 255, 0xC3 / 255 },
-            { 0x4B / 255, 0x2D / 255, 0xD8 / 255 },
-            { 0x6A / 255, 0x2D / 255, 0xD8 / 255 },
-            { 0xA4 / 255, 0x6E / 255, 0xFC / 255 },
-            { 0x2D / 255, 0x0E / 255, 0xAD / 255 },
-        }
-
-        local count = #palette
-        local scaled = t * count
-        local i1 = math.floor(scaled) % count + 1
-        local i2 = i1 % count + 1
-        local frac = scaled - math.floor(scaled)
-
-        local c1 = palette[i1]
-        local c2 = palette[i2]
-
-        r = c1[1] + (c2[1] - c1[1]) * frac
-        g = c1[2] + (c2[2] - c1[2]) * frac
-        b = c1[3] + (c2[3] - c1[3]) * frac
+    if not (self.fountain and self.fountain.getPaletteColor) then
+        Draw.popCanvas()
+        love.graphics.pop()
+        return
     end
+
+    local c = self.fountain:getPaletteColor(self.fountain.shift)
+    local r, g, b = c[1], c[2], c[3]
 
     Draw.setColor(r, g, b, 1)
     love.graphics.rectangle("fill", 0, 0, width, height)
