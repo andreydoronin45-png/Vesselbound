@@ -3,25 +3,25 @@ local spell, super = Class(Spell, "double_cut")
 function spell:init()
     super.init(self)
 
-    -- Display name
+    
     self.name = "DoubleCut"
-    -- Name displayed when cast (optional)
+    
     self.cast_name = nil
     self.color = {0, 1, 1}
     self.cast_anim = "battle/attack_slow"
-    -- Battle description
+    
     self.effect = "Knockout\nDamage"
 
-    -- Menu description
+    
     self.description = "Knock the enemy out cold, Sparing them if they became TIRED. Damage depends on both battlers Attack"
 
-    -- TP cost
+    
     self.cost = 32
 
-    -- Target mode (ally, party, enemy, enemies, or none)
+    
     self.target = "enemy"
 
-    -- Tags that apply to this spell
+    
     self.tags = { "electric", "damage" }
     self.select_anim = "battle/actready"
     self.cast_anim = "battle/act"
@@ -37,7 +37,7 @@ function spell:onCast(user, target)
     local actor = Game.battle:getPartyBattler("aqua")
     local target_damage = (user.chara:getStat("attack") * 4)
     local actor_damage = (user.chara:getStat("attack") * 6)
-    local final_damage = math.ceil((actor_damage + target_damage) - (target.defense * 3) / 2) --damage occurs twice
+    local final_damage = math.ceil((actor_damage + target_damage) - (target.defense * 3) / 2) 
     Game.battle.timer:script(function(wait)
     user:setAnimation("battle/attack_ready")
 
@@ -60,16 +60,16 @@ function spell:onCast(user, target)
         Assets.playSound("saber3")
         wait(0.15)
         target:statusMessage("msg", "knockout", {255/255, 155/255, 75/255})
-        target:hurt(math.ceil(final_damage/8), user) -- deal less damage if already tired
+        target:hurt(math.ceil(final_damage/8), user) 
         Assets.playSound("snd_orange_knockout")
         wait(0.15)
         target:spare(true)
     else
-        Assets.playSound("snd_anime_punch") -- perfect punch!
+        Assets.playSound("snd_anime_punch") 
         wait(0.15)
         target:hurt(final_damage/2, user)
         target:hurt(final_damage/2, actor)
-        if target.tired == true then  --check again after damage
+        if target.tired == true then  
             target:move(0,-30, 1)
             target:statusMessage("msg", "knockout", {255/255, 155/255, 75/255})
             Assets.playSound("snd_orange_knockout")

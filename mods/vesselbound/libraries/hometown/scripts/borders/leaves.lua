@@ -1,4 +1,4 @@
----@class Border.cliffside : ImageBorder
+
 local MyBorder, super = Class(ImageBorder)
 
 function MyBorder:init()

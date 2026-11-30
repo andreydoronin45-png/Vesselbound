@@ -1,6 +1,6 @@
---- A "piece" of the DEPTHS background effect. You should never really need to create this yourself.
----@class DepthsBackgroundPiece : Object
----@overload fun(...) : DepthsBackgroundPiece
+
+
+
 local DepthsBackgroundPiece, super = Class(Object)
 
 function DepthsBackgroundPiece:init(sprite, x, y)

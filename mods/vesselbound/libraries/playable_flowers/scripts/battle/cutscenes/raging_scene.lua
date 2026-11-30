@@ -12,7 +12,7 @@ return {
          cutscene:fadeOut(0.5, {music = true})
          cutscene:wait(0.7)
 
-         -- show soul
+         
         local x, y = user:getPosition(user.width, user.height/2, Game.battle)
         local tx, ty = target:getRelativePos(target.width/2, target.height/2, Game.battle)
         local soul = Sprite("effects/orange/soul", x,y)
@@ -36,7 +36,7 @@ return {
         end)
         cutscene:wait(1.5)
 
-        -- damage time
+        
         local impact_sprites = {}
         for i = 1,14 do
             local ix,iy =  tx + math.random(-1.8*target.width, 1.8*target.width), ty+ math.random(-1.8 *target.height, 1.8*target.height)
@@ -55,17 +55,17 @@ return {
             impact_sprite:remove()
         end
 
-        --- end scene
+        
          user:setAnimation("battle/spell_ult_bend")
          
          if damage * 1.5 >= 900 and damage*5 <1200 then
-            damage = 1000 -- a thousand squeaks
+            damage = 1000 
          else
-            damage = math.min((damage * 1.5), 900) -- not high enough
+            damage = math.min((damage * 1.5), 900) 
          end
          
 
-         target:hurt(math.ceil(damage), user, target.onDefeatFatal) --bonus reward for achieving perfect score
+         target:hurt(math.ceil(damage), user, target.onDefeatFatal) 
          Assets.playSound("snd_anime_punch")
 
          
@@ -78,7 +78,7 @@ return {
          cutscene:wait(0.5)
          user:setAnimation("battle/idle")
          
-         --print(user:getPosition(user.width, user.height/2, Game.battle))
+         
 
     end
 }

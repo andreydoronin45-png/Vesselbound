@@ -3,25 +3,25 @@ local spell, super = Class(Spell, "load")
 function spell:init()
     super.init(self)
 
-    -- Display name
+    
     self.name = "LOAD"
-    -- Name displayed when cast (optional)
+    
     self.cast_name = nil
     self.cast_anim = nil
 
-    -- Battle description
+    
     self.effect = "Load\nState"
     self.color = {1,1,0}
-    -- Menu description
-    self.description = "load the save state of an ally. defaults to saving instead if none" -- maybe makes saves disappear at death?
+    
+    self.description = "load the save state of an ally. defaults to saving instead if none" 
 
-    -- TP cost
+    
     self.cost = 64
 
-    -- Target mode (ally, party, enemy, enemies, or none)
+    
     self.target = "ally"
 
-    -- Tags that apply to this spell
+    
     self.tags = {"buff"}
 end
 
@@ -48,7 +48,7 @@ local function copyTable(data)
 end
 
 
--- in case it was casted on empty file
+
 local function saveState(user, chara)
     local savedata = user.chara.savedata
     savedata.spell_states = savedata.spell_states or {}
@@ -67,14 +67,14 @@ end
 
 local function showStateSprite(chara, state_name) 
     local save_number = Game.battle:getPartyIndex(chara.id) 
-    local sprite_name = save_number and (save_number.."_"..state_name) or state_name --(#_loaded)
+    local sprite_name = save_number and (save_number.."_"..state_name) or state_name 
     local sprite = Sprite("effects/vessel/"..sprite_name, 8, SCREEN_HEIGHT - 8)
 
     if save_number >3 then 
-        sprite = Sprite("effects/vessel/loaded", 8, SCREEN_HEIGHT - 8) -- generic for bigger parties
+        sprite = Sprite("effects/vessel/loaded", 8, SCREEN_HEIGHT - 8) 
     end
 
-    sprite:setOrigin(0, 1) --0,1 for  up
+    sprite:setOrigin(0, 1) 
     sprite:setScale(0.5, 0.5)
     sprite.layer = BATTLE_LAYERS["above_ui"]
     Game.battle:addChild(sprite)
@@ -84,7 +84,7 @@ local function showStateSprite(chara, state_name)
 end
 
 function spell:onCast(user, target)
-    if user.chara.id ~= "vessel" then --only vessel can have this spell, give a joke animation if someone hacked it
+    if user.chara.id ~= "vessel" then 
         user:explode()
         return
     end
@@ -92,7 +92,7 @@ function spell:onCast(user, target)
     local chara = target.chara
     local states = user.chara.savedata.spell_states
     local state = states and states[chara.id]
-    if not state then --if there was no save data for target
+    if not state then 
         saveState(user, chara)
         showStateSprite(chara, "saved")
         return

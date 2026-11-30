@@ -1,5 +1,5 @@
 return {
-    ---@param cutscene WorldCutscene
+    
     chairiel = function(cutscene, event, player)
         cutscene:text("* (It's Chairiel!)[wait:5]\n* (The beloved living room chair!)")
     end,

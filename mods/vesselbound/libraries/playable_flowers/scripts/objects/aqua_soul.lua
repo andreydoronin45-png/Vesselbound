@@ -1,15 +1,15 @@
---- Called every frame from within [`Soul:update()`](lua://Soul.update) if the soul is able to move. \
---- Movement for the soul based on player input should be controlled within this method.
----@class AquaSoul : Soul
----@param has_used_slow_mode
----@param slow_mode boolean
----@param slow_duration number
----@param slow_mode_speed number
----@param charge_timer number
----@param aqua_circle AquaCircle
----@param aura_circle_exists boolean
----@param aqua_circle_size number
----@param old_graze_size number
+
+
+
+
+
+
+
+
+
+
+
+
 local AquaSoul, super = Class(Soul)
 
 function AquaSoul:init(x, y, color)
@@ -22,7 +22,7 @@ function AquaSoul:init(x, y, color)
     self.charge_timer = 0
     self.aqua_circle = aqua_circle(false, 0, 0)
     self:addChild(self.aqua_circle)
-    self.aqua_circle_size = 2 -- todo: make it change on magic stats
+    self.aqua_circle_size = 2 
 
     self.old_graze_size = self.graze_size_factor
     
@@ -33,7 +33,7 @@ function AquaSoul:doMovement()
 
     if self.allow_focus then
         if Input.down("cancel") then
-            speed = speed / 2 -- Focus mode.
+            speed = speed / 2 
             self.graze_size_factor = self.graze_size_factor *1.4
             self.aqua_circle:grow(self.aqua_circle_size)
         else
@@ -44,7 +44,7 @@ function AquaSoul:doMovement()
 
     local move_x, move_y = 0, 0
 
-    -- Keyboard input:
+    
     if Input.down("left")  then move_x = move_x - 1 end
     if Input.down("right") then move_x = move_x + 1 end
     if Input.down("up")    then move_y = move_y - 1 end

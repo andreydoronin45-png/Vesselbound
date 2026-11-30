@@ -2,25 +2,49 @@
     "id": "vesselbound",
     "name": "vesselbound",
     "subtitle": "",
-
     "dependencies": {
         "hometown_pack": "v1.0"
     },
-
     "version": "v1.0.0",
     "engineVer": "v0.11.0-dev",
-
     "chapter": 5,
-
     "map": "dark/castletown/castle_1f",
-
-    "party": ["SOUL"],
-
+    "party": [
+        "vessel",
+        "susie",
+        "ralsei"
+    ],
     "darkInventory": {
-        "items": ["glowshard", "darkburger", "darkburger", "darkburger"],
-        "key_items": ["cell_phone", "shadowcrystal"]
+        "items": [
+            "sliders",
+            "sliders",
+            "sliders",
+            "kebabs",
+            "kebabs",
+            "kebabs",
+            "red_mattha",
+            "red_mattha",
+            "red_mattha",
+            "revivemint",
+            "revivemint",
+            "revivemint"
+        ],
+        "weapons": [
+            "sickle_whip",
+            "experimental_blade",
+            "the_masterwork",
+            "ember_scarf"
+        ],
+        "armors": [
+            "bone_armor",
+            "blood_mantle",
+            "handful"
+        ],
+        "key_items": [
+            "cell_phone",
+            "shadowcrystal"
+        ]
     },
-
     "equipment": {
     },
     "libraries": ["kristal-chapter4-lib-main", "FireShockCH5", "SOUL_Lib", "DepthsEffects", "hometown", "fireshockch5", "cyan_soul", "playable_flowers"],
@@ -34,6 +58,20 @@
         "kristal": {
         }
     },
-
+    "libraries": [
+        "FireShockCH5",
+        "SOUL_Lib",
+        "DepthsEffects",
+        "hometown",
+        "fireshockch5",
+        "cyan_soul",
+        "playable_flowers"
+    ],
+    "hardReset": false,
+    "hidden": false,
+    "setWindowTitleAndIcon": null,
+    "config": {
+        "kristal": {}
+    },
     "dev": true
 }

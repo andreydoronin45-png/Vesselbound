@@ -5,23 +5,23 @@ local spell, super = Class(Spell, "jolt_danger")
 function spell:init()
     super.init(self)
 
-    -- Display name
+    
     self.name = "Jolt Danger"
-    -- Name displayed when cast (optional)
+    
     self.cast_name = nil
 
-    -- Battle description
+    
     self.effect = "Elec DMG\nDEF LOW"
-    -- Menu description
+    
     self.description = "Strike the enemy weakest point, lowering their defense. Damage depends on Magic"
 
-    -- TP cost
+    
     self.cost = 40
 
-    -- Target mode (ally, party, enemy, enemies, or none)
+    
     self.target = "enemy"
 
-    -- Tags that apply to this spell
+    
     self.tags = {"electric", "damage", "debuff"}
 end
 

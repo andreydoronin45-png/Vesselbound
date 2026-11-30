@@ -1,28 +1,28 @@
----@class ShatterOptions
----@field parent Object? Parent for the new shards. Defaults to the source parent.
----@field shard_count integer? Number of pieces. Defaults to 12; minimum 4.
----@field pixel_size integer? Size of each hard-edged mask pixel. Defaults to 2.
----@field x number? Left edge of the capture region. Defaults to 0.
----@field y number? Top edge of the capture region. Defaults to 0.
----@field width number? Width of the capture region. Defaults to source.width.
----@field height number? Height of the capture region. Defaults to source.height.
----@field center_x number? Local shatter origin. Defaults near the capture center.
----@field center_y number? Local shatter origin. Defaults near the capture center.
----@field center_jitter number? Random center displacement as a region/size ratio. Defaults to 0.12.
----@field ringed boolean? Prophecylike. Defualt true. basically means you have trapezoids on outer and more triangles inner. makes it look... glassy fuck idk
----@field inner_ring number|{number, number}? Inner ring distance ratio or min/max range. Defaults to {0.28, 0.46}.
----@field speed number|{number, number}? Outward speed or min/max range. Defaults to {2, 6}.
----@field angle_jitter number? Random launch angle range in radians. Defaults to 0.25.
----@field gravity number? Shard gravity. Defaults to 0.2. Set to 0 to disable.
----@field gravity_direction number? Gravity angle. Defaults to math.pi / 2.
----@field spin number|{number, number}? Spin or min/max range. Defaults to {-0.08, 0.08}.
----@field friction number? Shard movement friction. Defaults to 0.
----@field layer number? Shard layer. Defaults to source.layer.
----@field hide_source boolean? Hide the source after capture. Defaults to true.
----@field remove_source boolean? Remove the source after capture. Defaults to false.
----@field capture_children boolean? Include the source's children. Defaults to true.
 
----@class ShatterUtils
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local ShatterUtils = {}
 
 
@@ -271,9 +271,9 @@ local function rasterizeMasks(width, height, pixel_size, polygons)
 end
 
 
----@param source Object
----@param options? ShatterOptions
----@return ShatterShard[] shards
+
+
+
 function ShatterUtils.shatterObject(source, options)
     options = options or {}
     local parent = options.parent or source.parent

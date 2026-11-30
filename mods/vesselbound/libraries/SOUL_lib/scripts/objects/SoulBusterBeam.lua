@@ -1,4 +1,4 @@
----@class SoulBusterBeam : Sprite
+
 local SoulBusterBeam, super = Class(Sprite)
 
 function SoulBusterBeam:init(x, y, tx, ty, after)

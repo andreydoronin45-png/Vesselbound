@@ -13,7 +13,7 @@ end
 
 function EnemyBattler:onAct(battler, name)
     
-    if name == "BakeCake" then --got tired of attempts, brute forced it
+    if name == "BakeCake" then 
     local user = Game.battle.party
     battler:setAnimation("team/baking")
     Game.battle:powerAct("bake_cake", battler, "green")
@@ -34,7 +34,7 @@ function EnemyBattler:onAct(battler, name)
 
 
 
-    else --this fixes potential softlocks
+    else 
          if super.onAct(battler, name) == nil then
             if name == "Check" then
                 self:onCheck(battler)

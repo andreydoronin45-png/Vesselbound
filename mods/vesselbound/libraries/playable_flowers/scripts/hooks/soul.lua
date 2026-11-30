@@ -1,7 +1,7 @@
 local Soul, super = HookSystem.hookScript(Soul)
 
 
-function Soul:onWaveStart() --faded ribbon and toy knife buffs
+function Soul:onWaveStart() 
     local weapon
     for _, battler in ipairs(Game.battle.party) do
         if battler.chara:checkArmor("faded_ribbon") then

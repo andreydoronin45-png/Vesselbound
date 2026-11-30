@@ -3,7 +3,7 @@ return {
     local caster_x, caster_y = caster:getPosition()
     local actor_x, actor_y = actor:getPosition()
 
-    --caster:setAnimation("hide")
+    
     caster.visible = false
     actor:setAnimation("team/cake")
     actor:setPosition(caster_x, caster_y)

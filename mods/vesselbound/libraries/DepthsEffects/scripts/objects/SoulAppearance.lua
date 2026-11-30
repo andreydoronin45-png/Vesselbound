@@ -1,16 +1,16 @@
---- The blurred soul, used in the intro of Chapter 1.
---- 
---- This object does not set its own layer. When creating it, make sure to set its layer appropriately.
----@class SoulAppearance : Object
----@overload fun(...) : SoulAppearance
+
+
+
+
+
 local SoulAppearance, super = Class(Object)
 
----@param x number
----@param y number
----@param opts? {skip_appear: boolean?, no_float: boolean?}
----        skip_appear = true — пропустить анимацию и звук появления,
----                        душа сразу появляется в финальном состоянии.
----        no_float = true — отключить парение (покачивание по Y).
+
+
+
+
+
+
 function SoulAppearance:init(x, y, opts)
     opts = opts or {}
     super.init(self, x, y)
@@ -18,7 +18,7 @@ function SoulAppearance:init(x, y, opts)
     self:setScale(2)
     self:setOrigin(0.5, 0.5)
 
-    -- This is responsible for setting some variables!
+    
     self:setSprite("player/heart_blur")
 
     self.t = -10
@@ -101,12 +101,12 @@ function SoulAppearance:update()
 end
 
 function SoulAppearance:transformX(x)
-    -- transform these to fit with our sprite (self.width, self.height) rather than (self.soul_width, self.soul_height)
+    
     return x / self.soul_width * self.width
 end
 
 function SoulAppearance:transformY(y)
-    -- same here
+    
     return y / self.soul_height * self.height
 end
 

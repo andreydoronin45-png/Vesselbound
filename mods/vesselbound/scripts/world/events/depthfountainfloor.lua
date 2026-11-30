@@ -1,4 +1,4 @@
----@class DepthFountainFloor : Event
+
 local DepthFountainFloor, super = Class(Event, "depthfountainfloor")
 
 function DepthFountainFloor:init(x, y, shape)

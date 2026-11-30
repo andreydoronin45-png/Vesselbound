@@ -1,5 +1,5 @@
 
----@class FakeGameOver : Object
+
 local FakeGameOver, super = Class(Object, "FakeGameOver")
 
 function FakeGameOver:init(soul_x, soul_y)

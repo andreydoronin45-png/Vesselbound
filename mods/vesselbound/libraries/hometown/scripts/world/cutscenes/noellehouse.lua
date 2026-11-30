@@ -1,5 +1,5 @@
 return {
-    ---@param cutscene WorldCutscene
+    
     door = function(cutscene, event, player)
         cutscene:text("* (It's locked.)")
         if Game:hasPartyMember("noelle") then

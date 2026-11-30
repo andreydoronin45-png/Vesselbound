@@ -1,26 +1,26 @@
 
 
 
----@class ShatterShard : Object
----@field canvas love.Canvas
----@field mask ShatterMask
----@field source love.Canvas
+
+
+
+
 local ShatterShard, super = Class(Object)
 
----@class ShatterMask
----@field runs table[]
----@field bounds {x: integer, y: integer, width: integer, height: integer}
----@field vertex_count integer
----@field tip_x number
----@field tip_y number
----@field pixel_size integer
 
----@param x number
----@param y number
----@param width number
----@param height number
----@param source love.Canvas
----@param mask ShatterMask
+
+
+
+
+
+
+
+
+
+
+
+
+
 function ShatterShard:init(x, y, width, height, source, mask)
     local bounds = mask.bounds
     super.init(self, x, y, bounds.width, bounds.height)

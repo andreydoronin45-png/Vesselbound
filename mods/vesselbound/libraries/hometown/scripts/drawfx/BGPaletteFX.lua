@@ -1,6 +1,6 @@
----@class BGPaletteFX : FXBase
----@field base_pal number[][]
----@field live_pal number[][]
+
+
+
 local BGPaletteFX, super = Class(FXBase)
 
 BGPaletteFX.MAX_PALETTE_ENTRIES = 384

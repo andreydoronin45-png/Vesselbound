@@ -8,7 +8,6 @@ function KnightFireSpark:init(x, y, dir, speed)
     self:setHitbox(5, 5, 6, 8)
     self.physics.direction = dir
     self.physics.speed = speed or 3.7
-    self.damage = 55
     self.tp = 0.6
     self.can_graze = true
     self.destroy_on_hit = true

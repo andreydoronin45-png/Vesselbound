@@ -1,9 +1,9 @@
----@class Battle : Object
----@field aqua_soul_turn_end number
+
+
 
 local Battle, super = HookSystem.hookScript(Battle)
 
--- Manly_bandana bonus
+
 function Battle:createTensionBar() 
     for _, chara in ipairs(Game.party) do
         if chara:checkArmor("manly_bandana") then
@@ -17,8 +17,38 @@ function Battle:createTensionBar()
     return super.createTensionBar(self)
 end
 
--- Green Debt Simulator + remove Vessel connection
-function Battle:onVictory()  
+
+function Battle:update()
+    super.update(self)
+    if not Game.battle or self.cutscene or self.state == "TRANSITIONOUT" then return end
+    for _, battler in ipairs(self.party) do
+        if battler.connected and battler.chara:getHealth() > 0 then
+            battler.connected_drain_timer = (battler.connected_drain_timer or 0) + DTMULT / 30
+            while battler.connected_drain_timer >= 0.5 and battler.connected do
+                battler.connected_drain_timer = battler.connected_drain_timer - 0.5
+                if Game:getTension() >= 1 then
+                    Game:setTension(Game:getTension() - 1)
+                else
+                    Game:setTension(0)
+                    battler.chara:setHealth(battler.chara:getHealth() - 1)
+                    battler:checkHealth(false)
+                    if battler.chara:getHealth() <= 0 then break end
+                end
+            end
+        end
+    end
+end
+
+
+function Battle:onVictory()
+    for _, battler in ipairs(self.party) do
+        if battler.connected then battler:onDisconnect() end
+        if battler.chara.id == "vessel" and battler.usedup then
+            battler.usedup = false
+            battler.chara:setHealth(battler.chara:getStat("health"))
+            battler:checkHealth(false)
+        end
+    end
     for _, battler in ipairs(self.party) do
         battler.usedup = false
     end
@@ -43,21 +73,48 @@ function Battle:onVictory()
         return
     end
 
------ vessel part:
-    for _, battler in ipairs(self.party) do
-        if battler.connected then
-            battler.chara:resetBuffs()
-            battler.chara.color = battler.old_color
-            battler.chara:setHealth(math.min(battler.chara:getHealth(), battler.chara:getStat("health")))
-            battler.connected = false
-        end
-    end
-
     super.onVictory(self)
 end
 
 
-function Battle:powerAct(spell, battler, user, target) --Aqua
+
+
+local function disconnectMenuItem(battle)
+    local spell = Registry.createSpell("disconnect")
+    return {
+        name = spell:getName(),
+        tp = spell:getTPCost(battle.party[battle.current_selecting].chara),
+        unusable = not spell:isUsable(battle.party[battle.current_selecting].chara),
+        description = spell:getBattleDescription(),
+        color = spell.color,
+        data = spell,
+        callback = function(menu_item)
+            battle.selected_spell = menu_item
+            battle:pushAction("SPELL", nil, menu_item)
+        end
+    }
+end
+
+function Battle:addSpellMenuItems(battler)
+    super.addSpellMenuItems(self, battler)
+    if battler.connected and battler.chara.id ~= "kris" then
+        self:addMenuItem(disconnectMenuItem(self))
+    end
+end
+
+
+
+function Battle:setState(state, reason)
+    super.setState(self, state, reason)
+    if self.state == "MENUSELECT" and self.state_reason == "ACT" and state == "MENUSELECT" and reason == "ACT" then
+        local battler = self.party[self.current_selecting]
+        if battler and battler.connected and battler.chara.id == "kris" then
+            self:addMenuItem(disconnectMenuItem(self))
+        end
+    end
+end
+
+function Battle:powerAct(spell, battler, user, target) 
 
     local user_battler = self:getPartyBattler(user)
     local user_index = self:getPartyIndex(user)
@@ -87,10 +144,10 @@ function Battle:powerAct(spell, battler, user, target) --Aqua
 
     local name = user_battler.chara:getName():upper()
     if name == "SUSIE" then
-        -- deltarune inconsistency lol
+        
         name = "Susie"
     else
-        name = user_battler.chara:getName() --check this later
+        name = user_battler.chara:getName() 
     end
     
     if battler.chara.id == "aqua" then

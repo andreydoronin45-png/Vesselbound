@@ -1,6 +1,6 @@
--- burnt pan logic
----@class HealItem : Object
----@field burnt_pan_fraction number
+
+
+
 local HealItem, super = HookSystem.hookScript(HealItem)
 
 function HealItem:init(...)
@@ -9,7 +9,7 @@ function HealItem:init(...)
 end
 
 
-local function isBurntPanEquipped(chara) --check if character has equipped burnt pan (its Green)
+local function isBurntPanEquipped(chara) 
     local weapon = chara:getWeapon()
     return weapon and weapon.id == "burnt_pan"
 end
@@ -32,7 +32,7 @@ function HealItem:onWorldUse(target)
 end
 
 
----
+
 function HealItem:onBattleUse(user, target)
     local shared_amount
     if self:getTarget() == "ally" and isBurntPanEquipped(target.chara) then

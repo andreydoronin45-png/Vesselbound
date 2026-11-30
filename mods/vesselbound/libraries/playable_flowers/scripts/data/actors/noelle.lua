@@ -1,45 +1,45 @@
 local actor, super = Class(Actor, "noelle")
 
----@param weirder boolean
+
 function actor:init()
     super.init(self)
 
-    -- Display name (optional)
+    
     self.name = "Noelle"
     self.weirder = false
 
-    -- Width and height for this actor, used to determine its center
+    
     self.width = 23
     self.height = 46
 
-    -- Hitbox for this actor in the overworld (optional, uses width and height by default)
+    
     self.hitbox = {2, 33, 19, 14}
 
-    -- A table that defines where the Soul should be placed on this actor if they are a player.
-    -- First value is x, second value is y.
+    
+    
     self.soul_offset = {11.5, 28}
 
-    -- Color for this actor used in outline areas (optional, defaults to red)
+    
     self.color = {1, 1, 0}
 
-    -- Path to this actor's sprites (defaults to "")
+    
     self.path = "party/noelle/dark"
-    -- This actor's default sprite or animation, relative to the path (defaults to "")
+    
     self.default = "walk"
 
-    -- Sound to play when this actor speaks (optional)
+    
     self.voice = "noelle"
-    -- Path to this actor's portrait for dialogue (optional)
+    
     self.portrait_path = "face/noelle"
-    -- Offset position for this actor's portrait (optional)
+    
     self.portrait_offset = {-12, -10}
 
-    -- Whether this actor as a follower will blush when close to the player
+    
     self.can_blush = false
 
-    -- Table of sprite animations
+    
     self.animations = {
-        -- Battle animations
+        
         ["battle/idle"]         = {"battle/idle", 1/6, true},
 
         ["battle/attack"]       = {"battle/attack", 1/15, false},
@@ -64,13 +64,13 @@ function actor:init()
         ["battle/victory"]      = {"battle/victory", 1/10, false},
         ["battle/transition_out"] = {"battle/transition_out", 1/15, false},
 
-        -- Cutscene animations
+        
         ["laugh"]               = {"laugh", 4/30, true},
     }
 
-    -- Alternate animations to use for Noelle weird mode (false to disable the animation)
+    
     self.animations_alt = {
-        -- Battle animations
+        
         ["battle/idle"]         = {"battle_alt/idle", 1/6, true},
 
         ["battle/attack"]       = {"battle/spell", 1/15, false, next="battle/idle"},
@@ -84,7 +84,7 @@ function actor:init()
         ["battle/victory"]      = {"battle_alt/pray", 5/30, true},
     }
 
-    -- Tables of sprites to change into in mirrors
+    
     self.mirror_sprites = {
         ["walk/down"] = "walk/up",
         ["walk/up"] = "walk/down",
@@ -120,9 +120,9 @@ function actor:init()
         ["walk_mad/right"] = "walk_mad/right",
     }
 
-    -- Table of sprite offsets (indexed by sprite name)
+    
     self.offsets = {
-        -- Movement offsets
+        
         ["walk/down"] = {0, 0},
         ["walk/right"] = {0, 0},
         ["walk/left"] = {0, 0},
@@ -159,7 +159,7 @@ function actor:init()
         ["walk_mad/left"] = {-2, 2},
         ["walk_mad/right"] = {5, 2},
 
-        -- Battle offsets
+        
         ["battle/idle"] = {-3, 0},
 
         ["battle/attack"] = {-8, 0},
@@ -187,7 +187,7 @@ function actor:init()
         ["battle_alt/pray"] = {-3, 0},
         ["battle_alt/spell_special"] = {-5, -1},
 
-        -- Cutscene offsets
+        
         ["blush"] = {0, 0},
         ["blush_side"] = {0, 0},
 
@@ -222,12 +222,12 @@ function actor:init()
         ["head_lowered_look_right"] = {0, 0},
     }
 
-    -- The x and y offsets of the ReviveSong spotlight
+    
     self.spotlight_offset = { 0, 0 }
 end
 
 function actor:getAnimation(anim)
-    -- If the weird route flag is set and an alt animation is defined, use it instead, added thorn_ring to skip story
+    
     if Game:getPartyMember("noelle"):getFlag("weird", false) or self.weirder then
         if self.animations_alt[anim] ~= nil then
         return self.animations_alt[anim] or nil

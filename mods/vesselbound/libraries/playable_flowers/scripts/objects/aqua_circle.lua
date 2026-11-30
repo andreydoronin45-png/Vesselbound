@@ -1,5 +1,5 @@
----@class AquaCircle : Sprite
----@overload fun(...) : AquaCircle
+
+
 local AquaCircle, super = Class(Sprite)
 
 
@@ -22,7 +22,7 @@ function AquaCircle:shrink()
 end
 
 function AquaCircle:update()
-    local step = 0.3 * DTMULT
+    local step = (self.growth_step or 0.3) * DTMULT
     if self.scale_x < self.target_scale then
         self.scale_x = math.min(self.scale_x + step, self.target_scale)
     elseif self.scale_x > self.target_scale then

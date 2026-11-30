@@ -1,5 +1,5 @@
 return {
-    ---@param cutscene WorldCutscene
+    
     organ = function(cutscene, event, player)
         cutscene:text("* (A giant organ.)")
     end,
@@ -76,7 +76,7 @@ return {
     bells = function(cutscene, event)
         cutscene:text("* (It's a set of bells of different sizes.)")
         local dowemess = cutscene:choicer({"Mess\nwith them", "Don't"})
-        if dowemess == 1 then -- I tried to port the thing but it kinda broke. Any help on that?
+        if dowemess == 1 then 
             local count = 0
             Assets.playSound("churchbell_short", (0.7 - count / 8), 1.17 - count / 40)
             count = count + 1

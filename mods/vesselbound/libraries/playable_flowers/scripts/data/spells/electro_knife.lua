@@ -3,25 +3,25 @@ local spell, super = Class(Spell, "electro_knife")
 function spell:init()
     super.init(self)
 
-    -- Display name
+    
     self.name = "ElectroKnife"
-    -- Name displayed when cast (optional)
+    
     self.cast_name = nil
     self.color = {0, 1, 1}
 
-    -- Battle description
+    
     self.effect = "Electric\nDamage"
 
-    -- Menu description
+    
     self.description = "throw an electric induced knife, impaling enemy. the knife deals damage each turn or if the victim was attacked"
 
-    -- TP cost
+    
     self.cost = 40
 
-    -- Target mode (ally, party, enemy, enemies, or none)
+    
     self.target = "enemy"
 
-    -- Tags that apply to this spell
+    
     self.tags = { "electric", "damage" }
     self.select_anim = "battle/actready"
     self.cast_anim = "battle/act"
