@@ -1,5 +1,5 @@
 {
-    "activeFile": "scripts/world/maps/dark/castletown/castle_door.tmx",
+    "activeFile": "scripts/world/maps/dark/castletown/castle_dungeon.tmx",
     "expandedProjectPaths": [
         "scripts/world",
         "scripts/world/maps/dark",
@@ -44,11 +44,22 @@
             }
         },
         "scripts/world/maps/dark/castletown/castle_door.tmx": {
+            "expandedObjectLayers": [
+                3
+            ],
             "scale": 1,
             "selectedLayer": 2,
             "viewCenter": {
                 "x": 601,
                 "y": 529
+            }
+        },
+        "scripts/world/maps/dark/castletown/castle_dungeon.tmx": {
+            "scale": 2,
+            "selectedLayer": 4,
+            "viewCenter": {
+                "x": 204.5,
+                "y": 179
             }
         },
         "scripts/world/maps/dark/castletown/castle_front.tmx": {
@@ -81,6 +92,9 @@
         "scripts/world/tilesets/castle_inside.tsx": {
             "scaleInDock": 1.5
         },
+        "scripts/world/tilesets/castle_inside_bf.tsx": {
+            "scaleInDock": 1
+        },
         "scripts/world/tilesets/castle_rounded_edges.tsx": {
             "scaleInDock": 1
         },
@@ -107,7 +121,8 @@
         "scripts/world/maps/dark/castletown/castle_1f.tmx",
         "scripts/world/maps/fountain.tmx",
         "C:/git_projects/Vesselbound/mods/vesselbound/scripts/world/maps/grand_fountain.tmx",
-        "scripts/world/maps/dark/castletown/castle_door.tmx"
+        "scripts/world/maps/dark/castletown/castle_door.tmx",
+        "scripts/world/maps/dark/castletown/castle_dungeon.tmx"
     ],
     "project": "hometown_pack.tiled-project",
     "property.type": "bool",
@@ -119,6 +134,7 @@
         "scripts/world/maps/dark/castletown/castle_1f.tmx",
         "scripts/world/maps/fountain.tmx",
         "C:/git_projects/Vesselbound/mods/vesselbound/scripts/world/maps/grand_fountain.tmx",
-        "scripts/world/maps/dark/castletown/castle_door.tmx"
+        "scripts/world/maps/dark/castletown/castle_door.tmx",
+        "scripts/world/maps/dark/castletown/castle_dungeon.tmx"
     ]
 }
