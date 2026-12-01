@@ -59,7 +59,7 @@ function Ralsei:init()
         return Game.battle.tension_bar, Game.battle.battle_ui
     end
 
-    Game:setBorder("default")
+    Game:setBorder("exiled_kingdom")
 
     Game.battle.timer:afterCond(GetUI, function ()
         local tpbar, ui = GetUI()
