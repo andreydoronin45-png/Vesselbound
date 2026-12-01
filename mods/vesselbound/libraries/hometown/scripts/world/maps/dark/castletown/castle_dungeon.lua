@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 10,
-  nextobjectid = 14,
+  nextobjectid = 15,
   backgroundcolor = { 0, 0, 0 },
   properties = {
     ["inside"] = true,
@@ -320,6 +320,25 @@ return {
             ["actor"] = "knight_kris",
             ["chase"] = false,
             ["encounter"] = "roaring_knight_kris",
+            ["once"] = false
+          }
+        },
+        {
+          id = 14,
+          name = "enemy",
+          type = "",
+          shape = "rectangle",
+          x = 320,
+          y = 200,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["actor"] = "redacted",
+            ["chase"] = false,
+            ["encounter"] = "ralsei",
             ["once"] = false
           }
         }

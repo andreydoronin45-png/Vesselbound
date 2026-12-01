@@ -1,10 +1,10 @@
 {
     "activeFile": "scripts/world/maps/dark/castletown/castle_dungeon.tmx",
     "expandedProjectPaths": [
-        "scripts/world",
-        "scripts/world/maps/dark",
         "scripts/world/maps",
-        "scripts/world/maps/dark/castletown"
+        "scripts/world/maps/dark/castletown",
+        "scripts/world",
+        "scripts/world/maps/dark"
     ],
     "fileStates": {
         "C:/git_projects/Vesselbound/mods/vesselbound/scripts/world/maps/grand_fountain.tmx": {
@@ -33,8 +33,8 @@
         },
         "scripts/world/maps/dark/castletown/castle_1f.tmx": {
             "expandedObjectLayers": [
-                9,
-                8
+                8,
+                9
             ],
             "scale": 1.5,
             "selectedLayer": 3,
@@ -50,16 +50,16 @@
             "scale": 1,
             "selectedLayer": 2,
             "viewCenter": {
-                "x": 601,
-                "y": 529
+                "x": 600.5,
+                "y": 400
             }
         },
         "scripts/world/maps/dark/castletown/castle_dungeon.tmx": {
             "scale": 2,
             "selectedLayer": 4,
             "viewCenter": {
-                "x": 204.5,
-                "y": 179
+                "x": 793.5,
+                "y": 240
             }
         },
         "scripts/world/maps/dark/castletown/castle_front.tmx": {
