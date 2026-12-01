@@ -1,0 +1,189 @@
+local Ralsei, super = Class(Encounter)
+
+function Ralsei:init()
+    super.init(self)
+    self.awesomeness = true
+    self.text = "* Well, aren't you selfish."
+
+    self.bgindex = 1
+    self.intro = true
+    self.castle = Assets.getTexture("misc/castle")
+    self.font = Assets.getFont("legend")
+    self.flash = 1
+    self.music = "ralseimusic"
+
+    self.shaketime = 60
+    self.shakingtime = 10
+
+    self.background = false
+    self.startX = 120
+    self.startY = 280
+
+    local bg = Object(0, 0)
+    bg.layer = BATTLE_LAYERS["bottom"] or -100
+    bg.draw = function()
+        self:drawBackground(Game.battle.background_fade_alpha or 1)
+    end
+    Game.battle:addChild(bg)
+
+    for i, v in pairs(Game.battle.party) do
+        if v.chara and (v.chara.id == "ralsei" or v.chara.name == "Ralsei") then
+            v:addFX(ShaderFX(Assets.getShader("grayscale")), "ralsei_gray")
+            for _, spell in pairs(v.chara.spells) do
+                if spell.ogCost and spell.cost then
+                    spell.cost = spell.ogCost
+                end
+            end
+        end
+    end
+
+    self:addEnemy("redacted", SCREEN_WIDTH - self.startX, self.startY)
+
+    self.randomTexts = {
+        "* Why do you keep on lying?",
+        "* Let it just be you.",
+        "* Good. Keep smiling.",
+        "* Our fate is already decided.",
+        "* Are you sure? You have forgotten me\nmany times before",
+        "* Will you forget me too?",
+        "* he SHOULD be happy...\nshouldn't he?",
+        "* So tell me... Is that your\nidea of paradise?",
+        "* What else are you hiding?",
+        "* You can run from your demons.\nUntil you are exhausted."
+    }
+
+    local function GetUI()
+        if not Game.battle.tension_bar or not Game.battle.battle_ui then
+            return nil
+        end
+        return Game.battle.tension_bar, Game.battle.battle_ui
+    end
+
+    Game:setBorder("default")
+
+    Game.battle.timer:afterCond(GetUI, function ()
+        local tpbar, ui = GetUI()
+        if tpbar and ui then
+            tpbar:addFX(ShaderFX(Assets.getShader("grayscale")))
+            ui:addFX(ShaderFX(Assets.getShader("grayscalered")))
+        end
+    end)
+
+    Game.battle.timer:every(1/3, function ()
+        self.bgindex = self.bgindex + 1
+    end)
+end
+
+function Ralsei:onBattleEnd()
+    for i, v in pairs(Game.battle.party) do
+        if v.chara and (v.chara.id == "ralsei" or v.chara.name == "Ralsei") then
+            v:removeFX("ralsei_gray")
+            for _, spell in pairs(v.chara.spells) do
+                if spell.ogCost and spell.cost then
+                    spell.cost = spell.ogCost
+                end
+            end
+        end
+    end
+end
+
+function Ralsei:drawBackground(fade)
+    self.siner = (self.siner or 0) + DTMULT
+    self.shaketimer = (self.shaketimer or self.shaketime) - DTMULT
+    self.shakingtimer = (self.shakingtimer or self.shakingtime)
+
+    local ysin = (math.cos(self.siner / 12) * 4) * 2
+    love.graphics.setColor(1, 1, 1, fade)
+    
+    love.graphics.rectangle("fill", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
+    local index = MathUtils.wrapIndex(self.bgindex, 5)
+    love.graphics.setColor(1, 1, 1, fade * .8)
+    love.graphics.draw(Assets.getTexture("ui/vintage/vintage_" .. index), 0, 0)
+
+    local ox = self.castle:getWidth() / 2
+    local oy = self.castle:getHeight() / 2
+
+    local shake = 0
+    if self.shaketimer <= 0 then
+        shake = TableUtils.pick({1, -1})
+        self.shakingtimer = self.shakingtimer - DTMULT
+        if self.shakingtimer <= 0 then
+            self.shaketimer = self.shaketime
+            self.shakingtimer = self.shakingtime
+        end
+    end
+    love.graphics.draw(self.castle, SCREEN_WIDTH / 2 + shake, SCREEN_HEIGHT / 2 - 70 - ysin, 0, 1.5, 1.5, ox, oy)
+
+    local function drawCenteredText(text, x, y, r, sx, sy)
+        local font = love.graphics.getFont(self.font)
+        love.graphics.setFont(self.font)
+        local w = font:getWidth(text)
+        local h = font:getHeight(text)
+        love.graphics.print(text, x, y, r or 0, sx or 1, sy or 1, (w / 2), h / 2)
+    end
+
+    love.graphics.setColor(0, 0, 0, fade * .8)
+
+    local text = "AND THUS, THE PRINCE\nWAS ALONE ONCE MORE."
+    drawCenteredText(text, SCREEN_WIDTH / 2 + 42 + shake, SCREEN_HEIGHT / 2 - 200 - ysin, 0, 2, 2)
+    
+    love.graphics.setColor(0, 0, 0, fade * .2)
+    for _, party in pairs(Game.battle.party) do
+        love.graphics.ellipse("fill", party.x + 5, party.y - 5, 30, 5)
+    end
+    for _, enemy in pairs(Game.battle.enemies) do
+        love.graphics.ellipse("fill", enemy.x + 10, enemy.y - 2, 50, 5)
+    end
+end
+
+function Ralsei:onStateChange(old, new)
+    if new == "ACTIONSELECT" then
+        self.intro = false
+        if self.flash > 0 then
+            Game.battle.timer:tween(.5, self, {flash = 0})
+        end
+    end
+end
+
+function Ralsei:draw(fade)
+    if self.intro then
+        love.graphics.setColor(0, 0, 0)
+        love.graphics.rectangle("fill", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
+    elseif not self.intro and self.flash > 0 then
+        love.graphics.setColor(1, 1, 1, self.flash)
+        love.graphics.rectangle("fill", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
+    end
+    
+    if DEBUG_RENDER then
+        love.graphics.setColor(0, 0, 0)
+        love.graphics.setFont(self.font)
+        local phase
+        for _, v in pairs(Game.battle:getActiveEnemies()) do
+            if v.name == "[REDACTED]" then
+                phase = (v.phase or 0)
+                break
+            end
+        end
+        if phase then
+            love.graphics.print("PHASE: " .. tostring(phase), SCREEN_WIDTH / 2 - 180, SCREEN_HEIGHT / 2 - 100, 0, 2, 2)
+        end
+    end
+end
+
+function Ralsei:getPartyPosition(index)
+    local battler = Game.battle.party[index]
+    if battler and battler.chara and battler.chara.id == "ralsei" then
+        return self.startX, self.startY
+    end
+    return -200, -200
+end
+
+function Ralsei:getEncounterText()
+    if #self.randomTexts > 0 then
+        return TableUtils.pick(self.randomTexts)
+    else
+        return self:getInitialEncounterText()
+    end
+end
+
+return Ralsei

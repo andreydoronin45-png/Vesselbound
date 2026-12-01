@@ -10,8 +10,17 @@ function DeviceVesselEncounter:init()
     self.text = "* The vessel is already here. It has been waiting."
 
     self.music = "vesslealmgam"
+	
+	Game:setBorder("meat_factory")
     Game.battle:addChild(meat_bg())
 
+end
+
+function DeviceVesselEncounter:onBattleEnd()
+    super.onBattleEnd(self)
+    
+    local map_border = Game.world.map.border or "simple"
+    Game:setBorder(map_border)
 end
 
 return DeviceVesselEncounter
