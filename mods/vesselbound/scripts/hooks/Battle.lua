@@ -103,4 +103,18 @@ function Battle:nextTurn()
     end
 end
 
+function Battle:spawnSoul(x, y)
+    super.spawnSoul(self, x, y)
+    if self.soul and self.waves then
+        for _, wave in ipairs(self.waves) do
+            if wave.id == "fake_heal" then
+                self.soul.visible = false
+                self.soul.active = false
+                break
+            end
+        end
+    end
+end
+
+
 return Battle
