@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="40" tileheight="40" infinite="0" nextlayerid="4" nextobjectid="8">
+ <editorsettings>
+  <export target="castle_door.lua" format="lua"/>
+ </editorsettings>
  <tileset firstgid="1" source="../../../tilesets/castle_inside.tsx"/>
  <layer id="1" name="Слой тайлов 1" width="30" height="20">
   <data encoding="csv">

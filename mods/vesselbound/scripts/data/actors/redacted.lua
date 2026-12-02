@@ -10,8 +10,6 @@ function actor:init()
     self.width = 50
     self.height = 59
 
-
-
     -- Color for this actor used in outline areas (optional, defaults to red)
     self.color = {1, 0, 0}
 
@@ -24,7 +22,7 @@ function actor:init()
     self.default = "idle"
 
     -- Sound to play when this actor speaks (optional)
-    self.voice = nil
+    self.voice = "snd_ralsei_x"
     -- Path to this actor's portrait for dialogue (optional)
     self.portrait_path = nil
     -- Offset position for this actor's portrait (optional)
@@ -38,15 +36,15 @@ function actor:init()
 
     -- Table of sprite animations
     self.animations = {
-        -- Looping animation with 0.25 seconds between each frame
-        -- (even though there's only 1 idle frame)
         ["idle"] = {"idle", 1/6, true},
+        -- Трехкадровая анимация каста заклинания (файлы spellcast_1.png, spellcast_2.png, spellcast_3.png)
+        ["spellcast"] = {"spellcast", 1/8, false},
     }
 
     -- Table of sprite offsets (indexed by sprite name)
     self.offsets = {
-        -- Since the width and height is the idle sprite size, the offset is 0,0
         ["idle"] = {0, 0},
+        ["spellcast"] = {0, 0},
     }
 end
 

@@ -107,7 +107,7 @@ function Battle:spawnSoul(x, y)
     super.spawnSoul(self, x, y)
     if self.soul and self.waves then
         for _, wave in ipairs(self.waves) do
-            if wave.id == "fake_heal" then
+            if wave.id == "fake_heal" or wave.id == "heal" then
                 self.soul.visible = false
                 self.soul.active = false
                 break
@@ -115,6 +115,7 @@ function Battle:spawnSoul(x, y)
         end
     end
 end
+
 
 
 return Battle

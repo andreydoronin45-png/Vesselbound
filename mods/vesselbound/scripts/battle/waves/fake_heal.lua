@@ -18,25 +18,35 @@ function FakeHeal:onStart()
         return
     end
 
+    local display_name = enemy.base_name or enemy.name
+
+    -- Переводим врага в анимацию каста
+    enemy:setAnimation("spellcast")
     Assets.stopAndPlaySound("spellcast")
 
-    self.timer:after(0.5, function()
-        if not self.finished then
-            Assets.stopAndPlaySound("error")
-        end
-    end)
+    Game.battle:battleText("* " .. display_name .. " cast HEAL PRAYER!", function()
+        if self.finished then return end
 
-    self.timer:after(1.2, function()
-        if not self.finished then
-            Game.battle:battleText("* But nobody was healed...", function()
-                self:setFinished()
-            end)
-        end
+        -- Звук ошибки и возврат в обычную стойку
+        Assets.stopAndPlaySound("error")
+        enemy:setAnimation("idle")
+
+        self.timer:after(0.6, function()
+            if not self.finished then
+                Game.battle:battleText("* But nobody was healed...", function()
+                    self:setFinished()
+                end)
+            end
+        end)
     end)
 end
 
 function FakeHeal:onEnd()
     self.timer:clear()
+    local _, enemy = next(Game.battle:getActiveEnemies())
+    if enemy then
+        enemy:setAnimation("idle")
+    end
     if Game.battle.soul then
         Game.battle.soul:remove()
         Game.battle.soul = nil
