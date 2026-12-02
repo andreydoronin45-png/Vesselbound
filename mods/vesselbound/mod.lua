@@ -12,6 +12,44 @@ function Mod:postUpdate()
     if not Game or not Game.stage then return end
 
     local is_sealed = Game:getFlag("sealed_kingdom", false)
+
+    if Game.stage:getFX("sealed_grayscale") then
+        Game.stage:removeFX("sealed_grayscale")
+    end
+
+    if Game.world then
+        local has_world_fx = Game.world:getFX("sealed_world_gray")
+        if is_sealed and not has_world_fx then
+            Game.world:addFX(ShaderFX(Assets.getShader("grayscale")), "sealed_world_gray")
+        elseif not is_sealed and has_world_fx then
+            Game.world:removeFX("sealed_world_gray")
+        end
+
+        if Game.world.menu then
+            local has_menu_fx = Game.world.menu:getFX("sealed_ui_red")
+            if is_sealed and not has_menu_fx then
+                Game.world.menu:addFX(ShaderFX(Assets.getShader("grayscalered")), "sealed_ui_red")
+            elseif not is_sealed and has_menu_fx then
+                Game.world.menu:removeFX("sealed_ui_red")
+            end
+        end
+    end
+
+    if Game.battle and Game.battle.battle_ui then
+        local has_battle_ui_fx = Game.battle.battle_ui:getFX("sealed_battle_ui_red")
+        if is_sealed and not has_battle_ui_fx then
+            Game.battle.battle_ui:addFX(ShaderFX(Assets.getShader("grayscalered")), "sealed_battle_ui_red")
+        elseif not is_sealed and has_battle_ui_fx then
+            Game.battle.battle_ui:removeFX("sealed_battle_ui_red")
+        end
+    end
+end
+
+
+function Mod:postUpdate()
+    if not Game or not Game.stage then return end
+
+    local is_sealed = Game:getFlag("sealed_kingdom", false)
     local has_fx = Game.stage:getFX("sealed_grayscale")
 
     if is_sealed and not has_fx then
