@@ -116,6 +116,15 @@ function Battle:spawnSoul(x, y)
     end
 end
 
+function Battle:onGameOver()
+    local is_redacted_fight = (self:getEnemyBattler("redacted") ~= nil)
+    local enc_id = self.encounter and self.encounter.id
 
+    super.onGameOver(self)
+
+    if is_redacted_fight and Game.gameover and enc_id then
+        Game.gameover.redacted_encounter_id = enc_id
+    end
+end
 
 return Battle
