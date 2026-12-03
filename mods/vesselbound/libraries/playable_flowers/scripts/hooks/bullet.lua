@@ -134,7 +134,7 @@ function Bullet:update()
     local in_range = aura and inAuraRange(self, soul, aura)
 
     if soul and soul.cyan_active then
-        if in_range and soul.isPatienceActive and soul:isPatienceActive() then
+        if not self.cyan_slow_immune and in_range and soul.isPatienceActive and soul:isPatienceActive() then
             local physics = self.physics
             if physics then
                 local speed = physics.speed

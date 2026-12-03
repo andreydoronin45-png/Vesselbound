@@ -19,7 +19,7 @@ end
 
 function RoomGlow:onAdd(parent)
     super.onAdd(self, parent)
-	-- Gotta love Kristal updates
+	 
     self:setParallax(0, 0)
 end
 

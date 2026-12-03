@@ -4,7 +4,6 @@ function Redacted:init()
     super.init(self)
 	
 
-    -- Блокируем начисление TP во время обычной атаки по этому врагу
     if not Game._redacted_tp_hooked then
         Game._redacted_tp_hooked = true
         local old_giveTension = Game.giveTension
@@ -21,12 +20,10 @@ function Redacted:init()
     
     self.glitch_chars = "!@#$%^&*?"
     
-    -- Начальные параметры имени (при 0% пощады)
     self.base_original_chance = 0.50
     self.base_min_speed = 0.04
     self.base_max_speed = 0.16
     
-    -- Конечные параметры имени (при 100% пощады — читается идеально и медленно)
     self.spared_original_chance = 1.0
     self.spared_min_speed = 0.35
     self.spared_max_speed = 0.80
@@ -144,7 +141,7 @@ end
 
 
 function Redacted:onAct(battler, name)
-    if name == "Standard" then -- R-Action
+    if name == "Standard" then
         return {"* Ralsei did [color:yellow]R-Action![color:reset]", "* But he doesn't know how to\nact for himself."}
     end
     return super.onAct(self, battler, name)

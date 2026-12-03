@@ -1,4 +1,4 @@
-local TensionBar, super = Utils.hookScript("TensionBar", true)
+local TensionBar, super = HookSystem.hookScript(TensionBar)
 
 function TensionBar:init(x, y, dont_animate)
     self.star_sprite = Assets.getTexture("ui/battle/spr_thrash_star")
@@ -10,7 +10,7 @@ function TensionBar:draw()
     super.draw(self)
     Draw.setColor(1, 1, 1, 1)
 
-    if Game.battle.encounter.banish_goal then
+    if Game.battle and Game.battle.encounter and Game.battle.encounter.banish_goal then
 
     self.tsiner = self.tsiner + 1 * DTMULT
     local t = math.abs(math.sin(self.tsiner / 8) * 0.5) + 0.1
@@ -29,7 +29,7 @@ function TensionBar:draw()
 
     Draw.setColor(col2)
     Draw.rectangle("fill", 3, top_y, (0 + self.width) - 7, 3)
-    Draw.draw(self.star_sprite, (self.x) - 14, star_y - 7, 
+    Draw.draw(self.star_sprite, (self.x) - 14, star_y - 7,
         0,
         0.5, 0.5)
     Draw.setColor(1, 1, 1, 1)

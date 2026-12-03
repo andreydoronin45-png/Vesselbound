@@ -10,7 +10,7 @@ function actor:init()
     self.default = "walk"
     
     self.animations = {
-        -- Ключ должен быть "idle", а путь к файлам остаётся "battle/idle"
+         
         ["idle"]      = {"battle/idle", 0.15, true},
         ["check"]     = {"check", 0.30, false},
         ["uncheck"]   = {"check", 0.30, false, frames = {3, 2, 1}},
@@ -21,7 +21,7 @@ function actor:init()
     }
 end
 
--- Чтобы в бою при любом сбросе спрайта враг возвращался в "idle", а не в "walk"
+ 
 function actor:onResetSprite(sprite)
     if Game.battle then
         sprite:setAnimation("idle")

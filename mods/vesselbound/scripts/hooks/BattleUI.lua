@@ -1,10 +1,10 @@
-local BattleUI, super = Class("BattleUI", true)
+local BattleUI, super = HookSystem.hookScript(BattleUI)
 
 function BattleUI:drawState()
     super.drawState(self)
 
     local is_enemy_select = (Game.battle.state == "ENEMYSELECT")
-    local enemies = Game.battle:getActiveEnemies()
+    local enemies = Game.battle.enemies_index
 
     if self.goner_name_pool then
         for _, obj in ipairs(self.goner_name_pool) do
@@ -16,10 +16,12 @@ function BattleUI:drawState()
         self.goner_name_pool = self.goner_name_pool or {}
         local pool_index = 1
 
-        for index, enemy in ipairs(enemies) do
-            if enemy.current_chars and enemy.name then
+        local page_offset = (math.ceil(Game.battle.current_menu_y / 3) - 1) * 3
+        for index = page_offset + 1, math.min(page_offset + 3, #enemies) do
+            local enemy = enemies[index]
+            if enemy and enemy.id == "redacted" and enemy.name then
                 local x = 80
-                local y = 50 + (index - 1) * 30
+                local y = 50 + (index - page_offset - 1) * 30
 
                 local default_font = Assets.getFont("main")
 
@@ -39,14 +41,14 @@ function BattleUI:drawState()
                 end
 
                 local current_x = x
-                -- Делаем саму ячейку буквы чуть уже, но даем полноценный пробел между ними
+
                 local base_slot_width = default_font:getWidth("W") * 0.65
 
                 for i = 1, #enemy.name do
                     local char = enemy.name:sub(i, i)
                     local slot_width = base_slot_width
 
-                    -- Полноценный видимый пробел (10 пикселей вместо 3)
+
                     if char == " " then
                         slot_width = 10
                     end

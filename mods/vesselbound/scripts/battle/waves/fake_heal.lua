@@ -8,6 +8,13 @@ function FakeHeal:init()
     self.cast_done = false
 end
 
+function FakeHeal:beforeStart()
+    if Game.battle.soul then
+        Game.battle.soul.visible = false
+        Game.battle.soul.active = false
+    end
+end
+
 function FakeHeal:onStart()
     if self.cast_done then return end
     self.cast_done = true
@@ -20,14 +27,14 @@ function FakeHeal:onStart()
 
     local display_name = enemy.base_name or enemy.name
 
-    -- Переводим врага в анимацию каста
+
     enemy:setAnimation("spellcast")
     Assets.stopAndPlaySound("spellcast")
 
     Game.battle:battleText("* " .. display_name .. " cast HEAL PRAYER!", function()
         if self.finished then return end
 
-        -- Звук ошибки и возврат в обычную стойку
+
         Assets.stopAndPlaySound("error")
         enemy:setAnimation("idle")
 

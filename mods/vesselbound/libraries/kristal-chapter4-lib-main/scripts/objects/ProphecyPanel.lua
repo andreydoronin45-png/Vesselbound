@@ -28,7 +28,7 @@ function ProphecyPanel:init(base_tex, faded_tex, sprite, text, width, height, mu
     self.bg_surface = nil
     self.siner = 0
 
-    -- the scrolling DEPTHS images used by the panels.
+     
     self.tilespr = Assets.getTexture(base_tex)
     self.tiletex = Assets.getTexture(faded_tex)
     self.pxwhite = Assets.getTexture("bubbles/fill")

@@ -6,25 +6,25 @@ Registry.registerGlobal("Ch4Lib", lib)
 Ch4Lib = lib
 
 Ch4Lib.BLEND_OPERATIONS = {
-    add = 0x8006,             -- GL_FUNC_ADD
-    subtract = 0x800A,        -- GL_FUNC_SUBTRACT
-    reversesubtract = 0x800B, -- GL_FUNC_REVERSE_SUBTRACT
-    min = 0x8007,             -- GL_MIN
-    max = 0x8008,             -- GL_MAX
+    add = 0x8006,              
+    subtract = 0x800A,         
+    reversesubtract = 0x800B,  
+    min = 0x8007,              
+    max = 0x8008,              
 }
 
 Ch4Lib.BLEND_FACTORS = {
-    zero = 0,                   -- GL_ZERO
-    one = 1,                    -- GL_ONE
-    srccolor = 0x0300,          -- GL_SRC_COLOR
-    oneminussrccolor = 0x0301,  -- GL_ONE_MINUS_SRC_COLOR
-    srcalpha = 0x0302,          -- GL_SRC_ALPHA
-    oneminussrcalpha = 0x0303,  -- GL_ONE_MINUS_SRC_ALPHA
-    dstcolor = 0x0306,          -- GL_DST_COLOR
-    oneminusdstcolor = 0x0307,  -- GL_ONE_MINUS_DST_COLOR
-    dstalpha = 0x0304,          -- GL_DST_ALPHA
-    oneminusdstalpha = 0x0305,  -- GL_ONE_MINUS_DST_ALPHA
-    srcalphasaturated = 0x0308, -- GL_SRC_ALPHA_SATURATE
+    zero = 0,                    
+    one = 1,                     
+    srccolor = 0x0300,           
+    oneminussrccolor = 0x0301,   
+    srcalpha = 0x0302,           
+    oneminussrcalpha = 0x0303,   
+    dstcolor = 0x0306,           
+    oneminusdstcolor = 0x0307,   
+    dstalpha = 0x0304,           
+    oneminusdstalpha = 0x0305,   
+    srcalphasaturated = 0x0308,  
 }
 
 function lib:computeBezier(curve, iteration)
@@ -64,7 +64,7 @@ function lib:init()
     })
 	self.invert_alpha = Assets.getShader("invert_alpha")
 	self.accurate_blending = false
-	-- Values from Deltarune's "ac_ripples" anim curve. Don't ask how I got these lol
+	 
 	self.ripple_curve = {
 		norm = self:computeBezier({
 			x = {0, 0.051526718, 1},
@@ -124,7 +124,7 @@ function lib:init()
     Game:registerEvent("climbcoin", function(data)
         return ClimbCoin(data.x, data.y, {
             value = data.properties.value,
-            accurate_hitbox = false -- I didn't know these had a broken hitbox before... Whoops!
+            accurate_hitbox = false  
         })
     end)
     Game:registerEvent("climbswitch", function(data)
@@ -169,8 +169,8 @@ end
 ---@alias BlendOperation "add"|"subtract"|"reversesubtract"|"min"|"max"
 ---@alias BlendFactor "zero"|"one"|"srccolor"|"oneminussrccolor"|"srcalpha"|"oneminussrcalpha"|"dstcolor"|"oneminusdstcolor"|"dstalpha"|"oneminusdstalpha"|"srcalphasaturated"
 
---- Sets the low-level blending state.
----
+ 
+ 
 ---@param operationRGB BlendOperation The blend operation to use for RGB.
 ---@param operationAlpha BlendOperation The blend operation to use for Alpha.
 ---@param srcRGB BlendFactor The source blend factor to use for RGB.
@@ -184,10 +184,10 @@ function Ch4Lib.setBlendState(operationRGB, operationAlpha, srcRGB, srcAlpha, ds
 		return
 	end
     if (srcAlpha == nil and dstRGB == nil and dstAlpha == nil) then
-        -- Handle 3-param overload
-        local operation = operationRGB --[[@as BlendOperation]]
-        local srcFactor = operationAlpha --[[@as BlendFactor]]
-        local dstFactor = srcRGB --[[@as BlendFactor]]
+         
+        local operation = operationRGB  
+        local srcFactor = operationAlpha  
+        local dstFactor = srcRGB  
 
         operationRGB, operationAlpha = operation, operation
         srcRGB, srcAlpha = srcFactor, srcFactor
@@ -196,7 +196,7 @@ function Ch4Lib.setBlendState(operationRGB, operationAlpha, srcRGB, srcAlpha, ds
 
     local major, minor, revision = love.getVersion()
     if major >= 12 then
-        -- Use built-in functionality in LÖVE 12+
+         
         love.graphics.setBlendState(operationRGB, operationAlpha, srcRGB, srcAlpha, dstRGB, dstAlpha)
         return
     end

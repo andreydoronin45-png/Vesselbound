@@ -24,8 +24,8 @@ function Enlarge:onStart()
                 "firebullet",
                 x,
                 y
-                --MathUtils.angle(x,y,self.arena.x,self.arena.y),
-                --6
+                
+                
             )
             fire.rotatespeed = rotatespeed
             fire.angle = angle

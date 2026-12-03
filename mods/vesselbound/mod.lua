@@ -9,7 +9,7 @@ function Mod:init()
 end
 
 function Mod:postUpdate()
-    if not Game or not Game.stage then return end
+    if not Game or not Game.stage or not Game.flags then return end
 
     local is_sealed = Game:getFlag("sealed_kingdom", false)
 
@@ -42,19 +42,5 @@ function Mod:postUpdate()
         elseif not is_sealed and has_battle_ui_fx then
             Game.battle.battle_ui:removeFX("sealed_battle_ui_red")
         end
-    end
-end
-
-
-function Mod:postUpdate()
-    if not Game or not Game.stage then return end
-
-    local is_sealed = Game:getFlag("sealed_kingdom", false)
-    local has_fx = Game.stage:getFX("sealed_grayscale")
-
-    if is_sealed and not has_fx then
-        Game.stage:addFX(ShaderFX(Assets.getShader("grayscale")), "sealed_grayscale")
-    elseif not is_sealed and has_fx then
-        Game.stage:removeFX("sealed_grayscale")
     end
 end

@@ -3,10 +3,10 @@ local Darkness, super = Class(Event)
 function Darkness:init(data)
     super.init(self, data)
     local properties = data and data.properties or {}
-    -- parallax set to 0 so it's always aligned with the camera
+     
 	self:setPosition(0, 0)
     self:setParallax(0, 0)
-    -- don't allow debug selecting
+     
     self.debug_select = false
 
     self.alpha = properties["alpha"] or 1
@@ -18,7 +18,7 @@ end
 
 function Darkness:onAdd(parent)
     super.onAdd(self, parent)
-	-- Gotta love Kristal updates
+	 
     self:setParallax(0, 0)
 end
 
@@ -91,7 +91,7 @@ function Darkness:draw()
 					col = Game:getPartyMember(object.party).highlight_color or COLORS["gray"]
 				end
 				local alpha = self.highlightalpha
-				if object:getFX("climb_fade") then -- dumb fix
+				if object:getFX("climb_fade") then  
 					alpha = alpha * object:getFX("climb_fade").alpha
 				end
 				if not object.visible then
@@ -203,7 +203,7 @@ function Darkness:draw()
 					col = Game:getPartyMember(object.party).highlight_color or COLORS["gray"]
 				end
 				local alpha = self.highlightalpha
-				if object:getFX("climb_fade") then -- dumb fix
+				if object:getFX("climb_fade") then  
 					alpha = alpha * object:getFX("climb_fade").alpha
 				end
 				if not object.visible then

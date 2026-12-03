@@ -21,6 +21,9 @@ local STARS_PER_SLASH = 13
 function KnightExplosionSlashes:init()
     super.init(self)
     self.time = 30
+    self.tier = math.min(3, math.floor((math.max(1, Game.battle.turn_count) - 1) / 3) + 1)
+    self.counts = self.tier == 1 and COUNTS or {3, 4, 5, 6}
+    self.slash_interval = self.tier == 1 and SLASH_INTERVAL or 0.60
     self:setArenaSize(WIDTH, HEIGHT)
     self.explosion_objects = {}
     self.explosion_stars = {}
@@ -58,7 +61,7 @@ function KnightExplosionSlashes:setKrisVisible(visible)
     end
 end
 
-function KnightExplosionSlashes:chooseSlashPosition()
+function KnightExplosionSlashes:chooseSlashPosition(cross)
     local arena = Game.battle and Game.battle.arena
     if not arena then return SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, 0 end
     local cx, cy = arena:getCenter()
@@ -72,6 +75,10 @@ function KnightExplosionSlashes:chooseSlashPosition()
         if soul then
             score = math.abs((soul.x - x) * math.cos(angle)
                 + (soul.y - y) * math.sin(angle))
+            if cross then
+                score = math.min(score, math.abs(-(soul.x - x) * math.sin(angle)
+                    + (soul.y - y) * math.cos(angle)))
+            end
         end
         if self.last_slash_x then
             local dx, dy = x - self.last_slash_x, y - self.last_slash_y
@@ -87,15 +94,24 @@ function KnightExplosionSlashes:chooseSlashPosition()
     return best_x, best_y, best_angle
 end
 
-function KnightExplosionSlashes:makeSlash()
+function KnightExplosionSlashes:makeSlash(cross)
     local arena = Game.battle and Game.battle.arena
     if not arena then return end
-    local x, y, rotation = self:chooseSlashPosition()
+    local x, y, rotation = self:chooseSlashPosition(cross)
+    self:warnSlash(x, y, rotation, false, cross)
+    if cross then
+        self:warnSlash(x, y, rotation + math.pi / 2, true, true)
+    end
+end
+
+function KnightExplosionSlashes:warnSlash(x, y, rotation, secondary, cross)
+    local arena = Game.battle and Game.battle.arena
+    if not arena then return end
 
     local warning = self:track(Sprite("bullets/explosion_warm_warning", x, y))
     warning:setOrigin(0.5, 0.5)
     warning.layer = BATTLE_LAYERS["above_bullets"]
-    warning.rotation = math.rad(60)
+    warning.rotation = math.rad(60) + (secondary and math.pi / 2 or 0)
     warning:setScale(4, 0.8)
     arena.mask:addChild(warning)
     warning:setScreenPos(x, y)
@@ -106,7 +122,7 @@ function KnightExplosionSlashes:makeSlash()
         if warning.parent then warning:remove() end
     end)
     self.timer:after(WARNING_TIME, function()
-        self:activateSlash(x, y, rotation)
+        self:activateSlash(x, y, rotation, secondary, cross)
     end)
 end
 
@@ -125,7 +141,7 @@ function KnightExplosionSlashes:spawnEffect(texture, x, y, layer)
     return effect
 end
 
-function KnightExplosionSlashes:activateSlash(x, y, rotation)
+function KnightExplosionSlashes:activateSlash(x, y, rotation, secondary, cross)
     local arena = Game.battle and Game.battle.arena
     if not arena then return end
 
@@ -140,7 +156,9 @@ function KnightExplosionSlashes:activateSlash(x, y, rotation)
     Assets.playSound("knight_slash", 1.25, 0.9)
 
     local burst_x, burst_y = slash:getRelativePos(13.5, 99, Game.battle)
-    self:makeExplosion(burst_x, burst_y, rotation)
+    if not secondary then
+        self:makeExplosion(cross and x or burst_x, cross and y or burst_y, rotation, cross)
+    end
     self.timer:after(0.5, function()
         if slash.parent then slash.damage = 0 end
     end)
@@ -149,9 +167,10 @@ function KnightExplosionSlashes:activateSlash(x, y, rotation)
     end)
 end
 
-function KnightExplosionSlashes:makeExplosion(x, y, rotation)
+function KnightExplosionSlashes:makeExplosion(x, y, rotation, cross)
     if not Game.battle then return end
 
+    local cross_scale = cross and 1.25 or 1
     local circle = self:spawnEffect("bullets/explosion_ball", x, y)
     circle:setScale(0)
     circle.alpha = 0.4
@@ -252,17 +271,17 @@ function KnightExplosionSlashes:makeExplosion(x, y, rotation)
         if Game.battle.camera then Game.battle.camera:shake(3.5, 3.5, 0.5) end
 
         self.timer:tween(0.1, circle,
-            {scale_y = 2.25, scale_x = 2.25, color = {1, 0.40, 0.10}, alpha = 0.7},
+            {scale_y = 2.25 * cross_scale, scale_x = 2.25 * cross_scale, color = {1, 0.40, 0.10}, alpha = 0.7},
             "out-cubic", function()
                 self.timer:tween(0.1, circle,
                     {scale_y = 0, scale_x = 0}, "out-cubic", function()
                         if circle.parent then circle:remove() end
-                        self:releaseStars(x, y)
+                        self:releaseStars(x, y, cross)
                     end)
             end)
 
         self.timer:tween(0.1, glow,
-            {scale_y = 1.65, scale_x = 1.65, color = {1, 0.31, 0.07}, alpha = 0.6},
+            {scale_y = 1.65 * cross_scale, scale_x = 1.65 * cross_scale, color = {1, 0.31, 0.07}, alpha = 0.6},
             "out-cubic", function()
                 self.timer:tween(0.1, glow,
                     {scale_y = 0, scale_x = 0}, "out-cubic", function()
@@ -271,7 +290,7 @@ function KnightExplosionSlashes:makeExplosion(x, y, rotation)
             end)
 
         self.timer:tween(0.1, core,
-            {scale_y = 1.2, scale_x = 1.2}, "out-cubic", function()
+            {scale_y = 1.2 * cross_scale, scale_x = 1.2 * cross_scale}, "out-cubic", function()
                 local ring = self:spawnEffect("effects/explosion_hazy_circle", x, y,
                     BATTLE_LAYERS["above_bullets"])
                 ring:setScale(0)
@@ -323,11 +342,12 @@ function KnightExplosionSlashes:makeExplosion(x, y, rotation)
     end)
 end
 
-function KnightExplosionSlashes:releaseStars(x, y)
+function KnightExplosionSlashes:releaseStars(x, y, cross)
+    local count = cross and 18 or STARS_PER_SLASH
     local phase = love.math.random() * 2 * math.pi
-    for i = 1, STARS_PER_SLASH do
-        local angle = phase + i * 2 * math.pi / STARS_PER_SLASH
-        local star = self:spawnBullet("knight_explosion_star", x, y, angle)
+    for i = 1, count do
+        local angle = phase + i * 2 * math.pi / count
+        local star = self:spawnBullet("knight_explosion_star", x, y, angle, self.tier >= 2 and 1.8 or 1.5)
         star.layer = BATTLE_LAYERS["bullets"] + 2
         self.explosion_stars[#self.explosion_stars + 1] = star
     end
@@ -336,19 +356,21 @@ end
 function KnightExplosionSlashes:beginBarrage(index)
     if not self.kris or not self.kris.parent then return end
     self:setKrisVisible(false)
-    local count = COUNTS[index]
+    local count = self.counts[index]
     if not count then return end
+    local cross_index = self.tier == 3 and love.math.random(count) or 0
     for i = 1, count do
-        self.timer:after((i - 1) * SLASH_INTERVAL, function()
-            self:makeSlash()
+        local cross = i == cross_index
+        self.timer:after((i - 1) * self.slash_interval, function()
+            self:makeSlash(cross)
         end)
     end
 
 
-    local last_explosion = (count - 1) * SLASH_INTERVAL
+    local last_explosion = (count - 1) * self.slash_interval
         + WARNING_TIME + EXPLOSION_GROW + EXPLOSION_BURST
     self.timer:after(last_explosion + RETURN_AFTER_LAST_EXPLOSION, function()
-        if index < #COUNTS then
+        if index < #self.counts then
             self:crossToNextBarrage(index + 1)
         else
             self:finishWithKris()
@@ -366,7 +388,7 @@ function KnightExplosionSlashes:positionKrisForBarrage(number)
     local target_x = next_from_right and self.original_x
         or (2 * center_x - self.original_x + LEFT_POSITION_OFFSET)
     kris.x = target_x + (self.kris_on_left and RETURN_OFFSET or -RETURN_OFFSET)
-    kris.y = (number > #COUNTS) and self.original_y or (center_y + 28)
+    kris.y = (number > #self.counts) and self.original_y or (center_y + 28)
     self:setKrisPose("cyan_reappear")
     self:setKrisVisible(true)
     self.timer:tween(MOVE_TIME, kris, {x = target_x}, "out-quad")
@@ -390,7 +412,7 @@ function KnightExplosionSlashes:crossToNextBarrage(number)
 end
 
 function KnightExplosionSlashes:finishWithKris()
-    if not self:positionKrisForBarrage(#COUNTS + 1) then return end
+    if not self:positionKrisForBarrage(#self.counts + 1) then return end
     self.timer:after(MOVE_TIME + POSE_HOLD, function()
         self:setKrisPose("cyan_followthrough")
     end)

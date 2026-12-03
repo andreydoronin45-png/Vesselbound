@@ -35,7 +35,7 @@ function Shard:onStart()
             self.odd = (self.odd or MathUtils.randomInt(0,3)) + 1
 
             local x,y = 
-            --TableUtils.pick({self.arena:getLeft() - MathUtils.random(50,120),self.arena:getRight() + MathUtils.random(50,120)}),
+            
             self.odd % 2 == 0 and self.arena:getLeft() - MathUtils.random(50,120) or self.arena:getRight() + MathUtils.random(50,120),
             MathUtils.random(self.arena:getTop()-40,self.arena:getBottom()+40)
             bomb.siner = 0

@@ -56,7 +56,7 @@ function Wobbly:onStart()
 end
 
 function Wobbly:update()
-    -- Code here gets called every frame
+    
 
     super.update(self)
 end

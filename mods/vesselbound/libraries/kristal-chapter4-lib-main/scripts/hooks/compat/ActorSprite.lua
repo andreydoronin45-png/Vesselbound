@@ -3,7 +3,7 @@ local ActorSprite, super = HookSystem.hookScript(ActorSprite)
 
 function ActorSprite:setSprite(texture, keep_anim, ignore_actor_callback)
     if self:hasSprite("climb/climb") then
-        --old, let's revise and add
+         
         local revise_animations = {
             "climb/jump_left",
             "climb/jump_right",
@@ -40,7 +40,7 @@ function ActorSprite:setSprite(texture, keep_anim, ignore_actor_callback)
             self.actor:onSetSprite(self, texture, keep_anim)
             local t = self:getTexture()
             local h = t and t:getHeight() or 0
-            self.force_offset = { ox - 2, oy - (h / 3)} --this is my rough estimate for the change in offset. feel free to change
+            self.force_offset = { ox - 2, oy - (h / 3)}  
         else
             super.setSprite(self, texture, keep_anim, ignore_actor_callback)
         end

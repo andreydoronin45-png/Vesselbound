@@ -1,11 +1,11 @@
-local Soul, super = Class(Soul)
+local Soul, super = HookSystem.hookScript(Soul)
 
 function Soul:init(x, y, color)
     super.init(self, x, y, color)
     self.timer = 0
     self.radius = 0
     self.toggle = false
-    self.radius_goal = Game.battle.encounter.light_size or 48
+    self.radius_goal = (Game.battle and Game.battle.encounter and Game.battle.encounter.light_size) or 48
 end
 
 
@@ -20,18 +20,18 @@ function Soul:draw()
         local step = math.max(0.025, (0.1 - (((i * 10) ^ 1.035) / 10 - 0.25) / 3))
         local alpha = (0.5 - i * 0.5) * 0.5
 
-        love.graphics.setColor(1, 1, 1, alpha)     
+        love.graphics.setColor(1, 1, 1, alpha)
         local r = self.radius * i * 2 + math.sin(self.timer) * 0.5
         love.graphics.circle("fill", 0, 0, r)
 
         i = i + step
     end
 
-    love.graphics.setColor(1, 1, 1, 1)    
+    love.graphics.setColor(1, 1, 1, 1)
 
 
 
-        
+
 end
 
     super.draw(self)

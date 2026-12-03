@@ -8,7 +8,7 @@ function actor:init()
     self.width = 35
     self.height = 40
 
-    --self.hitbox = {3, 24, 24, 16}
+
 
     self.flip = "right"
 

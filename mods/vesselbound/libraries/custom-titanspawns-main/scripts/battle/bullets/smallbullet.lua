@@ -1,7 +1,7 @@
 local SmallBullet, super = Class(Bullet)
 
 function SmallBullet:init(x, y, dir, speed)
-    -- Last argument = sprite path
+
     super.init(self, x, y, "bullets/smallbullet")
 
     self.physics.direction = dir

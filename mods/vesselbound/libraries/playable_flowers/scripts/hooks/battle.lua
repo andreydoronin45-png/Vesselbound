@@ -23,9 +23,9 @@ function Battle:update()
     if not Game.battle or self.cutscene or self.state == "TRANSITIONOUT" then return end
     for _, battler in ipairs(self.party) do
         if battler.connected and battler.chara:getHealth() > 0 then
-            battler.connected_drain_timer = (battler.connected_drain_timer or 0) + DTMULT / 30
-            while battler.connected_drain_timer >= 0.5 and battler.connected do
-                battler.connected_drain_timer = battler.connected_drain_timer - 0.5
+            battler.connected_drain_timer = (battler.connected_drain_timer or 0) + DTMULT
+            while battler.connected_drain_timer >= 60 and battler.connected do
+                battler.connected_drain_timer = battler.connected_drain_timer - 60
                 if Game:getTension() >= 1 then
                     Game:setTension(Game:getTension() - 1)
                 else
@@ -40,9 +40,50 @@ function Battle:update()
 end
 
 
+function Battle:restoreConnection(battler, announce)
+    if not battler or not battler.connected then return end
+    battler:onDisconnect()
+    local vessel = self:getPartyBattler("vessel")
+    if vessel and vessel.chara and vessel.usedup then
+        vessel.usedup = false
+        vessel.chara:setHealth(vessel.chara:getStat("health"))
+        vessel:checkHealth(false)
+    end
+    if announce then
+        Assets.playSound("break1")
+        if vessel and vessel.parent then
+            local x, y = vessel:getRelativePos(vessel.width / 2, vessel.height / 2, self)
+            local soul = Sprite("effects/vessel/soul", x, y)
+            soul.layer = BATTLE_LAYERS["above_battlers"]
+            self:addChild(soul)
+            local connection = Sprite("effects/vessel/spr_rose", x + 32, y + 30)
+            connection:setOrigin(0.5, 0.5)
+            connection:setScale(2)
+            connection.layer = BATTLE_LAYERS["above_battlers"] + 1
+            self:addChild(connection)
+            connection:play(1 / 12, false, function()
+                if connection.parent then connection:remove() end
+            end)
+            self.timer:after(0.5, function()
+                if soul.parent then soul:remove() end
+            end)
+        end
+    end
+end
+
+function Battle:nextTurn()
+    for _, battler in ipairs(self.party or {}) do
+        if battler.connected and battler.connection_expiry_turn
+            and (self.turn_count or 0) + 1 >= battler.connection_expiry_turn then
+            self:restoreConnection(battler, true)
+        end
+    end
+    return super.nextTurn(self)
+end
+
 function Battle:onVictory()
     for _, battler in ipairs(self.party) do
-        if battler.connected then battler:onDisconnect() end
+        if battler.connected then self:restoreConnection(battler) end
         if battler.chara.id == "vessel" and battler.usedup then
             battler.usedup = false
             battler.chara:setHealth(battler.chara:getStat("health"))
@@ -78,41 +119,6 @@ end
 
 
 
-
-local function disconnectMenuItem(battle)
-    local spell = Registry.createSpell("disconnect")
-    return {
-        name = spell:getName(),
-        tp = spell:getTPCost(battle.party[battle.current_selecting].chara),
-        unusable = not spell:isUsable(battle.party[battle.current_selecting].chara),
-        description = spell:getBattleDescription(),
-        color = spell.color,
-        data = spell,
-        callback = function(menu_item)
-            battle.selected_spell = menu_item
-            battle:pushAction("SPELL", nil, menu_item)
-        end
-    }
-end
-
-function Battle:addSpellMenuItems(battler)
-    super.addSpellMenuItems(self, battler)
-    if battler.connected and battler.chara.id ~= "kris" then
-        self:addMenuItem(disconnectMenuItem(self))
-    end
-end
-
-
-
-function Battle:setState(state, reason)
-    super.setState(self, state, reason)
-    if self.state == "MENUSELECT" and self.state_reason == "ACT" and state == "MENUSELECT" and reason == "ACT" then
-        local battler = self.party[self.current_selecting]
-        if battler and battler.connected and battler.chara.id == "kris" then
-            self:addMenuItem(disconnectMenuItem(self))
-        end
-    end
-end
 
 function Battle:powerAct(spell, battler, user, target) 
 

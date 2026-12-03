@@ -7,10 +7,10 @@ function DarkSpace:init(x, y, sprite)
 
     self:setScale(1, 1)
 
-    -- Move the bullet in dir radians (0 = right, pi = left, clockwise rotation)
-    -- self.physics.direction = dir
-    -- Speed the bullet moves (pixels per frame at 30FPS)
-    --self.speed_calc = speed
+
+
+
+
 
 
     self.grazed = true
@@ -82,7 +82,7 @@ function DarkSpace:init(x, y, sprite)
     self.inaccurate_distance_calculation_variable = Game.battle.soul.radius_goal or 48
 
     self.tension_amount = 1
-    
+
 
     self.tension = 0
 end
@@ -173,12 +173,12 @@ function DarkSpace:update()
         if love.math.random(1, 3) == 1 then
             local particle = Game.battle:addChild(GenericParticle(self.x + Utils.random(-12, 12), self.y + Utils.random(-12, 12)))
             particle.layer = self.layer + 2
-            particle:setColor({ 1, 1, 1 }) -- c_white
+            particle:setColor({ 1, 1, 1 })
             particle.direction = Utils.angle(Game.battle.soul.x, Game.battle.soul.y, particle.x, particle.y)
             particle.physics.speed = 1 + Utils.random(3)
             particle.shrink_rate = 0.2
         end
-        
+
     else
         self.speed_calc = Utils.approach(self.speed_calc, self.max_speed * self.speed_max_multiplier,
             self.accel * self.speed_max_multiplier * (1 - self.light));
@@ -237,7 +237,7 @@ function DarkSpace:draw()
     super.draw(self)
 
 
-    -- Draw.setColor(COLORS.white)
+
     love.graphics.setFont(Assets.getFont("main_mono"))
 
     if DEBUG_RENDER then
@@ -264,23 +264,20 @@ function DarkSpace:draw()
 
     love.graphics.setColor(1, 1, 1, self.alpha)
 
-    --[[ for a = 0, 45 do
-        local side = 1
-        local shift = math.sin((a + self.timer_track) * 1) * (4 - (self.alpha * 4)) * side
-
-
-        love.graphics.newQuad(0, a, 46, 1,  self.sprite2:getDimensions())
-
-        Draw.draw(self.sprite2, love.graphics.newQuad(0, a, 46, 1, self.canvas:getDimensions()), (0 - 22) + shift + self.xoff, (0 - 23) + a + self.yoff)
-    end]]
 
 
 
-    --love.graphics.push("all")
-    --love.graphics.setBlendMode("alpha", "premultiplied")
+
+
+
+
+
+
+
+
+
+
+
 end
 
 return DarkSpace
-
-
-

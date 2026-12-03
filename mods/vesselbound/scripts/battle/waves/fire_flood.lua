@@ -30,11 +30,11 @@ function Flood:onStart()
             _flame.physics.speed_y = -1/3
             table.insert(fires,_flame)
         end
-        --[[
-        local side = 1
-        if (y+1) % 2 == 0 then
-            side = -side
-        end]]
+        
+
+
+
+
         table.insert(self.fires, fires)
     end
 

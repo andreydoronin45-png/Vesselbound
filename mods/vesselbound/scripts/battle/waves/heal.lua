@@ -19,15 +19,15 @@ function HealWave:onStart()
     end
 
     local display_name = enemy.base_name or enemy.name
-    
-    -- Переводим врага в анимацию каста
+
+
     enemy:setAnimation("spellcast")
     Assets.stopAndPlaySound("spellcast")
 
     Game.battle:battleText("* " .. display_name .. " cast HEAL PRAYER!", function()
         if self.finished then return end
 
-        -- Звук лечения, эффекты и мгновенный возврат в обычную стойку
+
         Assets.stopAndPlaySound("power")
         enemy:setAnimation("idle")
 

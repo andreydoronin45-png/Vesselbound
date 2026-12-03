@@ -9,7 +9,7 @@ function Closing:onStart()
     self.fires = {}
 
     self.timer:everyInstant(1,function()
-        local gapSize = math.rad(60) -- opening size
+        local gapSize = math.rad(60) 
         local gapAngle = MathUtils.random(0, math.pi * 2)
         local counter = (MathUtils.random() > 0.5)
         local rotatespeed = MathUtils.random(0,4)
@@ -28,8 +28,8 @@ function Closing:onStart()
                 "firebullet",
                 x,
                 y
-                --MathUtils.angle(x,y,self.arena.x,self.arena.y),
-                --6
+                
+                
             )
             fire.rotatespeed = rotatespeed
             fire.angle = angle

@@ -15,8 +15,8 @@ function ProphecyEchoFX:draw(texture)
         
     end
     Draw.setColor(COLORS.white)
-    -- Draw.drawCanvas(texture, xsin, ysin);
-    -- Draw.drawCanvas(texture, xsin, ysin);
+     
+     
 
     super.draw(self, texture)
 end

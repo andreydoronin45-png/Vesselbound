@@ -19,7 +19,7 @@ function ClimbSwitch:init(data)
 	self.stoptimerconds = nil
     self.timeout_script = properties["timeout_script"]
     self.script = properties["script"]
-    -- TODO: Actually implement this
+     
     self.exit_script = properties["exit_script"]
     if self.timeout_script then
         assert(Registry.getEventScript(self.timeout_script), "No such event script \""..self.timeout_script.."\"")

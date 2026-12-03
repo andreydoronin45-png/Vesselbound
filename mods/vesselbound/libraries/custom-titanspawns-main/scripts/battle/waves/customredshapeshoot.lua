@@ -21,7 +21,7 @@ function RedShoot:onStart()
 
 
     local attacker = Game.battle.enemies[1]
-    --Assets.playSound("motor_swing_down")
+
     Assets.playSound("boost", 1, 0.5)
 
     local afterimage = Game.battle:addChild(AfterImage(attacker.sprite, 1, 0.1))
@@ -48,7 +48,7 @@ function RedShoot:onStart()
         end)
     end
 
-    -- Every 0.33 seconds...
+
     self.timer:everyInstant(12 / 3, function()
         local tempdir = Utils.random(360);
         local tempdist = 150 + Utils.random(50);
@@ -88,14 +88,14 @@ function RedShoot:getEnemyRatio()
 end
 
 function RedShoot:update()
-    -- Code here gets called every frame
+
 
     super.update(self)
 end
 
 function RedShoot:onEnd()
     local attacker = Game.battle.enemies[1]
-    --Assets.playSound("motor_swing_down")
+
 
     local afterimage = Game.battle:addChild(AfterImage(attacker.sprite, 1, 0.1))
     afterimage.layer = Game.battle.tension_bar.layer + 1

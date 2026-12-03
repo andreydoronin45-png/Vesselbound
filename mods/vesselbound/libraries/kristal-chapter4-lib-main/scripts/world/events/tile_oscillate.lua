@@ -7,7 +7,7 @@ function event:init(data)
 	self.type = properties["type"] or "hsv"
 end
 
--- Optimization: Do nothing
+ 
 function event:fullDraw() end
 
 return event

@@ -2,7 +2,7 @@
 local TensionBar, super = HookSystem.hookScript(TensionBar)
 
 function TensionBar:flash(...)
-    -- I just know there will be a better implementation from Kristal
+     
     if super.flash then
         return super.flash(self, ...)
     end
@@ -24,7 +24,7 @@ function TensionBar:update()
     end
 end
 
---- Creates sparkles around the bar (these appear by default when the soul collects "treasure")
+ 
 ---@param r? number
 ---@param g? number
 ---@param b? number

@@ -19,7 +19,7 @@ end
 
 function ChurchLightBeamFX:onAdd(parent)
     super.onAdd(self, parent)
-	-- Gotta love Kristal updates
+	 
     self:setParallax(0, 0)
 end
 
@@ -146,7 +146,7 @@ function ChurchLightBeamFX:draw()
 		love.graphics.setBlendMode("alpha", "alphamultiply")
 		self:setGMBlendMode("bm_subtract")
 		Draw.draw(mask_canvas)
-		if major >= 12 then -- Have to do this for some reason
+		if major >= 12 then  
 			love.graphics.setBlendMode("alpha", "alphamultiply")
 		else
 			self:setGMBlendMode("bm_normal")
@@ -168,7 +168,7 @@ function ChurchLightBeamFX:draw()
 			Draw.draw(mask_canvas)
 			love.graphics.setShader(last_shader)
 		end, "replace", 1)
-		--love.graphics.setStencilTest('greater', 1)
+		 
 		Draw.drawCanvas(dust_tiled_canvas)
 		love.graphics.setStencilTest()
 		Draw.setColor(1, 1, 1, 1)

@@ -81,13 +81,13 @@ function Woah:onStart()
             end)
         end
     end)
-    --[[
-        self.warns = {
-            {x = self.arena:getLeft()},
-            {x = self.arena:getLeft() + self.arena.width/3},
-            {x = self.arena:getLeft() + self.arena.width/3 + self.arena.width/3},
-        }
-    ]]
+    
+
+
+
+
+
+
 end
 
 function Woah:draw()

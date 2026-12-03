@@ -66,6 +66,10 @@ function Battle:updateTransition()
 end
 
 function Battle:returnToWorld()
+    if self.vesselbound_solo_ralsei and self.encounter
+        and not self.encounter.cleanup_done then
+        self.encounter:onBattleEnd()
+    end
     local previous_party = self.vesselbound_previous_party
     if previous_party then
         for id, saved in pairs(self.vesselbound_previous_appearance or {}) do
@@ -79,7 +83,7 @@ function Battle:returnToWorld()
     super.returnToWorld(self)
     if previous_party then
         Game.party = previous_party
-        Game.world:spawnSoul()
+        if Game.world then Game.world:spawnSoul() end
     end
 end
 
@@ -107,7 +111,7 @@ function Battle:spawnSoul(x, y)
     super.spawnSoul(self, x, y)
     if self.soul and self.waves then
         for _, wave in ipairs(self.waves) do
-            if wave.id == "fake_heal" or wave.id == "heal" then
+            if (wave.id == "fake_heal" or wave.id == "heal") then
                 self.soul.visible = false
                 self.soul.active = false
                 break
@@ -116,15 +120,5 @@ function Battle:spawnSoul(x, y)
     end
 end
 
-function Battle:onGameOver()
-    local is_redacted_fight = (self:getEnemyBattler("redacted") ~= nil)
-    local enc_id = self.encounter and self.encounter.id
-
-    super.onGameOver(self)
-
-    if is_redacted_fight and Game.gameover and enc_id then
-        Game.gameover.redacted_encounter_id = enc_id
-    end
-end
 
 return Battle

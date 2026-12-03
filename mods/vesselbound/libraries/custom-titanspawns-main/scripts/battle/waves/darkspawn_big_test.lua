@@ -12,7 +12,7 @@ function SpawnTest:onStart()
 
     self:spawnBullet("darkshape_big", 200, 100)
 
-        --self:spawnBullet("shockwave_track", 319, 58)
+
 
 end
 

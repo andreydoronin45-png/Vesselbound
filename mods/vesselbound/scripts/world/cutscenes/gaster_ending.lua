@@ -62,5 +62,7 @@ return {
         cutscene:wait(1.5)
 
         fake_go:remove()
+        Game:setPartyMembers("vessel")
+        Game.world:mapTransition("Meat_room0", "spawn")
     end
 }

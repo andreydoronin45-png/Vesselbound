@@ -125,7 +125,11 @@ function CyanSoulBreak.destroyBullet(source, bullet)
     Kristal.callEvent("onCyanKnifeCutBullet", source, bullet)
     spawnCyanCutEffect(bullet)
     Assets.playSound("bell")
-    bullet:remove()
+    if bullet.onCyanKnifeCut then
+        bullet:onCyanKnifeCut(source)
+    else
+        bullet:remove()
+    end
 end
 
 return CyanSoulBreak

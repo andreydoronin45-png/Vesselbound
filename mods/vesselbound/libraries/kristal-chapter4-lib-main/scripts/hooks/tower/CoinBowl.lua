@@ -90,7 +90,7 @@ function CoinBowl:drawTower(tower, cull_top, cull_bottom)
 			tile_angle1 = tile_angle1 + 360
 		end
 		if not (tile_angle1 > 350 or tile_angle1 <= 170) then
-			-- end here
+			 
 		else
 			local tile_x = MathUtils.lengthDirX(self.tower_radius, -math.rad(tile_angle1))
 			local tile_angle2 = tile_angle1 + self.tile_angle_difference

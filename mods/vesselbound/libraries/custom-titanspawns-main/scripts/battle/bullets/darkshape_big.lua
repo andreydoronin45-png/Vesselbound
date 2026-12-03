@@ -1,7 +1,7 @@
 local Darkshape, super = Class(Bullet)
 
 function Darkshape:init(x, y)
-    super.init(self, x, y, "bullets/darkspace/spr_darkshape_desperate_animated") -- Replace with your sprite path
+    super.init(self, x, y, "bullets/darkspace/spr_darkshape_desperate_animated")
     self:setScale(2, 2)
     self.damage = 120
     self.destroy_on_hit = false
@@ -123,12 +123,12 @@ function Darkshape:chaseHeart()
     local soul = Game.battle.soul
     if not soul then return end
 
-    local hx = soul.x 
-    local hy = soul.y 
+    local hx = soul.x
+    local hy = soul.y
     if self.alpha == 1 and self.light < 1 and self.phase == "stalk" then
         local dist = Utils.dist(self.x, self.y, hx, hy)
 
-        if dist < 50 then 
+        if dist < 50 then
             self.light = math.min(self.light + self.light_rate, 1)
             self.light_threshold = math.min(self.light_threshold + self.light_rate, 1)
 
@@ -166,7 +166,7 @@ function Darkshape:updateSuddenReposition()
     end
 
     if self.phase_timer > 25 and self.phase_timer < 47 then
-        -- Screen shake would go here
+
     end
 
     if ((self.phase_timer - 25) % 4) == 0 and (self.phase_timer - 25) > 4 and (self.phase_timer - 25) < 28 then
@@ -271,7 +271,7 @@ function Darkshape:fireBulletSpread(count)
 
         local bullet = self.wave:spawnBullet("smallbullet", self.x, self.y, angle, 3)
         if bullet then
-            -- bullet.physics.direction = math.rad(angle)
+
             bullet.physics.speed = 8 - speed_mod
             bullet:setSprite("bullets/darkspace/spr_darkshape_spawnbullet")
             bullet.graphics.spin = 0.2
@@ -291,17 +291,17 @@ end
 
 function Darkshape:fireTrailBullet()
     local angle = Utils.angle(self.x, self.y, self.last_x or self.x, self.last_y or self.y)
-    --[[local bullet = self.wave:spawnBullet("smallbullet", self.x, self.y)
-    if bullet then
-        bullet.physics.direction = angle
-        bullet.physics.speed = 4
-        Game.battle.timer:tween(0.4, bullet.physics, { speed = 2 }, "linear")
 
-        bullet.scale_x = 2
-        bullet.scale_y = 2
-        Game.battle.timer:tween(0.4, bullet, { scale_x = 1.25 }, "linear")
-        Game.battle.timer:tween(0.4, bullet, { scale_y = 1.25 }, "linear")
-    end]]
+
+
+
+
+
+
+
+
+
+
 
 
     local selection = { { "", false, 2.25, "redshape" }, { "default", true, 3, "darkspawn" }, { "mine", true, 2.25, "blown_bullet" } }

@@ -45,22 +45,11 @@
             "shadowcrystal"
         ]
     },
-    "equipment": {
-    },
-    "libraries": ["custom-titanspawns-main", "kristal-chapter4-lib-main", "FireShockCH5", "SOUL_Lib", "DepthsEffects", "hometown", "fireshockch5", "cyan_soul", "playable_flowers"],
-    "hardReset": false,
-
-    "hidden": false,
-
-    "setWindowTitleAndIcon": null,
-
-    "config": {
-        "kristal": {
-        }
-    },
+    "equipment": {},
     "libraries": [
-        "FireShockCH5",
-        "SOUL_Lib",
+        "custom-titanspawns-main",
+        "kristal-chapter4-lib-main",
+        "SOUL_lib",
         "DepthsEffects",
         "hometown",
         "fireshockch5",

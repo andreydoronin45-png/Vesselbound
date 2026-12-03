@@ -1,13 +1,13 @@
 ---@class UsefountainSoul : Object
 local PurifyEvent, super = Class(Object)
 
--- Soul sprite used in the fountain sealing cutscene
+
 function PurifyEvent:init(x, y)
     self.texture = Assets.getTexture("player/heart")
     super.init(self, x, y, self.texture:getWidth(), self.texture:getHeight())
 
     self:setOrigin(0.5, 0.5)
-    --self:setColor(COLORS.red)
+
 
     self.siner = 0
     self.t = 395
@@ -61,8 +61,8 @@ function PurifyEvent:draw()
         self:remove()
     end
 
-        --love.graphics.setFont(Assets.getFont("main_mono"))
-            --love.graphics.print("drawing?:" .. tostring(self.t), 0, 120)
+
+
 
     love.graphics.setColor(1, 1, 1, 1)
 end

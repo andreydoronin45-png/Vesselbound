@@ -24,7 +24,7 @@ function Vortex:onStart()
                     point.x,
                     point.y
                 )
-                --fire.remove_offscreen = false
+                
                 fire:setScale(2,2)
                 local dir = math.rad((360/self.fireCount) * i) + offset
                 
@@ -39,7 +39,7 @@ function Vortex:onStart()
 end
 
 function Vortex:update()
-    -- Code here gets called every frame
+    
     self.points[1].x = self.points[1].x + DTMULT * 3
     self.points[2].x= self.points[2].x - DTMULT * 3
     super.update(self)

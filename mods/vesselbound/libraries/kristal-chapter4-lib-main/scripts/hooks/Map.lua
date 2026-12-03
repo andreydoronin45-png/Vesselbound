@@ -48,7 +48,7 @@ function Map:loadClimbAreas(layer, depth)
         v.center_x = v.x + v.width / 2
         v.center_y = v.y + v.height / 2
 
-        -- Get width/height of the full polygon (usable when a polygon is not supported on an object)
+         
         if v.polygon then
             local min_x, max_x, min_y, max_y = 0, 0, 0, 0
             for _, point in ipairs(v.polygon) do
@@ -65,7 +65,7 @@ function Map:loadClimbAreas(layer, depth)
         end
 
         local obj
-        -- TODO: Make ClimbArea a registered event
+         
         obj = Game.builtin_event_registry:create("climbarea", v)
         obj.x = obj.x + (layer.offsetx or 0)
         obj.y = obj.y + (layer.offsety or 0)

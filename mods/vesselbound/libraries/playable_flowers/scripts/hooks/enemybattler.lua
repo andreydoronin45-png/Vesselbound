@@ -35,12 +35,14 @@ function EnemyBattler:onAct(battler, name)
 
 
     else 
-         if super.onAct(battler, name) == nil then
+         local result = super.onAct(self, battler, name)
+         if result == nil then
             if name == "Check" then
                 self:onCheck(battler)
                 return self:getCheckText(battler)
             end
-        end   
+        end
+        return result
     end
 end
 
