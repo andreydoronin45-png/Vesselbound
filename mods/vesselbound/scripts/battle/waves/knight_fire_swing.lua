@@ -69,7 +69,14 @@ function KnightFireSwing:teleport(attacker, wait)
     self.teleporting[attacker] = true
     local sprites = {attacker.sprite, attacker.overlay_sprite}
     for _, sprite in ipairs(sprites) do
-        self.timer:tween(0.30, sprite, {scale_y = state[sprite].scale_y * 0.08}, "in-quad")
+        local original = state[sprite]
+        local target_scale_y = original.scale_y * 0.08
+        local relative_scale = 0
+        if original.scale_y ~= 0 then
+            relative_scale = target_scale_y / original.scale_y
+        end
+        local target_y = original.y + (original.height * (1 - relative_scale)) / 2
+        self.timer:tween(0.30, sprite, {scale_y = target_scale_y, y = target_y}, "in-quad")
     end
     self.timer:tween(0.30, attacker, {x = attacker.x + (left and 18 or -18)}, "in-quad")
     wait(0.30)
@@ -83,6 +90,7 @@ function KnightFireSwing:teleport(attacker, wait)
     for _, sprite in ipairs(sprites) do
         local original = state[sprite]
         sprite.scale_y = original.scale_y
+        sprite.y = original.y
         sprite.flip_x = (left and original.flip_x) or (not left and not original.flip_x)
         sprite.visible = original.visible
     end
@@ -101,7 +109,13 @@ function KnightFireSwing:onStart()
         self.base_y[attacker] = attacker.y
         local state = {x = attacker.x}
         for _, sprite in ipairs({attacker.sprite, attacker.overlay_sprite}) do
-            state[sprite] = {scale_y = sprite.scale_y, flip_x = sprite.flip_x, visible = sprite.visible}
+            state[sprite] = {
+                scale_y = sprite.scale_y,
+                flip_x = sprite.flip_x,
+                visible = sprite.visible,
+                y = sprite.y,
+                height = sprite.height or 0
+            }
         end
         self.original[attacker] = state
         self.on_left[attacker] = false
@@ -165,6 +179,7 @@ function KnightFireSwing:onEnd(death)
                 for _, sprite in ipairs({attacker.sprite, attacker.overlay_sprite}) do
                     local original = state[sprite]
                     sprite.scale_y = original.scale_y
+                    sprite.y = original.y
                     sprite.flip_x = original.flip_x
                     sprite.visible = original.visible
                 end

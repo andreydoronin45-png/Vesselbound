@@ -22,7 +22,7 @@ function KnightExplosionSlashes:init()
     super.init(self)
     self.time = 30
     self.tier = math.min(3, math.floor((math.max(1, Game.battle.turn_count) - 1) / 3) + 1)
-    self.counts = self.tier == 1 and COUNTS or {3, 4, 5, 6}
+    self.counts = self.tier == 1 and COUNTS or (self.tier == 2 and {3, 4, 5, 6} or {3, 3, 4, 5})
     self.slash_interval = self.tier == 1 and SLASH_INTERVAL or 0.60
     self:setArenaSize(WIDTH, HEIGHT)
     self.explosion_objects = {}
@@ -358,9 +358,8 @@ function KnightExplosionSlashes:beginBarrage(index)
     self:setKrisVisible(false)
     local count = self.counts[index]
     if not count then return end
-    local cross_index = self.tier == 3 and love.math.random(count) or 0
     for i = 1, count do
-        local cross = i == cross_index
+        local cross = self.tier == 3
         self.timer:after((i - 1) * self.slash_interval, function()
             self:makeSlash(cross)
         end)
