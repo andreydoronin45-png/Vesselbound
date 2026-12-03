@@ -2,7 +2,6 @@ local Redacted, super = Class(EnemyBattler)
 
 function Redacted:init()
     super.init(self)
-	
 
     if not Game._redacted_tp_hooked then
         Game._redacted_tp_hooked = true
@@ -17,20 +16,24 @@ function Redacted:init()
 
     self.base_name = "[ R E D A C T E D ]"
     self.name = self.base_name
-    
+
     self.glitch_chars = "!@#$%^&*?"
-    
+
     self.base_original_chance = 0.50
     self.base_min_speed = 0.04
     self.base_max_speed = 0.16
-    
+	
+    self.disable_mercy = false
+    self.mercy_locked = false
+    self.mercy_step = 0
+
     self.spared_original_chance = 1.0
     self.spared_min_speed = 0.35
     self.spared_max_speed = 0.80
-    
+
     self.font_timers = {}
     self.current_chars = {}
-    
+
     for i = 1, #self.base_name do
         self.font_timers[i] = MathUtils.random(self.base_min_speed, self.base_max_speed)
         self.current_chars[i] = self.base_name:sub(i, i)
@@ -42,7 +45,7 @@ function Redacted:init()
     self.health = 4000
 
     self.attack = 10
-    self.defense = 35
+    self.defense = 15
     self.tired_percentage = 0
     self.low_health_percentage = 0
 
@@ -77,19 +80,19 @@ end
 
 function Redacted:update()
     super.update(self)
-    
+
     local mercy_ratio = MathUtils.clamp((self.mercy or 0) / 100, 0, 1)
-    
+
     local current_chance = MathUtils.lerp(self.base_original_chance, self.spared_original_chance, mercy_ratio)
     local current_min_speed = MathUtils.lerp(self.base_min_speed, self.spared_min_speed, mercy_ratio)
     local current_max_speed = MathUtils.lerp(self.base_max_speed, self.spared_max_speed, mercy_ratio)
-    
+
     local changed = false
-    
+
     for i = 1, #self.base_name do
         if self.base_name:sub(i, i) ~= " " then
             self.font_timers[i] = self.font_timers[i] - DT
-            
+
             if self.font_timers[i] <= 0 then
                 if MathUtils.random() < current_chance then
                     self.current_chars[i] = self.base_name:sub(i, i)
@@ -97,21 +100,37 @@ function Redacted:update()
                     local rand_idx = MathUtils.randomInt(1, #self.glitch_chars)
                     self.current_chars[i] = self.glitch_chars:sub(rand_idx, rand_idx)
                 end
-                
+
                 self.font_timers[i] = MathUtils.random(current_min_speed, current_max_speed)
                 changed = true
             end
         end
     end
-    
+
     if changed then
         self.name = table.concat(self.current_chars)
     end
 end
 
+function Redacted:lockMercy()
+    if not self.mercy_locked then
+        self.mercy_locked = true
+        self.mercy = 0
+        self.mercy_step = -1
+        self.disable_mercy = true
+        if Game.battle then
+            self:removeXAction("ralsei", "Confess")
+            self:removeXAction("ralsei", "Remember")
+            self:removeXAction("ralsei", "Accept")
+            self:removeXAction("ralsei", "Let Go")
+        end
+        self.dialogue_override = "[voice:snd_ralsei_x]Fire...?\nSo you chose\nthe path of\nashes."
+    end
+end
+
 function Redacted:hurt(amount, battler, on_defeat, color, options)
     local is_regular_attack = false
-    
+
     if Game.battle then
         if Game.battle.state == "ATTACKING" then
             is_regular_attack = true
@@ -125,10 +144,16 @@ function Redacted:hurt(amount, battler, on_defeat, color, options)
 
     if is_regular_attack then
         amount = 0
+    elseif amount > 0 then
+        amount = math.ceil(amount * 5)
+        self:lockMercy()
     end
 
     super.hurt(self, amount, battler, on_defeat, color, options)
 end
+
+
+
 
 function Redacted:onDodge(battler, attacked)
     local start_x = self.x
@@ -139,19 +164,92 @@ function Redacted:onDodge(battler, attacked)
     end)
 end
 
+function Redacted:removeXAction(party_id, action_name)
+    if not (Game.battle and Game.battle.xactions) then return end
+    for i = #Game.battle.xactions, 1, -1 do
+        local xact = Game.battle.xactions[i]
+        if xact.party == party_id and xact.name == action_name then
+            table.remove(Game.battle.xactions, i)
+        end
+    end
+end
+
+function Redacted:resetMercyProgress()
+    if (self.mercy_step or 0) > 0 or (self.mercy or 0) > 0 then
+        self.mercy = 0
+        self.mercy_step = 0
+        if Game.battle then
+            self:removeXAction("ralsei", "Remember")
+            self:removeXAction("ralsei", "Accept")
+            self:removeXAction("ralsei", "Let Go")
+            self:removeXAction("ralsei", "Confess")
+            Game.battle:registerXAction("ralsei", "Confess", "Face the\ntruth", 25)
+        end
+        self.dialogue_override = "[voice:snd_ralsei_x]Still clinging\nto violence?\nHow\npredictable."
+    end
+end
 
 function Redacted:onAct(battler, name)
-    if name == "Standard" then
-        return {"* Ralsei did [color:yellow]R-Action![color:reset]", "* But he doesn't know how to\nact for himself."}
+    if name == "Confess" and battler.chara.id == "ralsei" then
+        self:addMercy(25)
+        self.mercy_step = 1
+        self.dialogue_override = "[voice:snd_ralsei_x]So you\nfinally stop\npretending?"
+        self:removeXAction("ralsei", "Confess")
+        Game.battle:registerXAction("ralsei", "Remember", "Recall the\nempty hall", 25)
+        return {
+            "* Ralsei spoke the truth he had\nhidden from everyone.",
+            "* The static around the figure\nslowed down slightly."
+        }
+    elseif name == "Remember" and battler.chara.id == "ralsei" then
+        self:addMercy(25)
+        self.mercy_step = 2
+        self.dialogue_override = "[voice:snd_ralsei_x]Memories\nwon't bring\nCastle Town\nback."
+        self:removeXAction("ralsei", "Remember")
+        Game.battle:registerXAction("ralsei", "Accept", "Embrace your\nown shadow", 25)
+        return {
+            "* Ralsei recalled the silent\nfloor where the Fountain stood.",
+            "* Guilt weighed heavy, yet\nhe did not look away."
+        }
+    elseif name == "Accept" and battler.chara.id == "ralsei" then
+        self:addMercy(25)
+        self.mercy_step = 3
+        self.dialogue_override = "[voice:snd_ralsei_x]You know\nwhat happens\nif you let\ngo..."
+        self:removeXAction("ralsei", "Accept")
+        Game.battle:registerXAction("ralsei", "Let Go", "Pass on the\nprophecy", 50)
+        return {
+            "* Ralsei accepted that a shadow\ncannot outlive its fountain.",
+            "* The figure lowered its head\nin quiet recognition."
+        }
+    elseif name == "Let Go" and battler.chara.id == "ralsei" then
+        self:addMercy(25)
+        self.mercy_step = 4
+        self.dialogue_override = "[voice:snd_ralsei_x]...Then let\nthe cycle\nbegin anew."
+        self:removeXAction("ralsei", "Let Go")
+        return {
+            "* Ralsei offered his scarf and\neverything he knew.",
+            "* [ R E D A C T E D ] can now be\nspared."
+        }
+    elseif name == "Standard" then
+        return {
+            "* Ralsei did [color:yellow]R-Action![color:reset]",
+            "* But he doesn't know how to\nact for himself."
+        }
     end
     return super.onAct(self, battler, name)
 end
+
+
 
 function Redacted:getEnemyDialogue()
     if self.dialogue_override then
         local dialogue = self.dialogue_override
         self.dialogue_override = nil
         return dialogue
+    end
+
+    -- На мирном пути (до применения FireShock) монологи не идут
+    if not self.mercy_locked then
+        return nil
     end
 
     local p = self.phase or 1
@@ -187,6 +285,7 @@ function Redacted:getEnemyDialogue()
     local line = TableUtils.pick(pool)
     return "[voice:snd_ralsei_x]" .. line
 end
+
 
 function Redacted:getEncounterText()
     local p = self.phase or 1

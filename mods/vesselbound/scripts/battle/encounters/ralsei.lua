@@ -17,9 +17,10 @@ function Ralsei:init()
         self.flash = 1
     end
 	self.gray_arena = true
+	
 
 
-    self.text = "* Well, aren't you selfish.\n* [color:#808080]TP[color:reset] Gain reduced outside of [style:GONER]LONELINESS[style:reset]."
+    self.text = "* Well, aren't you selfish.\n* [color:#8f8f8f]TP[color:reset] Gain reduced outside of [style:GONER]LONELINESS[style:reset]."
 
     self.reduced_tension = true
     self.banish_goal = nil
@@ -118,6 +119,14 @@ function Ralsei:init()
         self.bgindex = self.bgindex + 1
     end)
 end
+
+
+function Ralsei:onBattleStart()
+    super.onBattleStart(self)
+    self.default_xactions = false
+    Game.battle:registerXAction("ralsei", "Confess", "Face the\ntruth", 25)
+end
+
 
 function Ralsei:onBattleEnd()
     Game.redacted_encounter_id = nil

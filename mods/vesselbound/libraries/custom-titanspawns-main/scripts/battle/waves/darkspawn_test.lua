@@ -17,7 +17,7 @@ function SpawnTest:onStart()
     Game.battle.soul.toggle = true
 
 
-    local sound = Assets.playSound("snd_spawn_attack")
+    local sound = Assets.playSound("spawn_attack")
     sound:setLooping(true)
 
 
@@ -73,7 +73,7 @@ function SpawnTest:update()
 end
 
 function SpawnTest:onEnd()
-    Assets.stopSound("snd_spawn_attack")
+    Assets.stopSound("spawn_attack")
 end
 
 return SpawnTest
