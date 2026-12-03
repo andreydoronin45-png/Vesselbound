@@ -4,7 +4,7 @@ local FIRE_INTERVAL = 0.28
 local FIRE_SPEED = 3.7
 local MAX_BURSTS = 12
 
-function KnightFireSword:init(x, y, dir, speed)
+function KnightFireSword:init(x, y, dir, speed, fire_interval)
     super.init(self, x, y, "bullets/swing_bullet")
     self:setScale(2)
     self.physics.direction = dir
@@ -16,6 +16,7 @@ function KnightFireSword:init(x, y, dir, speed)
     self.cyan_knife_destroyable = false
     self.trail_timer = 0
     self.fire_timer = 0
+    self.fire_interval = fire_interval or FIRE_INTERVAL
     self.bursts = 0
 end
 
@@ -64,8 +65,8 @@ function KnightFireSword:update()
         end
     end
     self.fire_timer = self.fire_timer + tick
-    if self.fire_timer >= FIRE_INTERVAL then
-        self.fire_timer = self.fire_timer - FIRE_INTERVAL
+    if self.fire_timer >= self.fire_interval then
+        self.fire_timer = self.fire_timer - self.fire_interval
         self:emitFire()
     end
 end

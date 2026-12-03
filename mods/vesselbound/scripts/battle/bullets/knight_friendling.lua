@@ -9,9 +9,12 @@ local DIRECTIONS = {
     {col = 0, row = 1, angle = math.pi / 2, frame = 1},
 }
 
-function KnightFriendling:init(x, y, chase, col, row)
+function KnightFriendling:init(x, y, chase, col, row, red)
     super.init(self, x, y, "bullets/knight_friendling/appear")
     self.sprite:play(4 / 30, false)
+    self.red_friendling = red or false
+    self.cyan_slow_immune = self.red_friendling
+    if self.red_friendling then self.color = {1, 0, 0} end
     self.cyan_knife_destroyable = true
     self.cyan_tp_pellets = 1
     self.destroy_on_hit = false
@@ -89,6 +92,7 @@ function KnightFriendling:expire()
         Assets.playSound("snd_face_hit", 0.75)
         local laugh = self.wave:spawnSprite("bullets/knight_friendling/laugh", self.x, self.y,
             BATTLE_LAYERS["bullets"] + 1)
+        if self.red_friendling then laugh.color = {1, 0, 0} end
         laugh:play(1 / 12, false, function(sprite)
             if sprite.parent then sprite:remove() end
         end)
@@ -98,11 +102,28 @@ end
 
 function KnightFriendling:onCyanKnifeCut()
     local battle = Game.battle
+    if self.red_friendling and battle then
+        local party = battle:getActiveParty()
+        if #party > 0 then
+            local target = party[love.math.random(#party)]
+            local x, y = target:getRelativePos(target.width / 2, target.height / 2, battle)
+            local effect = Sprite("effects/attack/slap_r_red", x, y)
+            effect:setOrigin(0.5, 0.5)
+            effect:setScale(2)
+            effect.layer = target.layer + 0.01
+            battle:addChild(effect)
+            effect:play(1 / 15, false, function(sprite) sprite:remove() end)
+            Assets.playSound("damage")
+            target.should_darken = false
+            target.targeted = true
+            target:hurt(50, true)
+        end
+    end
     if battle and self.wave then
         local x, y = self.x, self.y
         local wave = self.wave
         wave.timer:after(22 / 30, function()
-            if not wave.ended and Game.battle == battle and love.math.random() < 0.1 then
+            if not wave.ended and Game.battle == battle and love.math.random() < (wave.candy_chance or 0.10) then
                 local candy = KnightCandy(x, y)
                 battle:addChild(candy)
                 wave.candies[#wave.candies + 1] = candy

@@ -57,6 +57,12 @@ function Knight:init()
     end
 end
 
+function Knight:getNextWaves()
+    if self.wave_override then return super.getNextWaves(self) end
+    local turn = math.max(1, Game.battle.turn_count)
+    return {self.waves[(turn - 1) % 3 + 1]}
+end
+
 function Knight:getAttackDamage(damage, battler, points)
     if damage and damage > 0 then
         return super.getAttackDamage(self, damage, battler, points)

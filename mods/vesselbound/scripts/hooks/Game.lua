@@ -33,26 +33,10 @@ function Game:encounter(encounter, transition, enemy, context)
         end
         return
     end
-    if (encounter_id == "kris" or encounter_id == "roaring_knight_kris") and not self.battle then
+    if encounter_id == "kris" and not self.battle then
         local previous_party = self.party
         local soul = self:getPartyMember("SOUL")
         assert(soul, "The Kris encounter requires SOUL_lib")
-        local previous_appearance
-        if encounter_id == "roaring_knight_kris" then
-            previous_appearance = {}
-            for _, id in ipairs({"susie", "ralsei"}) do
-                local chara = self:getPartyMember(id)
-                local buffs = {}
-                for stat, value in pairs(chara:getStatBuffs()) do
-                    buffs[stat] = value
-                end
-                previous_appearance[id] = {
-                    color = chara.color,
-                    soul_priority = chara.soul_priority,
-                    buffs = buffs,
-                }
-            end
-        end
         local soul_party = {soul}
         self.party = soul_party
         self.vesselbound_pending_party = soul_party
@@ -64,7 +48,6 @@ function Game:encounter(encounter, transition, enemy, context)
         end
         if self.battle then
             self.battle.vesselbound_previous_party = previous_party
-            self.battle.vesselbound_previous_appearance = previous_appearance
         else
             self.party = previous_party
         end

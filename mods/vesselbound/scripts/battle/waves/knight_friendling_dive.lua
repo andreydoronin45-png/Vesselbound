@@ -8,6 +8,9 @@ local STRIKE_HALF_WIDTH = 55
 function KnightFriendlingDive:init()
     super.init(self)
     self.time = 14
+    self.tier = math.min(3, math.floor((math.max(1, Game.battle.turn_count) - 1) / 3) + 1)
+    self.friend_interval = self.tier >= 2 and 0.40 or FRIEND_INTERVAL
+    self.candy_chance = self.tier >= 2 and 0.05 or 0.10
     self:setArenaSize(WIDTH, HEIGHT)
     self.friendlings = {}
     self.candies = {}
@@ -66,8 +69,9 @@ function KnightFriendlingDive:spawnFriendling()
     local col, row = position.col, position.row
     local index = #self.friendlings + 1
     local chase = index % 5 == 2 or index % 5 == 0
+    local red = self.tier == 3 and love.math.random() < 0.12
     local friend = self:spawnBullet("knight_friendling",
-        self.grid_x + col * 32, self.grid_y + row * 32, chase, col, row)
+        self.grid_x + col * 32, self.grid_y + row * 32, chase, col, row, red)
     self.friendlings[#self.friendlings + 1] = friend
 end
 
@@ -152,7 +156,7 @@ function KnightFriendlingDive:onStart()
     end
     self.timer:after(0.1, function()
         if Game.battle then self:spawnFriendling() end
-        self.timer:every(FRIEND_INTERVAL, function()
+        self.timer:every(self.friend_interval, function()
             if Game.battle then self:spawnFriendling() end
         end)
     end)
