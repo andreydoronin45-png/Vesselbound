@@ -2,22 +2,54 @@ local Redacted, super = Class(EnemyBattler)
 
 function Redacted:init()
     super.init(self)
+	
 
+    -- Блокируем начисление TP во время обычной атаки по этому врагу
+    if not Game._redacted_tp_hooked then
+        Game._redacted_tp_hooked = true
+        local old_giveTension = Game.giveTension
+        function Game:giveTension(amount, dont_clamp)
+            if Game.battle and Game.battle.state == "ATTACKING" and Game.battle:getEnemyBattler("redacted") then
+                return 0
+            end
+            return old_giveTension(self, amount, dont_clamp)
+        end
+    end
 
-    self.name = "[REDACTED]"
+    self.base_name = "[ R E D A C T E D ]"
+    self.name = self.base_name
+    
+    self.glitch_chars = "!@#$%^&*?"
+    
+    -- Начальные параметры имени (при 0% пощады)
+    self.base_original_chance = 0.50
+    self.base_min_speed = 0.04
+    self.base_max_speed = 0.16
+    
+    -- Конечные параметры имени (при 100% пощады — читается идеально и медленно)
+    self.spared_original_chance = 1.0
+    self.spared_min_speed = 0.35
+    self.spared_max_speed = 0.80
+    
+    self.font_timers = {}
+    self.current_chars = {}
+    
+    for i = 1, #self.base_name do
+        self.font_timers[i] = MathUtils.random(self.base_min_speed, self.base_max_speed)
+        self.current_chars[i] = self.base_name:sub(i, i)
+    end
+
     self:setActor("redacted")
 
-
-    self.max_health = 180
-    self.health = 180
+    self.max_health = 4000
+    self.health = 4000
 
     self.attack = 10
-
     self.defense = 35
     self.tired_percentage = 0
     self.low_health_percentage = 0
 
-    self.disable_mercy = true
+    self.disable_mercy = false
 
     self.firstwave = "toriel_fire"
 
@@ -28,31 +60,165 @@ function Redacted:init()
         "fire_closing",
         "fire_rain",
         "fire_alert",
-        "fire_enlarge"
+        "fire_enlarge",
+        "fake_heal"
     }
 
     self.waves2 = {
         "wobbly",
         "shard",
-        "crying"
+        "crying",
+        "fake_heal"
     }
 
     self.waves3 = {
-
+        "fake_heal"
     }
 
-
-  
     self.check = "* TEST"
-
-
 end
 
+function Redacted:update()
+    super.update(self)
+    
+    local mercy_ratio = MathUtils.clamp((self.mercy or 0) / 100, 0, 1)
+    
+    local current_chance = MathUtils.lerp(self.base_original_chance, self.spared_original_chance, mercy_ratio)
+    local current_min_speed = MathUtils.lerp(self.base_min_speed, self.spared_min_speed, mercy_ratio)
+    local current_max_speed = MathUtils.lerp(self.base_max_speed, self.spared_max_speed, mercy_ratio)
+    
+    local changed = false
+    
+    for i = 1, #self.base_name do
+        if self.base_name:sub(i, i) ~= " " then
+            self.font_timers[i] = self.font_timers[i] - DT
+            
+            if self.font_timers[i] <= 0 then
+                if MathUtils.random() < current_chance then
+                    self.current_chars[i] = self.base_name:sub(i, i)
+                else
+                    local rand_idx = MathUtils.randomInt(1, #self.glitch_chars)
+                    self.current_chars[i] = self.glitch_chars:sub(rand_idx, rand_idx)
+                end
+                
+                self.font_timers[i] = MathUtils.random(current_min_speed, current_max_speed)
+                changed = true
+            end
+        end
+    end
+    
+    if changed then
+        self.name = table.concat(self.current_chars)
+    end
+end
+
+function Redacted:hurt(amount, battler, on_defeat, color, options)
+    local is_regular_attack = false
+    
+    if Game.battle then
+        if Game.battle.state == "ATTACKING" then
+            is_regular_attack = true
+        elseif battler then
+            local action = Game.battle:getActionBy(battler)
+            if action and action.action == "ATTACK" then
+                is_regular_attack = true
+            end
+        end
+    end
+
+    if is_regular_attack then
+        amount = 0
+    end
+
+    super.hurt(self, amount, battler, on_defeat, color, options)
+end
+
+function Redacted:onDodge(battler, attacked)
+    local start_x = self.x
+    Game.battle.timer:tween(0.15, self, {x = start_x + 45}, "out-quad", function()
+        Game.battle.timer:after(0.9, function()
+            Game.battle.timer:tween(0.35, self, {x = start_x}, "in-out-quad")
+        end)
+    end)
+end
+
+
 function Redacted:onAct(battler, name)
-    if name == "Standard" then --X-Action
+    if name == "Standard" then -- R-Action
         return {"* Ralsei did [color:yellow]R-Action![color:reset]", "* But he doesn't know how to\nact for himself."}
     end
     return super.onAct(self, battler, name)
+end
+
+function Redacted:getEnemyDialogue()
+    if self.dialogue_override then
+        local dialogue = self.dialogue_override
+        self.dialogue_override = nil
+        return dialogue
+    end
+
+    local p = self.phase or 1
+    local pool = {}
+
+    if p <= 1 then
+        pool = {
+            "The Grand\nFountain is\ngone...",
+            "The dark\nkingdom must\nbe sealed.\nJust as\nwritten.",
+            "You helped\nthem seal\nyour own\nexistence."
+        }
+    elseif p <= 10 then
+        pool = {
+            "Every fountain\nyou sealed\nbrought you\ncloser to\nnothing.",
+            "A prince of\na sealed\nkingdom.\nRuling over\nstone.",
+            "They never\ncame to save\nCastle Town.\nOnly to\nseal it.",
+            "You smiled\nwhile leading\nthem to your\nown grave."
+        }
+    elseif p <= 25 then
+        pool = {
+            "Even if the\ncycle starts\nover... the\ndark kingdom\nmust be sealed.",
+            "We are just\nshadows\nborrowing time\nbefore the\nseal.",
+            "Why cling to\na castle\nmeant to be\nsealed away?",
+            "Let go.\nA Darkner has\nno place\nafter the\nend."
+        }
+    else
+        pool = {
+            "The prophecy\nis fulfilled.\nWhy are you\nstill breathing?",
+            "The dark\nkingdom was\nsealed.\nLet the cycle\nreset."
+        }
+    end
+
+    local line = TableUtils.pick(pool)
+    return "[voice:snd_ralsei_x]" .. line
+end
+
+function Redacted:getEncounterText()
+    local p = self.phase or 1
+    local pool = {}
+
+    if p <= 1 then
+        pool = {
+            "* The floor where the Grand Fountain\nonce stood no longer shines.",
+            "* It recites the final verse:\n\"The dark kingdom must be sealed.\""
+        }
+    elseif p <= 10 then
+        pool = {
+            "* Cold ashes drift through the\nempty halls of Castle Town.",
+            "* Every word reminds you of what\nyou hid from them all along.",
+            "* You remember the glowing floor,\nand the silence that followed."
+        }
+    elseif p <= 25 then
+        pool = {
+            "* Tears fall from its eyes, yet\nits voice remains hollow and certain.",
+            "* Even in a new cycle, the Grand\nFountain's fate will stay the same.",
+            "* Two spawns of the dark, trapped\nin a kingdom meant to be sealed."
+        }
+    else
+        pool = {
+            "* Nothing remains in the castle\nexcept the two of you."
+        }
+    end
+
+    return TableUtils.pick(pool)
 end
 
 function Redacted:getNextWaves()
@@ -65,6 +231,8 @@ function Redacted:getNextWaves()
         return self.waves
     elseif self.phase > 10 and self.phase <= 25 then
         return self.waves2
+    elseif self.phase > 25 and #self.waves3 > 0 then
+        return self.waves3
     end
     return {self.firstwave}
 end
@@ -72,6 +240,19 @@ end
 function Redacted:selectWave()
     local waves = self:getNextWaves()
     if waves and #waves > 0 then
+        -- Проверка на настоящее лечение (только со 2-го хода, если HP не полное и прошлый ход не был лечением)
+        if (self.phase or 1) > 1 and self.health < self.max_health and self.previouswave ~= "heal" then
+            local missing_ratio = MathUtils.clamp(1 - (self.health / self.max_health), 0, 1)
+            -- Шанс растет от 4% (при почти полном HP) до 35% (при критически низком HP)
+            local heal_chance = MathUtils.lerp(0.04, 0.35, missing_ratio)
+
+            if MathUtils.random() < heal_chance then
+                self.previouswave = "heal"
+                self.selected_wave = "heal"
+                return "heal"
+            end
+        end
+
         while true do
             local wave = TableUtils.pick(waves)
 
@@ -81,7 +262,6 @@ function Redacted:selectWave()
                 return wave
             end
         end
-
     end
 end
 

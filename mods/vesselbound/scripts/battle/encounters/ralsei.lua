@@ -2,14 +2,31 @@ local Ralsei, super = Class(Encounter)
 
 function Ralsei:init()
     super.init(self)
-    self.awesomeness = true
-    self.text = "* Well, aren't you selfish."
+
+    Game.redacted_encounter_id = self.id
+
+    if Game.skip_redacted_intro then
+        Game.skip_redacted_intro = false
+        self.awesomeness = false
+        self.intro = false
+        self.flash = 0
+        Game.battle.background_fade_alpha = 1
+    else
+        self.awesomeness = true
+        self.intro = true
+        self.flash = 1
+    end
+	self.gray_arena = true
+
+
+    self.text = "* Well, aren't you selfish.\n* [color:#808080]TP[color:reset] Gain reduced outside of [style:GONER]LONELINESS[style:reset]."
+
+    self.reduced_tension = true
+    self.banish_goal = nil
 
     self.bgindex = 1
-    self.intro = true
     self.castle = Assets.getTexture("misc/castle")
     self.font = Assets.getFont("legend")
-    self.flash = 1
     self.music = "ralseimusic"
 
     self.shaketime = 60
@@ -29,6 +46,33 @@ function Ralsei:init()
     for i, v in pairs(Game.battle.party) do
         if v.chara and (v.chara.id == "ralsei" or v.chara.name == "Ralsei") then
             v:addFX(ShaderFX(Assets.getShader("grayscale")), "ralsei_gray")
+
+            if v.actor then
+                if not v.actor.saved_animations then
+                    v.actor.saved_animations = TableUtils.copy(v.actor.animations, true)
+                    v.actor.saved_offsets = TableUtils.copy(v.actor.offsets, true)
+                end
+
+                for anim_key, anim_data in pairs(v.actor.animations) do
+                    if type(anim_data) == "table" and type(anim_data[1]) == "string" then
+                        if anim_data[1]:sub(1, 7) == "battle/" and not anim_data[1]:find("aloneoncemore") then
+                            local suffix = anim_data[1]:sub(8)
+                            anim_data[1] = "battle/aloneoncemore/" .. suffix
+                        end
+                    end
+                end
+
+                for off_key, off_val in pairs(v.actor.saved_offsets) do
+                    if off_key:sub(1, 7) == "battle/" and not off_key:find("aloneoncemore") then
+                        local suffix = off_key:sub(8)
+                        v.actor.offsets["battle/aloneoncemore/" .. suffix] = off_val
+                    end
+                end
+
+                v:resetSprite()
+            end
+
+
             for _, spell in pairs(v.chara.spells) do
                 if spell.ogCost and spell.cost then
                     spell.cost = spell.ogCost
@@ -75,9 +119,20 @@ function Ralsei:init()
 end
 
 function Ralsei:onBattleEnd()
+    Game.redacted_encounter_id = nil
+
     for i, v in pairs(Game.battle.party) do
         if v.chara and (v.chara.id == "ralsei" or v.chara.name == "Ralsei") then
             v:removeFX("ralsei_gray")
+
+            if v.actor and v.actor.saved_animations then
+                v.actor.animations = v.actor.saved_animations
+                v.actor.offsets = v.actor.saved_offsets
+                v.actor.saved_animations = nil
+                v.actor.saved_offsets = nil
+                v:resetSprite()
+            end
+
             for _, spell in pairs(v.chara.spells) do
                 if spell.ogCost and spell.cost then
                     spell.cost = spell.ogCost
@@ -159,7 +214,7 @@ function Ralsei:draw(fade)
         love.graphics.setFont(self.font)
         local phase
         for _, v in pairs(Game.battle:getActiveEnemies()) do
-            if v.name == "[REDACTED]" then
+            if v.base_name == "[ R E D A C T E D ]" or v.name == "[REDACTED]" then
                 phase = (v.phase or 0)
                 break
             end
