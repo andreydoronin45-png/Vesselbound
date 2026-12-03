@@ -182,7 +182,7 @@ function Ralsei:drawBackground(fade)
         for i, line in ipairs(lines) do
             local w = self.font:getWidth(line)
             local offset_y = (i - 1) * line_h - (total_h / 2)
-            local line_offset_x = (i == 1) and -3.5 or 0
+            local line_offset_x = (i == 1) and -3 or 0
             love.graphics.print(line, x + line_offset_x, y + offset_y * (sy or 1), r or 0, sx or 1, sy or 1, w / 2, 0)
         end
     end
