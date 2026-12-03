@@ -11,7 +11,8 @@ function DeviceVesselEncounter:init()
 
     self.music = "vesslealmgam"
 	
-	Game:setBorder("meat_factory")
+    self.previous_border = Game:getBorder()
+    Game:setBorder("meat_factory")
     Game.battle:addChild(meat_bg())
 
 end
@@ -19,7 +20,7 @@ end
 function DeviceVesselEncounter:onBattleEnd()
     super.onBattleEnd(self)
     
-    local map_border = Game.world.map.border or "simple"
+    local map_border = self.previous_border or (Game.world and Game.world.map and Game.world.map.border) or "simple"
     Game:setBorder(map_border)
 end
 

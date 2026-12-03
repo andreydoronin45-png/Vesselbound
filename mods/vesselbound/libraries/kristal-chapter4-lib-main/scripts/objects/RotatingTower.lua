@@ -123,8 +123,8 @@ function RotatingTower:postLoad()
 		end
 	end
 	if self.use_collision_map then
-		--local layer_id = Game.world.map:loadHitboxes(self.collision_name)
-		--self.tm_collision = layer_id
+		 
+		 
 	end
 	if self.use_background_map then
 		for _, layer in ipairs(self.background_name) do
@@ -153,7 +153,7 @@ function RotatingTower:update()
 				self.tower_angle_add = self.tower_angle_add + (360 * MathUtils.sign(self.tower_angle - last_angle))
 			end
 			
-			--self.tower_y = MathUtils.lerp(self.tower_ystart, self.tower_height, py / self.tower_height)
+			 
 		end
 		self.kristilex = (px / self.tile_width_fine) + 1
 		self.kristiley = py / self.tile_height_fine

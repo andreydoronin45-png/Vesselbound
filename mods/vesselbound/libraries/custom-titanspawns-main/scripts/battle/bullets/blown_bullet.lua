@@ -1,17 +1,17 @@
 local blown_bullet, super = Class(Bullet)
 
 function blown_bullet:init(x, y, sprite)
-    -- super.init(self, x, y, "bullets/darkspace/spr_darkshape_" .. sprite .. "_5")
+
     super.init(self, x, y, "bullets/darkspace/custom_mine/mine1")
 
 
 
     self:setScale(1, 1)
 
-    -- Move the bullet in dir radians (0 = right, pi = left, clockwise rotation)
-    -- self.physics.direction = dir
-    -- Speed the bullet moves (pixels per frame at 30FPS)
-    --self.speed_calc = speed
+
+
+
+
 
 
     self.grazed = true
@@ -40,10 +40,10 @@ function blown_bullet:init(x, y, sprite)
     self.collidable = false
 
 
-    --  self.frames_shrink = Assets.getFrames("bullets/darkspace/spr_darkshape_" .. sprite)
 
 
-    --self.normal_frames = Assets.getTexture("bullets/darkspace/spr_darkshape_" .. sprite .. "_animated_1")
+
+
 
 
     self.tracking_val = 16
@@ -108,7 +108,7 @@ end
 
 function blown_bullet:update()
     if self.light == 1 then
-        --local bullet = self.wave:spawnBullet("GreenBlob", self.x, self.y)
+
 
         Assets.playSound("snd_explosion_mmx", 1.2, 0.8)
         Assets.playSound("ui_spooky_action", 1, 1.9)
@@ -123,7 +123,7 @@ function blown_bullet:update()
         Game.battle:addChild(boom_sprite)
 
         for i = 1, 30 do
-            -- pick a random angle around the circle
+
             local angle = love.math.random() * math.pi * 2
             local r = math.sqrt(love.math.random()) * 50
 
@@ -139,17 +139,17 @@ function blown_bullet:update()
             bullet.physics.friction = 0
         end
 
-        --[[for aa = 0, 4 do
-            local angle = Utils.angle(self.x, self.y, Game.battle.soul.x, Game.battle.soul.y) - 60 + (30 * aa) + Utils.random(-5, 5)
-            local speed = 1.5 + Utils.random(1.5)
 
-            -- spawnBullet arguments: (bullet_id, x, y, angle, speed)
-            local bullet =  self.wave:spawnBullet("eye_fade_area_denial", self.x, self.y)
-            bullet.physics.direction = angle
-            bullet.physics.speed = speed
 
-            bullet.sprite:setScale(0.25, Utils.pick({4, -4}))
-    end]]
+
+
+
+
+
+
+
+
+
 
 
 
@@ -220,11 +220,11 @@ function blown_bullet:update()
         self.toggle_active = true
     end
 
-    --[[    if self.light == 0 then
-        self.sprite.alpha = 1
-    else
-        self.sprite.alpha = 0
-    end]]
+
+
+
+
+
 
     self.dist = Utils.dist(self.x, self.y, Game.battle.soul.x, Game.battle.soul.y)
     if (self.dist < self.inaccurate_distance_calculation_variable + 8) then
@@ -297,7 +297,7 @@ function blown_bullet:draw()
     super.draw(self)
 
 
-    -- Draw.setColor(COLORS.white)
+
     love.graphics.setFont(Assets.getFont("main_mono"))
 
     if DEBUG_RENDER then
@@ -316,7 +316,7 @@ function blown_bullet:draw()
 
 
 
-    --Draw.draw(self.frames_shrink[self.image], 0, 0, 0, self.image_size, self.image_size, 0, 0)
+
 
     if self.timer_track % 15 == 0 then
         self.switch_value = (self.switch_value % 2) + 1
@@ -334,20 +334,20 @@ function blown_bullet:draw()
 
     love.graphics.setColor(1, 1, 1, self.alpha)
 
-    --[[ for a = 0, 45 do
-        local side = 1
-        local shift = math.sin((a + self.timer_track) * 1) * (4 - (self.alpha * 4)) * side
-
-
-        love.graphics.newQuad(0, a, 46, 1,  self.sprite2:getDimensions())
-
-        Draw.draw(self.sprite2, love.graphics.newQuad(0, a, 46, 1, self.canvas:getDimensions()), (0 - 22) + shift + self.xoff, (0 - 23) + a + self.yoff)
-    end]]
 
 
 
-    --love.graphics.push("all")
-    --love.graphics.setBlendMode("alpha", "premultiplied")
+
+
+
+
+
+
+
+
+
+
+
 end
 
 return blown_bullet

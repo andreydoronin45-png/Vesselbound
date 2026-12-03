@@ -167,13 +167,13 @@ function PlayerClimbState:drawReticleHint()
 		count = 3
 		local divisor = 120
         local origin_x = 11
-        -- The offset of 1 is (most likely) due to GameMaker rounding being different from ours.
+         
         local origin_y = -10 + 1
 
         local frames = Assets.getFrames("player/climb_reticle_hint")
 
-        -- This index is very weird in DR and ends up being kinda broken at higher FPSes.
-        -- So, quantize the time to 30 FPS intervals
+         
+         
         local target_fps = 1 / 30
         local target_seconds = math.floor(Kristal.getTime() / target_fps) * target_fps
         local index = (math.floor(target_seconds * 1000 / 2) % #frames) + 1
@@ -605,7 +605,7 @@ function PlayerClimbState:updateClimbGrab()
         self.player.world:addChild(dust)
     end
 
-    -- Cap climb speed to 7
+     
     if (self.fall_speed > 7) then
         self.fall_speed = 7
     end

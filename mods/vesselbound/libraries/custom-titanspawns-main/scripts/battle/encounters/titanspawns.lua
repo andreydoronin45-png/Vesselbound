@@ -3,7 +3,7 @@ local Encounter, super = Class(Encounter)
 function Encounter:init()
     super.init(self)
 
-    -- Text displayed at the bottom of the screen at the start of the encounter
+
     self.text =
     "* From the darkness, horrors crept!\n* [color:yellow]TP[color:reset] Gain reduced outside of [color:green]???"
 
@@ -21,17 +21,17 @@ function Encounter:init()
 
 
 
-    --makes all bullets in the encounter considered for shadowmantle prevention
+
     self.toggle_shadow_mantle_all_bullets = true
 
-    --set to nil for no displayable banish goal on the TP bar
+
     self.banish_goal = 64
 
     self.reduced_tension = true
 
     self.difficulty = 1
 
-    --toggle smoke effect around the border
+
     self.toggle_smoke = true
 
     self.darkness_controller = nil
@@ -59,7 +59,7 @@ end
 function Encounter:onStateChange(old, new)
 
       if (new == "DEFENDING" or old == "CUTSCENE") and self.purified then
-        -- self:explode()
+
         Game.battle:setState("VICTORY")
     end
 end

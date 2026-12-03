@@ -49,7 +49,7 @@ function Redacted:init()
 end
 
 function Redacted:onAct(battler, name)
-    if name == "Standard" then --X-Action
+    if name == "Standard" then 
         return {"* Ralsei did [color:yellow]R-Action![color:reset]", "* But he doesn't know how to\nact for himself."}
     end
     return super.onAct(self, battler, name)

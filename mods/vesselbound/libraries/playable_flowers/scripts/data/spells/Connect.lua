@@ -11,7 +11,7 @@ function Connect:init()
 
     self.effect = "?"
     
-    self.description = "Connect your SOUL to an ally, doubling their stats. this will TERMINATE your Vessel."
+    self.description = "Connect for 3 turns: 1.5x AT, DF and MAG, triple max HP. Your Vessel recovers afterward."
     
     self.cost = 100
 
@@ -24,15 +24,19 @@ end
 
 
 function Connect:onCast(user, target)
+    local battle = Game.battle
+    if not battle or not user or not target then return end
     if user == target then
         user:heal(666)
         return
     end
 
 
-    local cutscene = Game.battle:startCutscene("connect", "connect", user, target)
+    if target.connected then return end
+    local cutscene = battle:startCutscene("connect", "connect", user, target)
+    if not cutscene then return end
     cutscene:after(function()
-        Game.battle:finishAction()
+        if Game.battle == battle then battle:finishAction() end
        
     end)
 

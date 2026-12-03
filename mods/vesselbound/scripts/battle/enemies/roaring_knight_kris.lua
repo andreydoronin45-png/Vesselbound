@@ -17,11 +17,11 @@ function Knight:init()
     self.health = self.max_health
     self.tired_percentage = -1
     self.attack = 30
-    self.defense = 30
+    self.defense = 0
     self.money = 100
     self.spare_points = 0
     self.disable_mercy = true
-    self.waves = {"knight_explosion_slashes", "knight_fire_swing"}
+    self.waves = {"knight_explosion_slashes", "knight_fire_swing", "knight_friendling_dive"}
     self.check = "AT 74 DF 25\n* Kris's soulless body, remade\n into a being of pure darkness."
     self.text = {"* The knight that makes\nwith blackened knife..."}
 
@@ -57,6 +57,22 @@ function Knight:init()
     end
 end
 
+function Knight:getAttackDamage(damage, battler, points)
+    if damage and damage > 0 then
+        return super.getAttackDamage(self, damage, battler, points)
+    end
+    local base = MathUtils.round(super.getAttackDamage(self, damage or 0, battler, points or 0))
+    return math.ceil(math.max(0, base) * 0.6)
+end
+
+function Knight:onAct(battler, name)
+    if name == "Standard" and battler and battler.chara
+        and (battler.chara.id == "susie" or battler.chara.id == "ralsei") then
+        return "* There was nothing else to say."
+    end
+    return super.onAct(self, battler, name)
+end
+
 function Knight:update()
     super.update(self)
     self.float_time = self.float_time + DT
@@ -65,6 +81,16 @@ function Knight:update()
     if self.overlay_sprite then self.overlay_sprite.y = y end
 
 
+end
+
+function Knight:onDefeat(damage, battler)
+    self:onDefeatFatal(damage, battler)
+end
+
+function Knight:onDefeatFatal(damage, battler)
+    if self.done_state or self.defeated then return end
+    self.defeated = true
+    super.onDefeatFatal(self, damage, battler)
 end
 
 return Knight

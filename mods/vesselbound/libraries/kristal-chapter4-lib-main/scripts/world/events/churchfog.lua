@@ -49,9 +49,9 @@ function event:draw()
     local canvas = Draw.pushCanvas(SCREEN_WIDTH, SCREEN_HEIGHT)
     love.graphics.clear(0,0,0,1)
     draw_sprite_tiled_ext(self.mysprite, 0, cx - finalxoff, cy - finalyoff, 2, 2, 0, COLORS.white, self.mytransparency);
-    -- draw_sprite_tiled_ext(self.mysprite, 0, (cx - finalxoff) + self.sprwidth, cy - finalyoff, 2, 2, 0, COLORS.white, self.mytransparency);
-    -- draw_sprite_tiled_ext(self.mysprite, 0, cx - finalxoff, (cy - finalyoff) + self.sprheight, 2, 2, 0, COLORS.white, self.mytransparency);
-    -- draw_sprite_tiled_ext(self.mysprite, 0, (cx - finalxoff) + self.sprwidth, (cy - finalyoff) + self.sprheight, 2, 2, 0, COLORS.white, self.mytransparency);
+     
+     
+     
     Draw.popCanvas()
     love.graphics.setBlendMode("add", "premultiplied");
     Draw.draw(canvas)

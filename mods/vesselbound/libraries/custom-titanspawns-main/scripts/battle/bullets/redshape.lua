@@ -12,18 +12,18 @@ function RedShape:init(x, y)
     self.darkshape_eye = Sprite("bullets/darkspace/spr_darkshape_eye")
     self:addChild(self.darkshape_eye)
 
-    -- self:setScale(1, 1)
 
-    -- Move the bullet in dir radians (0 = right, pi = left, clockwise rotation)
-    -- self.physics.direction = dir
-    -- Speed the bullet moves (pixels per frame at 30FPS)
-    --self.speed_calc = speed
+
+
+
+
+
 
     self.sprite:setRotationOrigin(0.5, 0.5)
 
     self.grazed = true
 
-    --self.sprite.alpha = 0
+
     self.light = 0
     self.tracking_val2 = 1
     self.destroy_on_hit = false
@@ -49,10 +49,10 @@ function RedShape:init(x, y)
     self.skip_spawn = false
 
     self.rate_spawn = 0.025
- 
 
 
-    --self:setScale(5, 5)
+
+
 end
 
 function RedShape:lengthdir_x(len, dir)
@@ -116,19 +116,19 @@ function RedShape:update()
 
 
     self.true_timer = self.true_timer + (1 * DTMULT)
-    -- self.sprite.rotation = self.true_timer * 0.05
+
 
 
     if self.toggle_active  then
         self.dist = Utils.dist(self.x, self.y, Game.battle.soul.x + 10, Game.battle.soul.y + 10)
         if (self.dist < self.inaccurate_distance_calculation_variable + 8) then
-            --self.light = Utils.approach(self.light, 1, self.light_rate);
+
             self.physics.speed = Utils.approach(self.physics.speed, self.max_speed * self.speed_max_multiplier * 0.5,
                 self.physics.speed * 0.25)
         else
             self.physics.speed = Utils.approach(self.physics.speed, self.max_speed * self.speed_max_multiplier,
                 self.acc * self.speed_max_multiplier * (1 - self.light))
-            --self.light = Utils.approach(self.light, 0, self.light_recover);
+
         end
     end
 

@@ -1,6 +1,6 @@
-# Custom titanspawns  
+# Custom titanspawns
 
-Custom titanspawns. Made less as a faithful recreation and more as a private endeavor to make custom titanspawn attacks. 
+Custom titanspawns. Made less as a faithful recreation and more as a private endeavor to make custom titanspawn attacks.
 Functionally accurate for the most part, but a lot of things aren't 100% visually accurate. If you want pure accuracy, this library is not for you.
 
 > Looks the best on 30 FPS, it's recommended you use that!
@@ -21,7 +21,7 @@ Toby Fox/Temmie Chang: Sprites
 - Accounts for TwistedSword/BlackShard extra damage
 - Darkshapes
 - The TP Blobs (Green Blobs)
-- Redshapes 
+- Redshapes
 - Orange Shapes (Custom Mine Bullet)
 - Banish (Purified Cutscene)
 - Glow Brighter
@@ -29,9 +29,9 @@ Toby Fox/Temmie Chang: Sprites
 - An example encounter
 - Custom bullet patterns and combination attacks
 - Gradual difficulty increases as the fight goes on
-- Custom slain text on kill 
+- Custom slain text on kill
 - TP Bar Flash/Sparkles
-- Various graphical effects 
+- Various graphical effects
 - GenericParticle ported in
 - extremely hacky shadowmantle (makes all bullets for the encounter register as shadowmantle blocked)
 - custom hurt anims

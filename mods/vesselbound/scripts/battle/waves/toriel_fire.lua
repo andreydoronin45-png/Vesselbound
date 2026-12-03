@@ -72,54 +72,53 @@ end
 
 return Fire
 
---[[
-    scr_bullet_init();
-    image_speed = 0.5;
-    siner = 0;
-    maxy = 300;
-    dir = 1;
-    direction = 0;
-    paused = false;
-    fake_speed = 0;
 
-    hspeed = sin(siner / 10) * dir * 3;
-    siner++;
 
-    if (gravity != 0 && y > maxy)
-    {
-        y = maxy;
-        vspeed = 0;
-        gravity = 0;
-    }
 
-]]
 
---[[
-    if (init == 1)
-    {
-        siner = 0;
-        init = 2;
-        made = irandom(3) + 1;
-        side = randomsign();
-    }
-    
-    if (btimer >= (5 * ratio))
-    {
-        var _flame = scr_childbullet(lerp(minx, maxx, 0.5), miny, obj_toriel_fire_bullet);
-        _flame.siner = siner;
-        _flame.gravity = 0.15;
-        _flame.dir = side;
-        _flame.maxy = maxy - 8;
-        made--;
-        
-        if (made == 0)
-        {
-            made = irandom(3) + 1;
-            side = -side;
-        }
-        
-        btimer = 0;
-    }
-    
-    siner++;
-]]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

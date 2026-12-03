@@ -18,7 +18,7 @@ function HSVShiftFX:init(heartbeat, priority)
     self.heartbeat_mode = heartbeat or false
 	self.amount = 1
 
-    -- Unused?
+     
     if (self.wave_time == 0) then
         self.hue = self.hue_target;
         self.sat = self.sat_target;

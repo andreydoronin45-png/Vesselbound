@@ -81,7 +81,7 @@ function CylinderTower:drawReticle()
     if not (self.world and self.world.player and self.world.player.onrotatingtower) then return end
     love.graphics.push()
     love.graphics.translate(-self.world.width,0)
-    -- TODO: We _probably_ don't strictly need 5 rounds of 
+     
     for _=1,3 do
         love.graphics.push()
         local transform = love.graphics.getTransformRef()
@@ -115,7 +115,7 @@ function CylinderTower:draw()
         Draw.setColor(COLORS.white)
         self:drawLayer(canvas, range.depth or 1)
     end
-    -- Draw.drawWrapped(canvas, true, true, -self.world.player.x)
+     
 end
 
 function CylinderTower:captureCanvas(func, ...)
@@ -145,7 +145,7 @@ function CylinderTower:drawLayer(func, scale, ...)
     local angle_per_quad = math.rad(360 / #self.quads)
     for i = 1, #self.quads do
         local angle = (i - (#self.quads/2))
-        -- TODO: Find out why the hell this works
+         
         local weird_magic_offset = -30 + ((self.map.width-16)*20)
         angle = angle - (((self:getFocusedX()-(weird_magic_offset))-(SCREEN_WIDTH/2)) / 20)
         angle = 1 + angle
@@ -153,9 +153,9 @@ function CylinderTower:drawLayer(func, scale, ...)
 
         local x1, x2 = math.sin(angle-angle_per_quad/2), math.sin(angle+angle_per_quad/2)
         local cx = (x1+x2)/2
-        -- x1, x2 = (math.abs(x1)^1.1) * MathUtils.sign(x1), (math.abs(x2)^1.1) * Utils.sign(x2)
+         
         x1, x2 = x1 * 140, x2 * 140
-        -- This is basically backface culling lol
+         
         if x1 < x2 then
             local quad = self.quads[i]
             local sx = (x2 - x1) / select(3, quad:getViewport())

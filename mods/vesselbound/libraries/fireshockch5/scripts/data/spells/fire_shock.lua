@@ -150,9 +150,15 @@ function spell:getDamage(user, target)
     local min_magic = MathUtils.clamp(user.chara:getStat("magic") - 10, 1, 999)
 
     local damage = (min_magic * 30) + 90 + MathUtils.random(10)
+    if target.id == "roaring_knight_kris" then
+        damage = math.ceil(damage / 1.5)
+    end
     if user.chara:checkWeapon("ember_scarf") and Game.battle then
         local uses = Game.battle.ember_fireshocks_used or 0
         damage = damage * (1 + math.min(0.30, uses * 0.04))
+    end
+    if target and target.id == "redacted" then
+        damage = damage * 0.2
     end
     return math.ceil(damage)
 end

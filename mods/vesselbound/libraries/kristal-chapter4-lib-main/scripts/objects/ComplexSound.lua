@@ -7,7 +7,7 @@ function ComplexSound:init(lifetime, killall, killind)
 
 	self.timer = 0;
 
-	self.array_max = 11 -- GML bs I guess
+	self.array_max = 11  
 	self.snd = {}
 	self.pitch = {}
 	self.delay = {}

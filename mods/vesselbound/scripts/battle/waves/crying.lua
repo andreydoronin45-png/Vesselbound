@@ -61,8 +61,8 @@ function Crying:onStart()
                     Tear(40,self.tears1)
                 end
             
-            --Tear(-40,self.tears1)
-            --Tear(40,self.tears2)
+            
+            
             for i = 1,3 do
                 Assets.playSound("voice/ralsei",1,voicePitch)
                 Assets.playSound("voice/ralsei",0+(voicePitch/4),voicePitch/2)
@@ -89,10 +89,10 @@ function Crying:update()
         local targetDir = MathUtils.angle(tear.x, tear.y, targetX, targetY)
         local currentDir = tear.physics.direction
 
-        -- shortest angular difference
+        
         local diff = normalizeAngle(targetDir - currentDir)
 
-        -- move slightly toward target direction
+        
         tear.physics.direction = currentDir + diff * turnSpeed
         tear.rotation = tear.physics.direction + math.rad(180)
     end

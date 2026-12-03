@@ -32,7 +32,7 @@ function Rain:onStart()
 end
 
 function Rain:update()
-    -- Code here gets called every frame
+    
     for i, v in pairs(self.fires) do
         v.physics.speed = v.physics.speed + (DT*2)
     end

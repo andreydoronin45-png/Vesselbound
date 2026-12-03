@@ -59,6 +59,7 @@ function Ralsei:init()
         return Game.battle.tension_bar, Game.battle.battle_ui
     end
 
+    self.previous_border = Game:getBorder()
     Game:setBorder("exiled_kingdom")
 
     Game.battle.timer:afterCond(GetUI, function ()
@@ -75,6 +76,8 @@ function Ralsei:init()
 end
 
 function Ralsei:onBattleEnd()
+    if self.cleanup_done then return end
+    self.cleanup_done = true
     for i, v in pairs(Game.battle.party) do
         if v.chara and (v.chara.id == "ralsei" or v.chara.name == "Ralsei") then
             v:removeFX("ralsei_gray")
@@ -85,6 +88,7 @@ function Ralsei:onBattleEnd()
             end
         end
     end
+    Game:setBorder(self.previous_border or (Game.world and Game.world.map and Game.world.map.border) or "simple")
 end
 
 function Ralsei:drawBackground(fade)
@@ -115,10 +119,9 @@ function Ralsei:drawBackground(fade)
     love.graphics.draw(self.castle, SCREEN_WIDTH / 2 + shake, SCREEN_HEIGHT / 2 - 70 - ysin, 0, 1.5, 1.5, ox, oy)
 
     local function drawCenteredText(text, x, y, r, sx, sy)
-        local font = love.graphics.getFont(self.font)
         love.graphics.setFont(self.font)
-        local w = font:getWidth(text)
-        local h = font:getHeight(text)
+        local w = self.font:getWidth(text)
+        local h = self.font:getHeight(text)
         love.graphics.print(text, x, y, r or 0, sx or 1, sy or 1, (w / 2), h / 2)
     end
 

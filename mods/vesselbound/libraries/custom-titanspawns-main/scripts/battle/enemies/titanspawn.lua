@@ -20,7 +20,7 @@ function TitanSpawn:init()
         "darkspawn_test",
     }
 
-    --self.check = { "AT 30 DF 200\nA shard of fear. Appears in places of deep dark.", "Expose it to LIGHT... and gather COURAGE to gain TP.", "Then, \"[color:yellow]BANISH[color:reset]\" it!" }
+
 
 
     self.text = {
@@ -28,8 +28,8 @@ function TitanSpawn:init()
         "* When did you start being yourself?",
         "* It sputtered in a voice like crushed glass.",
         "* Smells like adrenaline.",
-        --"* There's a heart beating where your soul should be!"
-        --"* Your smile reaches your eyes."
+
+
 
     }
 
@@ -49,14 +49,14 @@ function TitanSpawn:init()
     self.tired_percentage = -1
     self.can_freeze = false
 
-    -- hacky ik but just change this index with you update the banish act to include more acts or wtv
+
     self.banish_act_index = 3
 
 
-    --custom slain message made for on KILL
+
     self.toggle_slain_message = true
 
-    -- alternate slapped_shitck annimssssss
+
     self.slapped_shitck = false
     self.count_down = 0
 end
@@ -201,14 +201,14 @@ function TitanSpawn:onAct(battler, name)
             local soul = Game.battle:addChild(purifyevent(bx + 5.5, by))
             soul.color = Game:getPartyMember(Game.party[1].id).soul_color or { 1, 0, 0 }
             soul.layer = 501
-            --  soul.graphics.fade = 0.20
-            --soul.graphics.fade_to = 0
+
+
 
             local flash_parts = {}
             local flash_part_total = 20
             local flash_part_grow_factor = 0.5
             for i = 1, flash_part_total - 1 do
-                -- width is 1px for better scaling
+
                 local part = Rectangle(bx  + 5.5, 0, 1, SCREEN_HEIGHT)
                 part:setOrigin(0.5, 0)
                 part.layer = soul.layer - i
@@ -237,7 +237,7 @@ function TitanSpawn:onAct(battler, name)
 
             cutscene:wait(30 / 30)
 
-            -- soul:remove()
+
             fade(0.06, { 1, 1, 1 })
 
 

@@ -34,7 +34,7 @@ function DeviceVessel:init()
     }
 
     self.waves = {
-        "vessel_check", 
+        "vessel_check",
         "basic",
         "screaming",
     }
@@ -42,10 +42,17 @@ function DeviceVessel:init()
     self:registerActFor("ralsei", "Soothe it", "Soothe it")
 end
 
+function DeviceVessel:getXAction(battler)
+    local id = battler and battler.chara and battler.chara.id
+    if id == "susie" then return "Shake it" end
+    if id == "ralsei" then return "Soothe it" end
+    return super.getXAction(self, battler)
+end
+
 function DeviceVessel:onAct(battler, name)
     local chara = battler.chara
     local chara_id = chara and chara.id or battler.id
-    
+
     if name == "Check" then
         Game.battle:startActCutscene(function(cutscene)
             cutscene:text("* DEVICE_VESSEL - ATK 8 DEF 2\n* A living vessel from the meat factory.")
@@ -74,7 +81,7 @@ function DeviceVessel:onAct(battler, name)
             self:addMercy(15)
         end)
         return
-        
+
     elseif name == "Soothe it" then
         Game.battle:startActCutscene(function(cutscene)
             cutscene:text("* Ralsei gently pats the Vessel's head.")
@@ -117,6 +124,16 @@ function DeviceVessel:setTired(bool)
             self:setAnimation("idle")
         end
     end
+end
+
+function DeviceVessel:onDefeat(damage, battler)
+    self:onDefeatFatal(damage, battler)
+end
+
+function DeviceVessel:onDefeatFatal(damage, battler)
+    if self.done_state or self.defeated then return end
+    self.defeated = true
+    super.onDefeatFatal(self, damage, battler)
 end
 
 return DeviceVessel

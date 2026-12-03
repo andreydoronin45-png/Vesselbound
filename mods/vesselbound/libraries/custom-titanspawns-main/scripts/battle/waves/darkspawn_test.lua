@@ -33,7 +33,7 @@ function SpawnTest:onStart()
         end)
     end
 
-    -- Every 0.33 seconds...
+
     self.timer:everyInstant(self:getEnemyRatio(), function()
         local tempdir = Utils.random(360);
         local tempdist = 150 + Utils.random(50);
@@ -49,7 +49,7 @@ function SpawnTest:onStart()
             arena.y + self:lengthdir_y(tempdist, tempdir), list[1])
         spawn.max_speed = list[3]
         spawn.slow_track = list[2]
-        --spawn.tension_amount = 2
+
 
         spawn.remove_offscreen = false
     end)
@@ -67,7 +67,7 @@ function SpawnTest:getEnemyRatio()
 end
 
 function SpawnTest:update()
-    -- Code here gets called every frame
+
 
     super.update(self)
 end

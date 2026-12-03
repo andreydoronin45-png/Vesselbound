@@ -16,7 +16,7 @@ function DestructableClimbArea:init(x, y, shape, settings)
     self.timed = settings.properties.dangerous or false
     self.no_unsafe_area = false
 
-    self.state = 0 -- 0 = idle, 1 = player overlapping, 2 = falling
+    self.state = 0  
     self.timer = 0
 
     if settings.properties.sprite then

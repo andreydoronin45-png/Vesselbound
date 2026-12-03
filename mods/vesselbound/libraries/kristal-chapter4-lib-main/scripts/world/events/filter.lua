@@ -26,7 +26,7 @@ function event:update()
     end
 end
 
---- *Override* Returns an instance of the desired DrawFX, depending on the properties.
+ 
 ---@return DrawFX?
 function event:createFX(properties)
     local mod_fx = Kristal.callEvent("c4lCreateFilterFX", properties.type, properties)
@@ -42,7 +42,7 @@ function event:createFX(properties)
 end
 
 function event:fullDraw(...)
-    self.main_canvas = love.graphics.getCanvas() -- Usually SCREEN_CANVAS, but not always.
+    self.main_canvas = love.graphics.getCanvas()  
     super.fullDraw(self)
 end
 

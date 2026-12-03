@@ -8,7 +8,7 @@ function Prophecy:init(data)
 
 	self.always_visible = properties["alwaysvisible"] or false
 	
-    self.texture = properties["texture"] or "initial1" -- the sprite to display (gets sprite from "world/events/prophecy/")
+    self.texture = properties["texture"] or "initial1"  
 	local tex = Assets.getTexture("world/events/prophecy/"..self.texture or "") or nil
 	if tex then
 		self.panel_width = properties["panel_w"] or math.max(150, tex:getWidth())
@@ -18,22 +18,22 @@ function Prophecy:init(data)
 		self.panel_height = properties["panel_h"] or 90
 	end
 	
-    self.sprite_offset_x = properties["spr_offx"] or (tex and tex:getWidth()/2) or 0 -- x offset of the sprite
-    self.sprite_offset_y = properties["spr_offy"] or (tex and tex:getHeight()) or 0 -- y offset of the sprite
+    self.sprite_offset_x = properties["spr_offx"] or (tex and tex:getWidth()/2) or 0  
+    self.sprite_offset_y = properties["spr_offy"] or (tex and tex:getHeight()) or 0  
 
-    self.container_offset_x = properties["offx"] or self.width/2 -- x offset of the sprite
-    self.container_offset_y = properties["offy"] or ((self.panel_height * -1)) or 0 -- y offset of the sprite
+    self.container_offset_x = properties["offx"] or self.width/2  
+    self.container_offset_y = properties["offy"] or ((self.panel_height * -1)) or 0  
 	
     self.container = Object(self.container_offset_x,self.container_offset_y)
     self:addChild(self.container)
 
-    self.text = properties["text"] -- the text to display
-    self.text_offset_x   = properties["txt_offx"] or -160 -- x offset of the text
-    self.text_offset_y   = properties["txt_offy"] or -16 -- y offset of the text
+    self.text = properties["text"]  
+    self.text_offset_x   = properties["txt_offx"] or -160  
+    self.text_offset_y   = properties["txt_offy"] or -16  
 
-    self.can_break = properties["can_break"] -- if true, then allows the player to break panel when interacted with
-    self.break_type = properties["break_type"] -- if enabled, sets the delay time for when the panel should break apart to a specific interval
-    self.break_delay = properties["break_delay"] -- if "break_type" is not defined, sets the delay time for when the panel should break apart
+    self.can_break = properties["can_break"]  
+    self.break_type = properties["break_type"]  
+    self.break_delay = properties["break_delay"]  
     self.break_silent = properties["break_silent"]
 	self.break_second_silent = properties["break_second_silent"]
 	self.break_sparkles = properties["break_sparkles"]
@@ -101,7 +101,7 @@ function Prophecy:init(data)
 
     self.container:addChild(self.panel)
 
-    --self.afx = self.container:addFX(AlphaFX(0))
+     
 
     self.nodestroysound        = false
     self.nodestroysecondsound  = false
@@ -149,9 +149,9 @@ function Prophecy:breakProphecy(type, sprite, sparkles, silent, second_silent)
 		delaytime = self.break_delay
 	end
 
-	-- Someone needs to figure out the correct position
+	 
 	local broken_container = Object((self.x+self.width/2)-self.panel_width+self.container_offset_x/2, (self.y-self.height/2)-self.panel_height*2+self.container_offset_y/2, self.panel_width, self.panel_height)
-    --broken_container:setScaleOrigin(0.5, 0.5)
+     
     broken_container:setLayer(self:getLayer())
 	broken_container.draw_children_below = 0
     self.parent:addChild(broken_container)
@@ -258,10 +258,10 @@ function Prophecy:breakProphecy(type, sprite, sparkles, silent, second_silent)
 		end
     end
 
-    --[[broken_container:setScale(
-        self:getRealWidth() / (sprites[1]:getWidth()*2),
-        self:getRealHeight() / (sprites[1]:getHeight()*2)
-    )]]
+     
+
+
+
 	self.destroying = true
 end
 
@@ -285,12 +285,12 @@ function Prophecy:update()
 		Ch4Lib.updateLightBeams(1 - (self.panel.panel_alpha / 1.2))
 	else
 		if self:collidesWith(self.world.player) then
-			--self.afx.alpha = MathUtils.approach(self.afx.alpha, 1, DT*4)
+			 
 			self.panel_active = true
 			self.panel.panel_alpha = MathUtils.lerp(self.panel.panel_alpha, 1.2, 1 - (1 - 0.1) ^ DTMULT)
 			Ch4Lib.updateLightBeams(1 - (self.panel.panel_alpha / 1.2))
 		else
-			--self.afx.alpha = MathUtils.approach(self.afx.alpha, 0, DT*2)
+			 
 			self.panel.panel_alpha = MathUtils.lerp(self.panel.panel_alpha, 0, 1 - (1 - 0.2) ^ DTMULT)
 			self.panel_active = false
 			Ch4Lib.updateLightBeams(1 - (self.panel.panel_alpha / 1.2))

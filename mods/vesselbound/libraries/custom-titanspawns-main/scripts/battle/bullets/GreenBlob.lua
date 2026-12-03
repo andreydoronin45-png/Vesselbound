@@ -19,13 +19,13 @@ function TPBlob:init(x, y)
     self.layer = BATTLE_LAYERS["top"]
     self.tension_amount = 1.6
 
-    self.enable_tension_double = false 
+    self.enable_tension_double = false
     self:setScale(1, 1)
 
-    if TensionBarGlow then 
+    if TensionBarGlow then
         self.enable_new_ten = true
     end
-    
+
 end
 
 function TPBlob:onAdd(parent)
@@ -45,7 +45,7 @@ function TPBlob:onAdd(parent)
 end
 
 function TPBlob:update()
-    --Kristal.Console:log("timer: "..tostring(self.wave.timer))
+
     self.physics.speed = self.physics.speed * 0.85;
     if self.active_move then
         local accel = self.acc / Utils.dist(self.x, self.y, Game.battle.soul.x + 10, Game.battle.soul.y + 10);
@@ -53,9 +53,9 @@ function TPBlob:update()
         self.physics.speed = Utils.approach(self.physics.speed, self.max_speed, accel)
     end
 
-    --[[if (Utils.dist(self.x, self.y, Game.battle.soul.x + 10, Game.battle.soul.y + 10) <= 20 and self.active_move) then
-        self:remove()
-    end]]
+
+
+
 
     super.update(self)
 end
@@ -63,8 +63,8 @@ end
 function TPBlob:onCollide()
     Assets.playSound("swallow", self.size * 0.2)
     Assets.playSound("snd_eye_telegraph", self.size * 0.2, 2)
-    if self.enable_new_ten then 
-         --   Assets.playSound("face", self.size * 0.2)
+    if self.enable_new_ten then
+
 
         Game.battle.tension_bar:flash()
     else
@@ -91,9 +91,9 @@ function TPBlob:finishexplosion()
         boom_sprite:remove()
     end)
     Game.battle:addChild(boom_sprite)
-    --[[Game.battle.timer:after(5/30, function ()
-        boom_sprite:remove()
-    end)]]
+
+
+
 
 end
 

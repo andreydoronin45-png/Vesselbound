@@ -1,4 +1,4 @@
--- Port of obj_texturescroller.
+ 
 ---@class Event.texturescroller : Event
 local texturescroller, super = Class(Event, "texturescroller")
 

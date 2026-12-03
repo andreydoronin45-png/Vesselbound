@@ -6,7 +6,7 @@ function DarkShapeBullet:init(x, y, texture)
     self.grazed = true
 
     self.light = 0
-    
+
 
 
     self.colormask = self:addFX(ColorMaskFX())
@@ -47,7 +47,7 @@ function DarkShapeBullet:init(x, y, texture)
     self.shakeme = true
     self.xoff = 0
     self.yoff = 0
-   -- self.alpha = 0
+
 
     self.toggle_active = false
 
@@ -57,7 +57,7 @@ function DarkShapeBullet:init(x, y, texture)
 
     self.inaccurate_distance_calculation_variable = Game.battle.encounter.light_size or 43
 
-    
+
 end
 
 function DarkShapeBullet:update()

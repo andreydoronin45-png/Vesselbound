@@ -63,10 +63,12 @@ end
 
 
 function PartyBattler:onConnect() 
+    if self.connected or not self.chara then return end
     self.old_color = self.chara.color
     self.connected = true
     self.connected_afterimage_timer = 0
     self.connected_drain_timer = 0
+    self.connection_expiry_turn = Game.battle and (Game.battle.turn_count + 3) or nil
     self.previous_soul_priority = self.chara.soul_priority
     self.connection_bonuses = {}
 
@@ -74,17 +76,22 @@ function PartyBattler:onConnect()
 
     for _, name in ipairs(stat_names) do
         local value = self.chara:getStat(name)
-        self.chara:addStatBuff(name, value)
-        self.connection_bonuses[name] = value
+        local bonus = math.floor(value * 0.5 + 0.5)
+        self.chara:addStatBuff(name, bonus)
+        self.connection_bonuses[name] = bonus
     end
     local bonus_health = self.chara:getStat("health")
-    self.chara:addStatBuff("health", bonus_health*2)
-    self.connection_bonuses.health = bonus_health*2
+    local health_bonus = bonus_health * 2
+    self.chara:addStatBuff("health", health_bonus)
+    self.connection_bonuses.health = health_bonus
     self.chara.soul_priority = 10
 
     if self.chara.id == "noelle" then
         local actor = self.chara:getActor()
-        actor.weirder = true
+        if actor then
+            self.previous_weirder = actor.weirder
+            actor.weirder = true
+        end
     end
 
 
@@ -93,22 +100,33 @@ end
 
 function PartyBattler:onDisconnect()
     if not self.connected then return end
-    for stat, amount in pairs(self.connection_bonuses or {}) do
-        self.chara:addStatBuff(stat, -amount)
+    if self.chara then
+        for stat, amount in pairs(self.connection_bonuses or {}) do
+            self.chara:addStatBuff(stat, -amount)
+        end
     end
     self.connection_bonuses = nil
     self.connected_drain_timer = 0
+    self.connection_expiry_turn = nil
     self.connected = false
-    self.chara.color = self.old_color or self.chara.color
-    self.chara.soul_priority = self.previous_soul_priority or self.chara.soul_priority
+    if self.chara then
+        self.chara.color = self.old_color or self.chara.color
+        if self.previous_soul_priority ~= nil then
+            self.chara.soul_priority = self.previous_soul_priority
+        end
+    end
     self.old_color = nil
     self.previous_soul_priority = nil
-    if self.chara.id == "noelle" then
-        self.chara:getActor().weirder = false
+    if self.chara and self.chara.id == "noelle" then
+        local actor = self.chara:getActor()
+        if actor then actor.weirder = self.previous_weirder end
     end
-    local max_hp = self.chara:getStat("health")
-    self.chara:setHealth(math.min(self.chara:getHealth(), max_hp))
-    self:checkHealth(false)
+    self.previous_weirder = nil
+    if self.chara then
+        local max_hp = self.chara:getStat("health")
+        self.chara:setHealth(math.min(self.chara:getHealth(), max_hp))
+        self:checkHealth(false)
+    end
 end
 
 function PartyBattler:update() 
