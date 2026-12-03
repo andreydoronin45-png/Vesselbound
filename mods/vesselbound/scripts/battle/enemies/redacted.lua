@@ -7,12 +7,18 @@ function Redacted:init()
         Game._redacted_tp_hooked = true
         local old_giveTension = Game.giveTension
         function Game:giveTension(amount, dont_clamp)
-            if Game.battle and Game.battle.state == "ATTACKING" and Game.battle:getEnemyBattler("redacted") then
-                return 0
+            if Game.battle and Game.battle:getEnemyBattler("redacted") then
+                if Game.battle.state == "ATTACKING" and amount > 0 then
+                    amount = MathUtils.randomInt(1, 2)
+                elseif Game.battle.state == "DEFENDING" and amount > 0 then
+                    amount = amount * 0.15
+                end
             end
             return old_giveTension(self, amount, dont_clamp)
         end
     end
+
+
 
     self.base_name = "[ R E D A C T E D ]"
     self.name = self.base_name
@@ -193,42 +199,66 @@ function Redacted:onAct(battler, name)
     if name == "Confess" and battler.chara.id == "ralsei" then
         self:addMercy(25)
         self.mercy_step = 1
-        self.dialogue_override = "[voice:snd_ralsei_x]So you\nfinally stop\npretending?"
         self:removeXAction("ralsei", "Confess")
-        Game.battle:registerXAction("ralsei", "Remember", "Recall the\nempty hall", 25)
-        return {
-            "* Ralsei spoke the truth he had\nhidden from everyone.",
-            "* The static around the figure\nslowed down slightly."
-        }
+        Game.battle:registerXAction("ralsei", "Remember", "Recall the\nempty hall", 50)
+
+        Game.battle:startActCutscene(function(cutscene)
+            cutscene:text("* I knew from the very beginning...", "down", "ralsei")
+            cutscene:text("* I knew what sealing the Grand Fountain would do to us.", "down_alt", "ralsei")
+            cutscene:battlerText(self, "[voice:snd_ralsei_x]So you\nfinally stop\npretending?")
+            cutscene:battlerText(self, "[voice:snd_ralsei_x]You smiled\nand called it\nhope while\nhiding the\nend.")
+            cutscene:text("* The static around the figure slowed down slightly.")
+        end)
+        return
+
     elseif name == "Remember" and battler.chara.id == "ralsei" then
         self:addMercy(25)
         self.mercy_step = 2
-        self.dialogue_override = "[voice:snd_ralsei_x]Memories\nwon't bring\nCastle Town\nback."
         self:removeXAction("ralsei", "Remember")
-        Game.battle:registerXAction("ralsei", "Accept", "Embrace your\nown shadow", 25)
-        return {
-            "* Ralsei recalled the silent\nfloor where the Fountain stood.",
-            "* Guilt weighed heavy, yet\nhe did not look away."
-        }
+        Game.battle:registerXAction("ralsei", "Accept", "Embrace your\nown shadow", 75)
+
+        local player_name = Game.save_name or "Vessel"
+
+        Game.battle:startActCutscene(function(cutscene)
+            cutscene:text("* Everyone is turned to stone...", "frown", "ralsei")
+            cutscene:text("* Kris... Susie... " .. player_name .. "... they're all gone.", "down_alt", "ralsei")
+            cutscene:text("* Only cold ash is left in the dark.", "down", "ralsei")
+            cutscene:battlerText(self, "[voice:snd_ralsei_x]Memories\nwon't bring\nCastle Town\nback.")
+            cutscene:battlerText(self, "[voice:snd_ralsei_x]Look at the\nfloor. Even\nthe light\nforgot their\nnames.")
+            cutscene:text("* Guilt weighed heavy, yet Ralsei did not look away.")
+        end)
+        return
+
     elseif name == "Accept" and battler.chara.id == "ralsei" then
         self:addMercy(25)
         self.mercy_step = 3
-        self.dialogue_override = "[voice:snd_ralsei_x]You know\nwhat happens\nif you let\ngo..."
         self:removeXAction("ralsei", "Accept")
-        Game.battle:registerXAction("ralsei", "Let Go", "Pass on the\nprophecy", 50)
-        return {
-            "* Ralsei accepted that a shadow\ncannot outlive its fountain.",
-            "* The figure lowered its head\nin quiet recognition."
-        }
+        Game.battle:registerXAction("ralsei", "Let Go", "Pass on the\nprophecy", 100)
+
+        Game.battle:startActCutscene(function(cutscene)
+            cutscene:text("* A Darkner isn't meant to outlive the dark...", "pleading_closed", "ralsei")
+            cutscene:text("* If the prophecy demands a prince... then take my place.", "down_smile", "ralsei")
+            cutscene:battlerText(self, "[voice:snd_ralsei_x]You know\nwhat happens\nif you let\ngo...")
+            cutscene:battlerText(self, "[voice:snd_ralsei_x]You cease\nto exist.\nNothing of\nyou remains.")
+            cutscene:text("* The figure lowered its head in quiet recognition.")
+        end)
+        return
+
     elseif name == "Let Go" and battler.chara.id == "ralsei" then
         self:addMercy(25)
         self.mercy_step = 4
-        self.dialogue_override = "[voice:snd_ralsei_x]...Then let\nthe cycle\nbegin anew."
+        self.wave_override = "hyper_goner"
         self:removeXAction("ralsei", "Let Go")
-        return {
-            "* Ralsei offered his scarf and\neverything he knew.",
-            "* [ R E D A C T E D ] can now be\nspared."
-        }
+
+        Game.battle:startActCutscene(function(cutscene)
+            cutscene:text("* I know. And I'm ready.", "smile_b", "ralsei")
+            cutscene:text("* Take everything I know... and guide them better than I did.", "pleading_closed", "ralsei")
+            cutscene:battlerText(self, "[voice:snd_ralsei_x]...Then let\nthe cycle\nbegin anew.")
+            cutscene:battlerText(self, "[voice:snd_ralsei_x]Show me\nyour resolve\none last\ntime.")
+            cutscene:text("* Ralsei offered his scarf and everything he knew.")
+        end)
+        return
+
     elseif name == "Standard" then
         return {
             "* Ralsei did [color:yellow]R-Action![color:reset]",
@@ -240,6 +270,7 @@ end
 
 
 
+
 function Redacted:getEnemyDialogue()
     if self.dialogue_override then
         local dialogue = self.dialogue_override
@@ -247,7 +278,6 @@ function Redacted:getEnemyDialogue()
         return dialogue
     end
 
-    -- На мирном пути (до применения FireShock) монологи не идут
     if not self.mercy_locked then
         return nil
     end
@@ -336,10 +366,8 @@ end
 function Redacted:selectWave()
     local waves = self:getNextWaves()
     if waves and #waves > 0 then
-        -- Проверка на настоящее лечение (только со 2-го хода, если HP не полное и прошлый ход не был лечением)
         if (self.phase or 1) > 1 and self.health < self.max_health and self.previouswave ~= "heal" then
             local missing_ratio = MathUtils.clamp(1 - (self.health / self.max_health), 0, 1)
-            -- Шанс растет от 4% (при почти полном HP) до 35% (при критически низком HP)
             local heal_chance = MathUtils.lerp(0.04, 0.35, missing_ratio)
 
             if MathUtils.random() < heal_chance then
