@@ -6,6 +6,14 @@ local BEGIN_INTERVAL = 0.88
 local END_INTERVAL = 0.72
 local POSE_STEP = 0.083
 local LAST_FRAME_HOLD = 0.19
+local POSE_CENTER_Y = {
+    idle = 66.5,
+    attack_5 = 65,
+    attack_6 = 66,
+    attack_7 = 66,
+    attack_8 = 69,
+    attack_9 = 69
+}
 
 function KnightFireSwing:init()
     super.init(self)
@@ -70,13 +78,11 @@ function KnightFireSwing:teleport(attacker, wait)
     local sprites = {attacker.sprite, attacker.overlay_sprite}
     for _, sprite in ipairs(sprites) do
         local original = state[sprite]
-        local target_scale_y = original.scale_y * 0.08
-        local relative_scale = 0
-        if original.scale_y ~= 0 then
-            relative_scale = target_scale_y / original.scale_y
-        end
-        local target_y = original.y + (original.height * (1 - relative_scale)) / 2
-        self.timer:tween(0.30, sprite, {scale_y = target_scale_y, y = target_y}, "in-quad")
+        local pivot_x = sprite:getScaleOriginExact()
+        local offset = sprite:getOffset()
+        local center_y = POSE_CENTER_Y[sprite.sprite] or (sprite.texture and sprite.texture:getHeight() / 2 or sprite.height / 2)
+        sprite:setScaleOriginExact(pivot_x, offset[2] + center_y)
+        self.timer:tween(0.30, sprite, {scale_y = original.scale_y * 0.08}, "in-quad")
     end
     self.timer:tween(0.30, attacker, {x = attacker.x + (left and 18 or -18)}, "in-quad")
     wait(0.30)
@@ -90,7 +96,9 @@ function KnightFireSwing:teleport(attacker, wait)
     for _, sprite in ipairs(sprites) do
         local original = state[sprite]
         sprite.scale_y = original.scale_y
-        sprite.y = original.y
+        sprite.scale_origin_x = original.scale_origin_x
+        sprite.scale_origin_y = original.scale_origin_y
+        sprite.scale_origin_exact = original.scale_origin_exact
         sprite.flip_x = (left and original.flip_x) or (not left and not original.flip_x)
         sprite.visible = original.visible
     end
@@ -113,8 +121,9 @@ function KnightFireSwing:onStart()
                 scale_y = sprite.scale_y,
                 flip_x = sprite.flip_x,
                 visible = sprite.visible,
-                y = sprite.y,
-                height = sprite.height or 0
+                scale_origin_x = sprite.scale_origin_x,
+                scale_origin_y = sprite.scale_origin_y,
+                scale_origin_exact = sprite.scale_origin_exact
             }
         end
         self.original[attacker] = state
@@ -179,7 +188,9 @@ function KnightFireSwing:onEnd(death)
                 for _, sprite in ipairs({attacker.sprite, attacker.overlay_sprite}) do
                     local original = state[sprite]
                     sprite.scale_y = original.scale_y
-                    sprite.y = original.y
+                    sprite.scale_origin_x = original.scale_origin_x
+                    sprite.scale_origin_y = original.scale_origin_y
+                    sprite.scale_origin_exact = original.scale_origin_exact
                     sprite.flip_x = original.flip_x
                     sprite.visible = original.visible
                 end
