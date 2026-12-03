@@ -175,15 +175,25 @@ function Ralsei:drawBackground(fade)
 
     local function drawCenteredText(text, x, y, r, sx, sy)
         love.graphics.setFont(self.font)
-        local w = self.font:getWidth(text)
-        local h = self.font:getHeight(text)
-        love.graphics.print(text, x, y, r or 0, sx or 1, sy or 1, (w / 2), h / 2)
+        local lines = StringUtils.split(text, "\n")
+        local line_h = self.font:getHeight()
+        local total_h = line_h * #lines
+
+        for i, line in ipairs(lines) do
+            local w = self.font:getWidth(line)
+            local offset_y = (i - 1) * line_h - (total_h / 2)
+            local line_offset_x = (i == 1) and -3.5 or 0
+            love.graphics.print(line, x + line_offset_x, y + offset_y * (sy or 1), r or 0, sx or 1, sy or 1, w / 2, 0)
+        end
     end
 
     love.graphics.setColor(0, 0, 0, fade * .8)
 
     local text = "AND THUS, THE PRINCE\nWAS ALONE ONCE MORE."
     drawCenteredText(text, SCREEN_WIDTH / 2 + shake, SCREEN_HEIGHT / 2 - 200 - ysin, 0, 2, 2)
+
+
+
     
     love.graphics.setColor(0, 0, 0, fade * .2)
     for _, party in pairs(Game.battle.party) do
