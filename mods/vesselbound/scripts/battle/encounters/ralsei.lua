@@ -183,7 +183,7 @@ function Ralsei:drawBackground(fade)
     love.graphics.setColor(0, 0, 0, fade * .8)
 
     local text = "AND THUS, THE PRINCE\nWAS ALONE ONCE MORE."
-    drawCenteredText(text, SCREEN_WIDTH / 2 + 42 + shake, SCREEN_HEIGHT / 2 - 200 - ysin, 0, 2, 2)
+    drawCenteredText(text, SCREEN_WIDTH / 2 + shake, SCREEN_HEIGHT / 2 - 200 - ysin, 0, 2, 2)
     
     love.graphics.setColor(0, 0, 0, fade * .2)
     for _, party in pairs(Game.battle.party) do
