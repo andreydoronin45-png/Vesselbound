@@ -1,8 +1,7 @@
 local HyperGonerBody, super = Class(Object, "HyperGonerBody")
 
 function HyperGonerBody:init(x, y, on_swallow)
-    super.init(self, x or 320, y or 240)
-    self:setOrigin(0.5, 0.5)
+    super.init(self, 0, 0)
     self.layer = BATTLE_LAYERS["above_arena"] or 500
 
     self.on_swallow = on_swallow
@@ -12,6 +11,10 @@ function HyperGonerBody:init(x, y, on_swallow)
     self.spr_snout = Assets.getTexture("bullets/hypergoner/hypergoner_face")
     self.spr_jaw = Assets.getFrames("bullets/hypergoner/hypergoner_jaws")
     self.spr_open = Assets.getTexture("bullets/hypergoner/hypergoner_attack")
+    self.wave_shader = Assets.getShader("wave")
+
+    self.base_x = 320 - (self.spr_skull and self.spr_skull:getWidth() or 160)
+    self.base_y = 40
 
     self.row_quads = {}
     if self.spr_open then
@@ -20,6 +23,14 @@ function HyperGonerBody:init(x, y, on_swallow)
             self.row_quads[row] = love.graphics.newQuad(0, row, w, 1, w, h)
         end
     end
+
+    local tex_w = self.spr_open and self.spr_open:getWidth() or 160
+    local tex_h = self.spr_open and self.spr_open:getHeight() or 160
+    self.pad_x = 120
+    self.pad_y = 60
+    self.canvas_w = tex_w * 2 + self.pad_x * 2
+    self.canvas_h = tex_h * 2 + self.pad_y * 2
+    self.skull_canvas = love.graphics.newCanvas(self.canvas_w, self.canvas_h)
 
     self.wave_phase = 1
     self.wave_freq = 12
@@ -62,23 +73,6 @@ function HyperGonerBody:emitShards()
     end
 end
 
-function HyperGonerBody:drawDistortedSkull(tex, x, y)
-    if not tex then return end
-    local h = tex:getHeight()
-    local phase = self.wave_phase
-
-    Draw.setColor(1, 1, 1, self.alpha)
-    for row = 0, h - 1 do
-        phase = phase + 1
-        local quad = self.row_quads[row]
-        if quad then
-            local shift_x = math.sin(phase / self.wave_freq) * self.wave_shift
-            local scale_y = 2 * (math.sin(phase) * self.wave_stretch)
-            Draw.draw(tex, quad, x + shift_x, y + (row * 2), 0, 2, scale_y)
-        end
-    end
-end
-
 function HyperGonerBody:update()
     super.update(self)
 
@@ -116,12 +110,6 @@ function HyperGonerBody:update()
         if self.wait_ticks <= 0 then
             pcall(function() Assets.playSound("sfx_hypergoner_charge", 1.0) end)
             self.step = 4
-            self:addFX(ShaderFX("wave", {
-                ["wave_sine"] = function() return Kristal.getTime() * 45 end,
-                ["wave_mag"] = function() return MathUtils.clamp(self.wave_shift * 0.15, 1, 14) end,
-                ["wave_height"] = 2.0,
-                ["texsize"] = { SCREEN_WIDTH, SCREEN_HEIGHT }
-            }), "skull_wave")
         end
 
     elseif self.step == 4 or self.step == 5 then
@@ -155,6 +143,7 @@ function HyperGonerBody:update()
                 soul.y = soul.y + math.sin(dir) * speed * DTMULT
 
                 if pulling_in then
+                    soul.can_move = false
                     local dist_mouth = MathUtils.dist(soul.x, soul.y, 320, 200)
                     local shrink = MathUtils.clamp(dist_mouth / 120, 0, 1)
                     soul:setScale(shrink, shrink)
@@ -164,7 +153,6 @@ function HyperGonerBody:update()
                         soul.visible = false
                         self.swallowed = true
                         self.step = 5
-                        pcall(function() Assets.playSound("usefountain", 1) end)
                         if self.on_swallow then
                             self.on_swallow()
                         end
@@ -182,6 +170,7 @@ function HyperGonerBody:update()
             self.spawning_shards = true
         end
     end
+
     if self.spawning_shards and self.step == 4 and self.suction_time < self.suction_duration then
         self.shard_ticks = self.shard_ticks - DTMULT
         if self.shard_ticks <= 0 then
@@ -198,35 +187,65 @@ function HyperGonerBody:update()
 end
 
 function HyperGonerBody:draw()
-    love.graphics.push()
-    love.graphics.origin()
-
-    local base_x = 320 - (self.spr_skull and self.spr_skull:getWidth() or 160)
-    local base_y = 40
-
     if self.step < 4 then
         Draw.setColor(1, 1, 1, self.alpha)
 
         if self.spr_skull then
-            Draw.draw(self.spr_skull, base_x, base_y + (self.snout_offset / 6), 0, 2, 2)
+            Draw.draw(self.spr_skull, self.base_x, self.base_y + (self.snout_offset / 6), 0, 2, 2)
         end
         if self.spr_horns then
-            Draw.draw(self.spr_horns, base_x, base_y - (self.snout_offset / 2), 0, 2, 2)
+            Draw.draw(self.spr_horns, self.base_x, self.base_y - (self.snout_offset / 2), 0, 2, 2)
         end
         if self.spr_snout then
-            Draw.draw(self.spr_snout, base_x + 88, base_y + 72 + self.snout_offset, 0, 2, 2 + self.snout_scale)
+            Draw.draw(self.spr_snout, self.base_x + 88, self.base_y + 72 + self.snout_offset, 0, 2, 2 + self.snout_scale)
         end
         if self.spr_jaw and #self.spr_jaw > 0 then
             local frame = 1
             if self.step == 3 and #self.spr_jaw >= 2 then
                 frame = (math.floor(self.laugh_tick / 3) % 2) + 1
             end
-            Draw.draw(self.spr_jaw[frame], base_x + 104, (base_y + 248) - (self.snout_offset / 2), 0, 2, 2)
+            Draw.draw(self.spr_jaw[frame], self.base_x + 104, (self.base_y + 248) - (self.snout_offset / 2), 0, 2, 2)
         end
 
     elseif self.step >= 4 then
         if self.spr_open then
-            self:drawDistortedSkull(self.spr_open, base_x, base_y)
+            love.graphics.push("all")
+            love.graphics.setCanvas(self.skull_canvas)
+            love.graphics.clear(0, 0, 0, 0)
+            love.graphics.origin()
+
+            local h = self.spr_open:getHeight()
+            local phase = self.wave_phase
+            Draw.setColor(1, 1, 1, self.alpha)
+
+            for row = 0, h - 1 do
+                phase = phase + 1
+                local quad = self.row_quads[row]
+                if quad then
+                    local shift_x = math.sin(phase / self.wave_freq) * self.wave_shift
+                    local scale_y = 2 * (math.sin(phase) * self.wave_stretch)
+                    Draw.draw(self.spr_open, quad, self.pad_x + shift_x, self.pad_y + (row * 2), 0, 2, scale_y)
+                end
+            end
+
+            love.graphics.pop()
+
+            if self.wave_shader then
+                love.graphics.setShader(self.wave_shader)
+                pcall(function()
+                    self.wave_shader:send("wave_sine", Kristal.getTime() * 45)
+                    self.wave_shader:send("wave_mag", MathUtils.clamp(self.wave_shift * 0.12, 1, 10))
+                    self.wave_shader:send("wave_height", 2.0)
+                    self.wave_shader:send("texsize", { self.canvas_w, self.canvas_h })
+                end)
+            end
+
+            Draw.setColor(1, 1, 1, 1)
+            Draw.draw(self.skull_canvas, self.base_x - self.pad_x, self.base_y - self.pad_y)
+
+            if self.wave_shader then
+                love.graphics.setShader()
+            end
         end
 
         local wind_alpha = MathUtils.clamp(1 - self.alpha, 0, 0.85)
@@ -249,7 +268,6 @@ function HyperGonerBody:draw()
         end
     end
 
-    love.graphics.pop()
     super.draw(self)
 end
 

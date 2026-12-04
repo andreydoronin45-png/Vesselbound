@@ -20,21 +20,15 @@ function UIDebris:init(mouth_x, mouth_y, on_done)
         return
     end
 
-    local canvas = love.graphics.newCanvas(SCREEN_WIDTH, SCREEN_HEIGHT)
+    local ui_canvas = love.graphics.newCanvas(SCREEN_WIDTH, SCREEN_HEIGHT)
     love.graphics.push("all")
-    love.graphics.setCanvas(canvas)
+    love.graphics.setCanvas(ui_canvas)
     love.graphics.clear(0, 0, 0, 0)
     love.graphics.origin()
 
-    if arena and arena.visible then
-        arena:fullDraw()
-    end
-    if tp_bar and tp_bar.visible then
-        tp_bar:fullDraw()
-    end
-    if ui and ui.visible then
-        ui:fullDraw()
-    end
+    if arena and arena.visible then arena:fullDraw() end
+    if tp_bar and tp_bar.visible then tp_bar:fullDraw() end
+    if ui and ui.visible then ui:fullDraw() end
 
     love.graphics.pop()
 
@@ -42,15 +36,14 @@ function UIDebris:init(mouth_x, mouth_y, on_done)
     if tp_bar then tp_bar.visible = false end
     if ui then ui.visible = false end
 
-    local raw_data = canvas:newImageData()
-
+    local raw_ui = ui_canvas:newImageData()
     local step = 16
     for px = 0, SCREEN_WIDTH - step, step do
         for py = 30, SCREEN_HEIGHT - step, step do
             local has_pixels = false
             for sx = px, px + step - 1, 4 do
                 for sy = py, py + step - 1, 4 do
-                    local _, _, _, a = raw_data:getPixel(sx, sy)
+                    local _, _, _, a = raw_ui:getPixel(sx, sy)
                     if a > 0.05 then
                         has_pixels = true
                         break
@@ -63,12 +56,11 @@ function UIDebris:init(mouth_x, mouth_y, on_done)
                 local quad = love.graphics.newQuad(px, py, step, step, SCREEN_WIDTH, SCREEN_HEIGHT)
                 local mid_x = px + step / 2
                 local mid_y = py + step / 2
-
                 local dist_to_mouth = MathUtils.dist(mid_x, mid_y, self.mouth_x, self.mouth_y)
-                local wait = (dist_to_mouth / 460) * 1.6 + MathUtils.random(0, 0.45)
+                local wait = (dist_to_mouth / 460) * 1.4 + MathUtils.random(0, 0.4)
 
                 table.insert(self.chunks, {
-                    snap = canvas,
+                    snap = ui_canvas,
                     quad = quad,
                     x = mid_x,
                     y = mid_y,
@@ -84,8 +76,8 @@ function UIDebris:init(mouth_x, mouth_y, on_done)
             end
         end
     end
+    raw_ui:release()
 
-    raw_data:release()
     self.captured = true
 end
 
@@ -93,34 +85,46 @@ function UIDebris:update()
     super.update(self)
     if not self.captured then return end
 
+    self.elapsed = (self.elapsed or 0) + DT
+    local force_finish = self.elapsed >= 4.2
+
     local left = 0
     for _, chunk in ipairs(self.chunks) do
         if not chunk.gone then
-            left = left + 1
-            if chunk.wait > 0 then
-                chunk.wait = chunk.wait - DT
-                chunk.x = chunk.x + MathUtils.random(-1.2, 1.2) * DTMULT
+            if force_finish then
+                chunk.gone = true
             else
-                chunk.vel = chunk.vel + 0.55 * DTMULT
-                chunk.angle = chunk.angle + chunk.spin * DTMULT
+                left = left + 1
+                if chunk.wait > 0 then
+                    chunk.wait = chunk.wait - DT
+                    chunk.x = chunk.x + MathUtils.random(-1.2, 1.2) * DTMULT
+                else
+                    chunk.vel = chunk.vel + 0.65 * DTMULT
+                    chunk.angle = chunk.angle + chunk.spin * DTMULT
 
-                local dir = MathUtils.angle(chunk.x, chunk.y, self.mouth_x, self.mouth_y) + 0.25
-                chunk.x = chunk.x + math.cos(dir) * chunk.vel * DTMULT
-                chunk.y = chunk.y + math.sin(dir) * chunk.vel * DTMULT
+                    local dist = MathUtils.dist(chunk.x, chunk.y, self.mouth_x, self.mouth_y)
+                    local dir = MathUtils.angle(chunk.x, chunk.y, self.mouth_x, self.mouth_y)
+                    if dist > 140 then
+                        dir = dir + 0.12
+                    end
 
-                local dist = MathUtils.dist(chunk.x, chunk.y, self.mouth_x, self.mouth_y)
-                if dist < 95 then
-                    chunk.size = MathUtils.clamp(dist / 95, 0.05, 1)
-                end
+                    chunk.x = chunk.x + math.cos(dir) * chunk.vel * DTMULT
+                    chunk.y = chunk.y + math.sin(dir) * chunk.vel * DTMULT
 
-                if dist <= 18 then
-                    chunk.gone = true
+                    if dist < 95 then
+                        chunk.size = MathUtils.clamp(dist / 95, 0.05, 1)
+                    end
+
+                    if dist <= 22 or chunk.vel * DTMULT >= dist then
+                        chunk.gone = true
+                        left = left - 1
+                    end
                 end
             end
         end
     end
 
-    if left == 0 then
+    if left <= 0 then
         if self.on_done then
             self.on_done()
         end
@@ -134,17 +138,7 @@ function UIDebris:draw()
     Draw.setColor(1, 1, 1, 1)
     for _, chunk in ipairs(self.chunks) do
         if not chunk.gone then
-            Draw.draw(
-                chunk.snap,
-                chunk.quad,
-                chunk.x,
-                chunk.y,
-                chunk.angle,
-                chunk.size,
-                chunk.size,
-                chunk.ox,
-                chunk.oy
-            )
+            Draw.draw(chunk.snap, chunk.quad, chunk.x, chunk.y, chunk.angle, chunk.size, chunk.size, chunk.ox, chunk.oy)
         end
     end
 

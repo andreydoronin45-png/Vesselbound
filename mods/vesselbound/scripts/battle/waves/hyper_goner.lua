@@ -6,9 +6,19 @@ function HyperGoner:init()
     self:setArenaSize(142, 142)
     self.finishing = false
     self.shards = {}
+
+    self.spiral_mode = false
+    self.spiral_angle = 0
+    self.spiral_burst = 0
 end
 
 function HyperGoner:onStart()
+    if Game.battle and Game.battle.music then
+        Game.battle.music:stop()
+        Game.battle.music:play("ch4_credits", 1.8, 1, false)
+        Game.battle.music:setVolume(1.8)
+    end
+
     local boss = Game.battle:getEnemyBattler("redacted")
     if Game.battle and Game.battle.arena then
         self.start_arena_x = Game.battle.arena.x
@@ -43,45 +53,68 @@ function HyperGoner:onStart()
     end)
 end
 
+
+function HyperGoner:setupShardBullet(x, y, dir, spd, spin_dir, is_spiral)
+    local shard = self:spawnBullet("shard", x, y, dir, spd)
+    if shard then
+        shard.layer = (BATTLE_LAYERS["above_arena"] or 500) + 1
+        shard:setOrigin(0.5, 0.5)
+        shard.rotation = dir
+        shard.remove_offscreen = false
+        shard.destroy_on_hit = false
+        shard.inv_frames = 1.0
+        shard.spin_dir = spin_dir or 1
+        shard.is_spiral = is_spiral or false
+
+        shard.onCollide = function(b, soul)
+            local ralsei = Game.battle:getPartyBattler("ralsei")
+            if ralsei and ralsei.chara then
+                local hp = ralsei.chara:getHealth()
+                if hp <= 1 then
+                    b.damage = 0
+                else
+                    b.damage = math.min(15, hp - 1)
+                end
+            end
+            getmetatable(b).__index.onCollide(b, soul)
+        end
+
+        table.insert(self.shards, shard)
+    end
+end
+
 function HyperGoner:spawnShards()
     if self.finishing then return end
 
-    local side_spawn = MathUtils.random() < 0.75
-    local points = {}
+    if not self.spiral_mode then
+        local side_spawn = MathUtils.random() < 0.75
+        local points = {}
 
-    if side_spawn then
-        table.insert(points, {x = -20, y = MathUtils.random(10, SCREEN_HEIGHT - 10)})
-        table.insert(points, {x = SCREEN_WIDTH + 20, y = MathUtils.random(10, SCREEN_HEIGHT - 10)})
+        if side_spawn then
+            table.insert(points, {x = -20, y = MathUtils.random(10, SCREEN_HEIGHT - 10)})
+            table.insert(points, {x = SCREEN_WIDTH + 20, y = MathUtils.random(10, SCREEN_HEIGHT - 10)})
+        else
+            table.insert(points, {x = MathUtils.random(10, SCREEN_WIDTH - 10), y = -20})
+            table.insert(points, {x = MathUtils.random(10, SCREEN_WIDTH - 10), y = SCREEN_HEIGHT + 20})
+        end
+
+        for _, pt in ipairs(points) do
+            local dir = MathUtils.angle(pt.x, pt.y, 320, 200)
+            local spd = MathUtils.random(6.5, 8.5)
+            self:setupShardBullet(pt.x, pt.y, dir, spd, 0, false)
+        end
     else
-        table.insert(points, {x = MathUtils.random(10, SCREEN_WIDTH - 10), y = -20})
-        table.insert(points, {x = MathUtils.random(10, SCREEN_WIDTH - 10), y = SCREEN_HEIGHT + 20})
-    end
-
-    for _, pt in ipairs(points) do
-        local dir = MathUtils.angle(pt.x, pt.y, 320, 200)
-        local spd = MathUtils.random(4.5, 6.5)
-        local shard = self:spawnBullet("shard", pt.x, pt.y, dir, spd)
-        if shard then
-            shard.layer = (BATTLE_LAYERS["above_arena"] or 500) + 1
-            shard.rotation = dir
-            shard.remove_offscreen = false
-            shard.destroy_on_hit = false
-            shard.inv_frames = 1.0
-
-            shard.onCollide = function(b, soul)
-                local ralsei = Game.battle:getPartyBattler("ralsei")
-                if ralsei and ralsei.chara then
-                    local hp = ralsei.chara:getHealth()
-                    if hp <= 1 then
-                        b.damage = 0
-                    else
-                        b.damage = math.min(15, hp - 1)
-                    end
-                end
-                getmetatable(b).__index.onCollide(b, soul)
+        self.spiral_burst = self.spiral_burst + 1
+        if self.spiral_burst % 4 == 1 then
+            self.spiral_angle = self.spiral_angle + math.rad(22)
+            local radius = 380
+            for _ = 1, 8 do
+                self.spiral_angle = self.spiral_angle + math.rad(45)
+                local sx = 320 + math.cos(self.spiral_angle) * radius
+                local sy = 200 + math.sin(self.spiral_angle) * radius
+                local dir = MathUtils.angle(sx, sy, 320, 200)
+                self:setupShardBullet(sx, sy, dir, 9.0, 1, true)
             end
-
-            table.insert(self.shards, shard)
         end
     end
 end
@@ -95,12 +128,19 @@ function HyperGoner:update()
             table.remove(self.shards, i)
         else
             local dist = MathUtils.dist(s.x, s.y, 320, 200)
-            if dist <= 22 or self.finishing then
+            if dist <= 16 or self.finishing then
                 s:remove()
                 table.remove(self.shards, i)
             else
-                s.physics.speed = s.physics.speed + 0.12 * DTMULT
-                s.rotation = s.rotation + 0.15 * DTMULT
+                if s.is_spiral then
+                    local dir = MathUtils.angle(s.x, s.y, 320, 200)
+                    s.physics.direction = dir + math.rad(34 * s.spin_dir)
+                    s.physics.speed = s.physics.speed + 0.18 * DTMULT
+                    s.rotation = s.physics.direction
+                else
+                    s.physics.speed = s.physics.speed + 0.16 * DTMULT
+                    s.rotation = s.rotation + 0.15 * DTMULT
+                end
             end
         end
     end
@@ -111,13 +151,8 @@ function HyperGoner:openFullArena()
 
     local arena = Game.battle.arena
 
-    if Game.battle.music then
-        Game.battle.music:fade(0, 0.5, function()
-            if not self.finishing and Game.battle and Game.battle.music then
-                Game.battle.music:play("dont_forget_epic", 1.8, 1, false)
-                Game.battle.music:setVolume(3)
-            end
-        end)
+    if Kristal.hideBorder then
+        Kristal.hideBorder(0.6)
     end
 
     self.timer:tween(0.6, arena, {x = 320, y = 240}, "out-quad")
@@ -139,6 +174,12 @@ function HyperGoner:openFullArena()
                 self:spawnShards()
             end
             Game.battle:addChild(self.skull)
+
+            self.timer:after(10.0, function()
+                if not self.finishing then
+                    self.spiral_mode = true
+                end
+            end)
         end
     end)
 
@@ -171,12 +212,12 @@ function HyperGoner:shrinkArenaForUI()
     self.timer:during(0.5, function()
         arena:setSize(box.w, box.h)
     end)
+
     self.timer:tween(0.5, box, {w = 142, h = 142}, "in-out-quad", function()
         arena:setSize(142, 142)
         self:eatBattleUI()
     end)
 end
-
 
 function HyperGoner:eatBattleUI()
     Game.battle:shakeCamera(5)
@@ -205,31 +246,132 @@ function HyperGoner:pullRalseiIn()
 
     local rx, ry = ralsei:getScreenPos()
     local sx, sy = ralsei:getFullScale()
+    local tw, th = tex:getWidth(), tex:getHeight()
 
-    local center_y = ry - (tex:getHeight() * sy) / 2
+    local start_x = rx - (tw * sx) / 2
+    local start_y = ry - (th * sy)
 
     ralsei.visible = false
+    Game.battle:shakeCamera(4)
 
-    local clone = Sprite(tex, rx, center_y)
-    clone:setOrigin(0.5, 0.5)
-    clone:setScale(sx, sy)
-    clone.layer = 9995
-    Game.battle:addChild(clone)
-    self.ralsei_clone = clone
+    local block_size = 6
+    if tw >= 100 or th >= 100 then
+        block_size = 16
+    elseif tw >= 50 or th >= 50 then
+        block_size = 8
+    end
 
-    self.timer:tween(2.4, clone, {
-        x = 320,
-        y = 200,
-        scale_x = 0.05,
-        scale_y = 0.05,
-        rotation = math.rad(160),
-        alpha = 0
-    }, "in-quad", function()
-        clone:remove()
-        self.ralsei_clone = nil
-        self:triggerWhiteout()
-    end)
+    local blocks_x = math.ceil(tw / block_size)
+    local blocks_y = math.ceil(th / block_size)
+
+    local shred = Object(0, 0)
+    shred.layer = 9995
+    shred.red_timer = 0
+    shred.pieces = {}
+
+    for i = 0, blocks_x do
+        for j = 0, blocks_y do
+            local qx = i * block_size
+            local qy = j * block_size
+            local qw = MathUtils.clamp(block_size, 0, tw - qx)
+            local qh = MathUtils.clamp(block_size, 0, th - qy)
+
+            if qw > 0 and qh > 0 then
+                local quad = love.graphics.newQuad(qx, qy, qw, qh, tw, th)
+                local world_x = start_x + (qx + qw / 2) * sx
+                local world_y = start_y + (qy + qh / 2) * sy
+
+                table.insert(shred.pieces, {
+                    tex = tex,
+                    quad = quad,
+                    x = world_x,
+                    y = world_y,
+                    sx = sx,
+                    sy = sy,
+                    ox = qw / 2,
+                    oy = qh / 2,
+                    delay = (4 + (j * 3)) - i,
+                    kick_speed = 0,
+                    suck_vel = 0,
+                    angle = 0,
+                    spin = MathUtils.random(-0.25, 0.25),
+                    size = 1,
+                    gone = false
+                })
+            end
+        end
+    end
+
+    shred.update = function(obj)
+        Object.update(obj)
+        obj.red_timer = obj.red_timer + DTMULT
+
+        local left = 0
+        for _, b in ipairs(obj.pieces) do
+            if not b.gone then
+                left = left + 1
+                if b.delay > 0 then
+                    b.delay = b.delay - DTMULT
+                else
+                    if b.kick_speed < 6 then
+                        b.kick_speed = b.kick_speed + DTMULT
+                        b.x = b.x + (b.kick_speed * 0.6) * DTMULT
+                    end
+
+                    b.suck_vel = b.suck_vel + 0.5 * DTMULT
+                    b.angle = b.angle + b.spin * DTMULT
+
+                    local dir = MathUtils.angle(b.x, b.y, 320, 200) + 0.22
+                    b.x = b.x + math.cos(dir) * b.suck_vel * DTMULT
+                    b.y = b.y + math.sin(dir) * b.suck_vel * DTMULT
+
+                    local dist = MathUtils.dist(b.x, b.y, 320, 200)
+                    if dist < 95 then
+                        b.size = MathUtils.clamp(dist / 95, 0.05, 1)
+                    end
+
+                    if dist <= 16 then
+                        b.gone = true
+                    end
+                end
+            end
+        end
+
+        if left == 0 then
+            obj:remove()
+            self.ralsei_shred = nil
+            self:triggerWhiteout()
+        end
+    end
+
+    shred.draw = function(obj)
+        local col = ColorUtils.mergeColor({1, 1, 1}, {1, 0, 0}, MathUtils.clamp(obj.red_timer / 10, 0, 1))
+        Draw.setColor(col[1], col[2], col[3], 1)
+
+        for _, b in ipairs(obj.pieces) do
+            if not b.gone then
+                Draw.draw(
+                    b.tex,
+                    b.quad,
+                    b.x,
+                    b.y,
+                    b.angle,
+                    b.sx * b.size,
+                    b.sy * b.size,
+                    b.ox,
+                    b.oy
+                )
+            end
+        end
+
+        Draw.setColor(1, 1, 1, 1)
+        Object.draw(obj)
+    end
+
+    Game.battle:addChild(shred)
+    self.ralsei_shred = shred
 end
+
 
 function HyperGoner:triggerWhiteout()
     if self.finishing then return end
@@ -269,29 +411,39 @@ function HyperGoner:onEnd()
     if self.ralsei_clone then
         self.ralsei_clone:remove()
     end
+
+    if Kristal.showBorder then
+        Kristal.showBorder(0.5)
+    end
+
     if Game.battle then
         if Game.battle.arena then
             Game.battle.arena.visible = true
         end
+
         if Game.battle.battle_ui then
             Game.battle.battle_ui.visible = true
         end
+
         if Game.battle.tension_bar then
             Game.battle.tension_bar.visible = true
         end
+
         if Game.battle.soul then
             Game.battle.soul.visible = true
             Game.battle.soul:setScale(1, 1)
             Game.battle.soul.rotation = 0
         end
+
         local ralsei = Game.battle:getPartyBattler("ralsei")
         if ralsei then
             ralsei.visible = true
         end
-    end
-    local boss = Game.battle:getEnemyBattler("redacted")
-    if boss then
-        boss.visible = true
+
+        local boss = Game.battle:getEnemyBattler("redacted")
+        if boss then
+            boss.visible = true
+        end
     end
 end
 

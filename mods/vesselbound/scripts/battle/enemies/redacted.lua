@@ -256,6 +256,10 @@ function Redacted:onAct(battler, name)
             cutscene:battlerText(self, "[voice:snd_ralsei_x]...Then let\nthe cycle\nbegin anew.")
             cutscene:battlerText(self, "[voice:snd_ralsei_x]Show me\nyour resolve\none last\ntime.")
             cutscene:text("* Ralsei offered his scarf and everything he knew.")
+            if Game.battle and Game.battle.music then
+                Game.battle.music:fade(0, 0.8)
+            end
+            cutscene:text("[speed:0.35]* [ R E D A C T E D ] quietly chants a spell\nfamiliar to you...")
         end)
         return
 
