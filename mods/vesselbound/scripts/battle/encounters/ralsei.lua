@@ -18,7 +18,7 @@ function Ralsei:init()
     end
     self.gray_arena = true
 
-    self.text = "* Well, aren't you selfish.\n* [color:#8f8f8f]TP[color:reset] Gain reduced outside of [style:GONER]LONELINESS[style:reset]."
+    self.text = "* Well, aren't you selfish.\n* [color:#8f8f8f]TP[color:reset] Gain reduced inside [style:GONER]LONELINESS[style:reset]."
 
     self.reduced_tension = true
     self.banish_goal = nil
