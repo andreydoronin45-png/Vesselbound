@@ -4,9 +4,11 @@ function GameOver:restartRedactedBattle()
     local enc_id = self.redacted_encounter_id
     if not enc_id then return end
 
-    for _, member in ipairs(Game.party) do
-        member:setHealth(member:getStat("health"))
+    local ralsei = Game:getPartyMember("ralsei")
+    if ralsei then
+        ralsei:setHealth(ralsei:getStat("health"))
     end
+
     Game:setTension(0, true)
 
     if self.music then
@@ -39,8 +41,10 @@ function GameOver:restartRedactedBattle()
     end
 
     Game.state = "OVERWORLD"
+    Game.skip_redacted_intro = true
 
     Game:encounter(enc_id, false)
+
 
 
 

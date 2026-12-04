@@ -123,10 +123,13 @@ end
 
 function Ralsei:onBattleStart()
     super.onBattleStart(self)
+    self.intro = false
+    if self.flash > 0 then
+        Game.battle.timer:tween(0.5, self, {flash = 0})
+    end
     self.default_xactions = false
     Game.battle:registerXAction("ralsei", "Confess", "Face the\ntruth", 25)
 end
-
 
 function Ralsei:onBattleEnd()
     Game.redacted_encounter_id = nil
