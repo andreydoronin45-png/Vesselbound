@@ -50,7 +50,7 @@ function Redacted:init()
     self.max_health = 4000
     self.health = 4000
 
-    self.attack = 10
+    self.attack = 8
     self.defense = 15
     self.tired_percentage = 0
     self.low_health_percentage = 0
@@ -361,8 +361,18 @@ function Redacted:getNextWaves()
         return self.waves
     elseif self.phase > 10 and self.phase <= 25 then
         return self.waves2
-    elseif self.phase > 25 and #self.waves3 > 0 then
-        return self.waves3
+    elseif self.phase > 25 then
+        local all_waves = {}
+        for _, w in ipairs(self.waves) do
+            table.insert(all_waves, w)
+        end
+        for _, w in ipairs(self.waves2) do
+            table.insert(all_waves, w)
+        end
+        for _, w in ipairs(self.waves3) do
+            table.insert(all_waves, w)
+        end
+        return all_waves
     end
     return {self.firstwave}
 end
@@ -384,7 +394,7 @@ function Redacted:selectWave()
         while true do
             local wave = TableUtils.pick(waves)
 
-            if wave ~= self.previouswave or #waves == 1 then
+            if wave ~= self.previouswave or #waves <= 1 then
                 self.previouswave = wave
                 self.selected_wave = wave
                 return wave
@@ -392,6 +402,7 @@ function Redacted:selectWave()
         end
     end
 end
+
 
 function Redacted:getHealthDisplay()
     return "???"
