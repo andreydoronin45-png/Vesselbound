@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="17" height="20" tilewidth="40" tileheight="40" infinite="0" nextlayerid="6" nextobjectid="8">
+<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="17" height="20" tilewidth="40" tileheight="40" infinite="0" nextlayerid="6" nextobjectid="12">
  <editorsettings>
   <export target="fountain.lua" format="lua"/>
  </editorsettings>
+ <properties>
+  <property name="music" value="barrier_holy"/>
+ </properties>
  <tileset firstgid="1" source="../../../tilesets/castle.tsx"/>
  <layer id="1" name="Слой тайлов 1" width="17" height="20">
   <data encoding="csv">
@@ -61,7 +64,8 @@
   <object id="7" x="480" y="640" width="40" height="160"/>
  </objectgroup>
  <objectgroup color="#00aa00" id="3" name="markers">
-  <object id="3" name="spawn" x="360" y="720">
+  <object id="9" name="spawn" x="320" y="720" width="40" height="40"/>
+  <object id="11" name="ralsei" x="340" y="670">
    <point/>
   </object>
  </objectgroup>

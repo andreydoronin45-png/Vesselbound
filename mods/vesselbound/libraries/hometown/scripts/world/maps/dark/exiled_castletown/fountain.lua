@@ -10,8 +10,10 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 6,
-  nextobjectid = 8,
-  properties = {},
+  nextobjectid = 12,
+  properties = {
+    ["music"] = "barrier_holy"
+  },
   tilesets = {
     {
       name = "castle",
@@ -203,12 +205,26 @@ return {
       properties = {},
       objects = {
         {
-          id = 3,
+          id = 9,
           name = "spawn",
           type = "",
-          shape = "point",
-          x = 360,
+          shape = "rectangle",
+          x = 320,
           y = 720,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 11,
+          name = "ralsei",
+          type = "",
+          shape = "point",
+          x = 340,
+          y = 670,
           width = 0,
           height = 0,
           rotation = 0,
