@@ -16,9 +16,7 @@ function Ralsei:init()
         self.intro = true
         self.flash = 1
     end
-	self.gray_arena = true
-	
-
+    self.gray_arena = true
 
     self.text = "* Well, aren't you selfish.\n* [color:#8f8f8f]TP[color:reset] Gain reduced outside of [style:GONER]LONELINESS[style:reset]."
 
@@ -26,9 +24,17 @@ function Ralsei:init()
     self.banish_goal = nil
 
     self.bgindex = 1
-    self.castle = Assets.getTexture("misc/castle")
+    self.castle = Assets.getTexture("misc/initial1")
     self.font = Assets.getFont("legend")
     self.music = "ralseimusic"
+
+    self.sprite_flow_tex = Assets.getTexture("backgrounds/IMAGE_DEPTH_EXTEND_MONO_SEAMLESS")
+    self.text_flow_tex = Assets.getTexture("backgrounds/IMAGE_DEPTH_EXTEND_SEAMLESS")
+
+    self.sprite_canvas = love.graphics.newCanvas(SCREEN_WIDTH, SCREEN_HEIGHT)
+    self.echo_canvas_1 = love.graphics.newCanvas(SCREEN_WIDTH, SCREEN_HEIGHT)
+    self.echo_canvas_2 = love.graphics.newCanvas(SCREEN_WIDTH, SCREEN_HEIGHT)
+    self.text_canvas = love.graphics.newCanvas(SCREEN_WIDTH, SCREEN_HEIGHT)
 
     self.shaketime = 60
     self.shakingtime = 10
@@ -72,7 +78,6 @@ function Ralsei:init()
 
                 v:resetSprite()
             end
-
 
             for _, spell in pairs(v.chara.spells) do
                 if spell.ogCost and spell.cost then
@@ -120,7 +125,6 @@ function Ralsei:init()
     end)
 end
 
-
 function Ralsei:onBattleStart()
     super.onBattleStart(self)
     self.intro = false
@@ -155,6 +159,14 @@ function Ralsei:onBattleEnd()
             end
         end
     end
+    if self.sprite_canvas then
+        self.sprite_canvas:release()
+        self.sprite_canvas = nil
+    end
+    if self.text_canvas then
+        self.text_canvas:release()
+        self.text_canvas = nil
+    end
     Game:setBorder(self.previous_border or (Game.world and Game.world.map and Game.world.map.border) or "simple")
 end
 
@@ -163,9 +175,10 @@ function Ralsei:drawBackground(fade)
     self.shaketimer = (self.shaketimer or self.shaketime) - DTMULT
     self.shakingtimer = (self.shakingtimer or self.shakingtime)
 
-    local ysin = (math.cos(self.siner / 12) * 4) * 2
+    local prop_ysin = math.cos(self.siner / 12) * 4
+    local ysin = prop_ysin * 2
     love.graphics.setColor(1, 1, 1, fade)
-    
+
     love.graphics.rectangle("fill", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
     local index = MathUtils.wrapIndex(self.bgindex, 5)
     love.graphics.setColor(1, 1, 1, fade * .8)
@@ -183,7 +196,6 @@ function Ralsei:drawBackground(fade)
             self.shakingtimer = self.shakingtime
         end
     end
-    love.graphics.draw(self.castle, SCREEN_WIDTH / 2 + shake, SCREEN_HEIGHT / 2 - 70 - ysin, 0, 1.5, 1.5, ox, oy)
 
     local function drawCenteredText(text, x, y, r, sx, sy)
         love.graphics.setFont(self.font)
@@ -199,14 +211,68 @@ function Ralsei:drawBackground(fade)
         end
     end
 
-    love.graphics.setColor(0, 0, 0, fade * .8)
+    local scroll = math.ceil(self.siner / 2)
+
+    local function renderCastleLayer(canvas, bg_shade, bg_alpha, tex_shade, tex_alpha, scroll_mult)
+        Draw.pushCanvas(canvas, { stencil = true })
+        love.graphics.clear(0, 0, 0, 0)
+        love.graphics.stencil(function()
+            local last_shader = love.graphics.getShader()
+            love.graphics.setShader(Kristal.Shaders["Mask"])
+            love.graphics.setColor(1, 1, 1, 1)
+            love.graphics.draw(self.castle, SCREEN_WIDTH / 2 + shake, SCREEN_HEIGHT / 2 - 105 - ysin, 0, 2, 2, ox, oy)
+            love.graphics.setShader(last_shader)
+        end, "replace", 1)
+        love.graphics.setStencilTest("greater", 0)
+        Draw.setColor(bg_shade, bg_shade, bg_shade, bg_alpha)
+        love.graphics.rectangle("fill", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
+        Draw.setColor(tex_shade, tex_shade, tex_shade, tex_alpha)
+        Draw.drawWrapped(self.sprite_flow_tex, true, true, scroll * scroll_mult, scroll * scroll_mult, 0, 2, 2)
+        love.graphics.setStencilTest()
+        Draw.popCanvas()
+    end
+
+    renderCastleLayer(self.sprite_canvas, 0.35, 1, 0.95, 0.95, 1)
+    renderCastleLayer(self.echo_canvas_1, 0.55, 0.22, 0.95, 0.30, 1)
+    renderCastleLayer(self.echo_canvas_2, 0.65, 0.12, 0.95, 0.18, 1)
 
     local text = "AND THUS, THE PRINCE\nWAS ALONE ONCE MORE."
-    drawCenteredText(text, SCREEN_WIDTH / 2 + shake, SCREEN_HEIGHT / 2 - 200 - ysin, 0, 2, 2)
 
+    Draw.pushCanvas(self.text_canvas, { stencil = true })
+    love.graphics.clear(0, 0, 0, 0)
+    love.graphics.stencil(function()
+        local last_shader = love.graphics.getShader()
+        love.graphics.setShader(Kristal.Shaders["Mask"])
+        love.graphics.setColor(1, 1, 1, 1)
+        drawCenteredText(text, SCREEN_WIDTH / 2 + shake, SCREEN_HEIGHT / 2 - 200 - ysin, 0, 2, 2)
+        love.graphics.setShader(last_shader)
+    end, "replace", 1)
+    love.graphics.setStencilTest("greater", 0)
+    Draw.setColor(0.25, 0.25, 0.25, 0.55)
+    love.graphics.rectangle("fill", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
+    Draw.setColor(1, 1, 1, 0.45)
+    Draw.drawWrapped(self.text_flow_tex, true, true, scroll, scroll, 0, 2, 2)
+    love.graphics.setStencilTest()
+    Draw.popCanvas()
 
+    local prev_shader = love.graphics.getShader()
+    love.graphics.setShader(Assets.getShader("grayscale"))
 
-    
+    local echo_offset_2 = prop_ysin * 1.6
+    love.graphics.setColor(1, 1, 1, fade * 0.14)
+    love.graphics.draw(self.echo_canvas_2, echo_offset_2, echo_offset_2)
+
+    local echo_offset_1 = prop_ysin * 0.8
+    love.graphics.setColor(1, 1, 1, fade * 0.24)
+    love.graphics.draw(self.echo_canvas_1, echo_offset_1, echo_offset_1)
+
+    love.graphics.setColor(1, 1, 1, fade * 0.45)
+    love.graphics.draw(self.sprite_canvas, 0, 0)
+
+    love.graphics.setColor(1, 1, 1, fade * 0.65)
+    love.graphics.draw(self.text_canvas, 0, 0)
+    love.graphics.setShader(prev_shader)
+
     love.graphics.setColor(0, 0, 0, fade * .2)
     for _, party in pairs(Game.battle.party) do
         love.graphics.ellipse("fill", party.x + 5, party.y - 5, 30, 5)
