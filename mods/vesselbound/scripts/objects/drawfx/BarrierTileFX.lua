@@ -54,6 +54,11 @@ function BarrierTileFX:init(priority)
                 return pixel;
             }
 
+            bool is_red = pixel.r > 0.90 && pixel.g < 0.15 && pixel.b < 0.15;
+            if (is_red) {
+                return pixel;
+            }
+
             vec2 world_pos = screen_coord + camera_offset;
             vec3 wave_light = sampleBarrierWave(world_pos);
             float intensity = (wave_light.r + wave_light.g + wave_light.b) / 3.0;

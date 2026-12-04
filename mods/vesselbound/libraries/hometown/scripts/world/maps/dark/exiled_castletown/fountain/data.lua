@@ -12,13 +12,14 @@ return {
   nextlayerid = 6,
   nextobjectid = 12,
   properties = {
+    ["border"] = "glow",
     ["music"] = "barrier_holy"
   },
   tilesets = {
     {
       name = "castle",
       firstgid = 1,
-      filename = "../../../tilesets/castle.tsx"
+      filename = "../../../../tilesets/castle.tsx"
     }
   },
   layers = {
@@ -224,7 +225,7 @@ return {
           type = "",
           shape = "point",
           x = 340,
-          y = 670,
+          y = 667,
           width = 0,
           height = 0,
           rotation = 0,

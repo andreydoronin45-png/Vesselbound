@@ -15,6 +15,11 @@ function BarrierLightFX:init(priority)
                 return pixel;
             }
 
+            bool is_red = pixel.r > 0.90 && pixel.g < 0.15 && pixel.b < 0.15;
+            if (is_red) {
+                return pixel;
+            }
+
             float luminance = dot(pixel.rgb, vec3(0.299, 0.587, 0.114));
             vec3 grayscale_rgb = vec3(luminance);
 

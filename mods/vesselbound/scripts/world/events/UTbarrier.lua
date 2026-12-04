@@ -97,6 +97,42 @@ function UTbarrier:update()
             if entity:includes(TileLayer) and not entity:getFX("barrier_tile_light") then
                 entity:addFX(BarrierTileFX(), "barrier_tile_light")
             end
+
+            local is_ui_entity = false
+            if HealthBar and entity:includes(HealthBar) then
+                is_ui_entity = true
+            end
+            if DarkMenu and entity:includes(DarkMenu) then
+                is_ui_entity = true
+            end
+            if Textbox and entity:includes(Textbox) then
+                is_ui_entity = true
+            end
+
+            if is_ui_entity and not entity:getFX("barrier_ui_light") then
+                entity:addFX(BarrierUIFX(), "barrier_ui_light")
+            end
+        end
+
+        local ui_targets = {
+            Game.world.menu,
+            Game.world.menu and Game.world.menu.box,
+            Game.world.healthbar,
+            Game.world.cutscene and Game.world.cutscene.textbox
+        }
+
+        for _, ui_obj in ipairs(ui_targets) do
+            if ui_obj and not ui_obj:getFX("barrier_ui_light") then
+                ui_obj:addFX(BarrierUIFX(), "barrier_ui_light")
+            end
+        end
+
+        if Game.world.healthbar and Game.world.healthbar.action_boxes then
+            for _, box in ipairs(Game.world.healthbar.action_boxes) do
+                if box and not box:getFX("barrier_ui_light") then
+                    box:addFX(BarrierUIFX(), "barrier_ui_light")
+                end
+            end
         end
     end
 
@@ -115,6 +151,30 @@ function UTbarrier:onRemove(parent)
             end
             if entity:getFX("barrier_tile_light") then
                 entity:removeFX("barrier_tile_light")
+            end
+            if entity:getFX("barrier_ui_light") then
+                entity:removeFX("barrier_ui_light")
+            end
+        end
+
+        local ui_targets = {
+            Game.world.menu,
+            Game.world.menu and Game.world.menu.box,
+            Game.world.healthbar,
+            Game.world.cutscene and Game.world.cutscene.textbox
+        }
+
+        for _, ui_obj in ipairs(ui_targets) do
+            if ui_obj and ui_obj:getFX("barrier_ui_light") then
+                ui_obj:removeFX("barrier_ui_light")
+            end
+        end
+
+        if Game.world.healthbar and Game.world.healthbar.action_boxes then
+            for _, box in ipairs(Game.world.healthbar.action_boxes) do
+                if box and box:getFX("barrier_ui_light") then
+                    box:removeFX("barrier_ui_light")
+                end
             end
         end
     end
