@@ -71,9 +71,9 @@ function PersistentGonerBG:init()
     self:setParallax(0, 0)
     self:setLayer((WORLD_LAYERS["bottom"] or 0) - 1)
 
-    self.sprite = Assets.getTexture("backgrounds/text")
+    self.sprite = Assets.getTexture("backgrounds/IMAGE_DEPTH_5-export")
     if not self.sprite then
-        local path = Mod.info.path .. "/assets/sprites/backgrounds/text.png"
+        local path = Mod.info.path .. "/assets/sprites/backgrounds/IMAGE_DEPTH_5-export.png"
         if love.filesystem.getInfo(path) then
             self.sprite = love.graphics.newImage(path)
         end
