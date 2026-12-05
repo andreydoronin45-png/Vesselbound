@@ -187,6 +187,28 @@ function DepthFountainFloor:draw()
     Draw.setColor(1, 1, 1, 1)
     Draw.draw(self.floor_canvas, 0, 0)
 
+    if self.fountain and self.fountain.getPaletteColor then
+        local c = self.fountain:getPaletteColor(self.fountain.shift)
+        local pulse = 0.85 + math.sin(self.siner * 0.07) * 0.15
+
+        love.graphics.setBlendMode("add")
+
+        for g = 1, 4 do
+            local gw = math.min(self.width, (self.fountain.width or self.width) * (0.65 + g * 0.12) * pulse)
+            local gh = self.height * (0.12 + g * 0.14)
+            local ga = 0.14 / g
+            Draw.setColor(c[1], c[2], c[3], ga)
+            love.graphics.rectangle("fill", math.floor((self.width - gw) * 0.5), 0, math.ceil(gw), math.ceil(gh))
+        end
+
+        love.graphics.setLineWidth(2)
+        Draw.setColor(0.7, 0.96, 1.0, 0.35 * pulse)
+        love.graphics.rectangle("line", 1, 1, self.width - 2, self.height - 2)
+        love.graphics.setLineWidth(1)
+
+        love.graphics.setBlendMode("alpha")
+    end
+
     if prev_sw and prev_sw > 0 then
         love.graphics.setScissor(prev_sx, prev_sy, prev_sw, prev_sh)
     else

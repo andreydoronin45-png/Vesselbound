@@ -84,10 +84,55 @@ function BarrierLightFX:draw(texture)
         light_intensity = (red + green + blue) / 3
     end
 
+    local tw, th = texture:getWidth(), texture:getHeight()
+
+    if self.parent and barrier then
+        local area_w = barrier.area_width or SCREEN_WIDTH
+        local offset_from_center = (self.parent.x - area_w * 0.5) / (area_w * 0.5)
+        local skew_x = offset_from_center * 0.35
+
+        local shadow_factor = 1.0 - light_intensity
+        local shadow_length = 0.25 + shadow_factor * 0.65
+        local shadow_alpha = 0.16 + shadow_factor * 0.58
+
+        local foot_y = th * 0.68
+        pcall(function()
+            local img_data = texture:newImageData()
+            for y = th - 1, 0, -1 do
+                local found = false
+                for x = 0, tw - 1 do
+                    local _, _, _, a = img_data:getPixel(x, y)
+                    if a > 0.1 then
+                        foot_y = y + 1
+                        found = true
+                        break
+                    end
+                end
+                if found then break end
+            end
+            img_data:release()
+        end)
+
+        Draw.setColor(0, 0, 0, shadow_alpha)
+        love.graphics.draw(
+            texture,
+            tw * 0.5,
+            foot_y,
+            0,
+            1.0,
+            -shadow_length,
+            tw * 0.5,
+            foot_y,
+            skew_x,
+            0
+        )
+        Draw.setColor(1, 1, 1, 1)
+    end
+
     local prev_shader = love.graphics.getShader()
     love.graphics.setShader(self.shader)
 
-    self.shader:send("canvas_size", { texture:getWidth(), texture:getHeight() })
+    self.shader:send("canvas_size", { tw, th })
     self.shader:send("barrier_light_color", { red, green, blue })
     self.shader:send("ahead_light_color", { ahead_r or red, ahead_g or green, ahead_b or blue })
     self.shader:send("light_intensity", light_intensity)

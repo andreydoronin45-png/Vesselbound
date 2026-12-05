@@ -69,7 +69,10 @@ function BarrierTileFX:init(priority)
             float color_factor = smoothstep(0.15, 0.85, intensity);
             vec3 tinted_base = mix(grayscale_rgb, pixel.rgb, color_factor);
 
-            vec3 lit_rgb = (tinted_base * shadow_ambient) + (tinted_base * wave_light * wave_brightness) + (wave_light * 0.14);
+            float fade_amount = 1.0 - color_factor;
+
+            vec3 normal_lit = (tinted_base * shadow_ambient) + (tinted_base * wave_light * wave_brightness) + (wave_light * 0.14);
+            vec3 lit_rgb = mix(normal_lit, vec3(1.0), fade_amount);
 
             return vec4(lit_rgb, pixel.a);
         }
