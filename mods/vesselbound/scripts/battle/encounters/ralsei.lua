@@ -302,6 +302,15 @@ function Ralsei:drawBackground(fade)
 end
 
 function Ralsei:onStateChange(old, new)
+    if Game.battle and Game.battle.redacted_dying then
+        if new == "TRANSITIONOUT" or new == "VICTORY" then
+            Game.battle.redacted_dying = nil
+        elseif new ~= "CUTSCENE" then
+            Game.battle:setState("CUTSCENE")
+            return
+        end
+    end
+
     if new == "ACTIONSELECT" then
         self.intro = false
         if self.flash > 0 then

@@ -181,6 +181,11 @@ function Redacted:hurt(amount, battler, on_defeat, color, options)
     if self.health <= 0 then
         self.is_dying = true
         self.health = 1
+        self.pending_violence_cutscene = nil
+        self.dialogue_override = nil
+        if Game.battle then
+            Game.battle.redacted_dying = true
+        end
         self:triggerBurnedEnding()
         return
     end
@@ -204,7 +209,30 @@ function Redacted:triggerBurnedEnding()
     Game:setFlag("redacted_burned_ending", true)
 
     Game.battle:startCutscene(function(cutscene)
-        cutscene:wait(function() return Game.battle.state ~= "ACTIONS" end)
+        cutscene:wait(function()
+            return Game.battle.state ~= "ACTIONS" and Game.battle.state ~= "SPELLSELECT"
+        end)
+
+        Game.battle:setState("CUTSCENE")
+        if Game.battle.enemy_dialogue then
+            for _, dlg in ipairs(Game.battle.enemy_dialogue) do
+                dlg:remove()
+            end
+            Game.battle.enemy_dialogue = {}
+        end
+        if Game.battle.arena then
+            Game.battle.arena:remove()
+            Game.battle.arena = nil
+        end
+        if Game.battle.soul then
+            Game.battle.soul:remove()
+            Game.battle.soul = nil
+        end
+        for _, wave in ipairs(Game.battle.waves or {}) do
+            wave:remove()
+        end
+        Game.battle.waves = {}
+
         cutscene:wait(0.2)
 
         if Game.battle.music then
@@ -250,15 +278,27 @@ function Redacted:triggerBurnedEnding()
         end
 
         cutscene:wait(function() return done end)
-        cutscene:wait(1.0)
+        cutscene:wait(0.8)
 
         cutscene:text("* You won?")
         cutscene:text("* Nothing remains to replace you.")
 
-        cutscene:wait(0.5)
+        cutscene:wait(0.4)
 
         self:remove()
-        Game.battle:setState("VICTORY")
+        if Game.battle then
+            Game.battle.redacted_dying = nil
+
+            local faded = false
+            Game.fader:fadeOut(function()
+                faded = true
+            end, {speed = 1.2, color = {0, 0, 0}})
+
+            cutscene:wait(function() return faded end)
+
+            Game.battle:returnToWorld()
+            Game.fader:fadeIn(nil, {speed = 1.0})
+        end
     end)
 end
 
