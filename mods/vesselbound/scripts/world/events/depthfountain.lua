@@ -1,6 +1,25 @@
 ---@class DepthFountain : Event
 local DepthFountain, super = Class(Event, "depthfountain")
 
+DepthFountain.WAVE_SHADER = love.graphics.newShader([[
+    extern number bg_sine;
+    extern number bg_mag;
+    extern number wave_height;
+    extern number sine_mul;
+    extern vec2 texsize;
+    vec4 effect( vec4 color, Image texture, vec2 texture_coords, vec2 screen_coords )
+    {
+        number i = texture_coords.y * texsize.y;
+        number bg_minus = ((bg_mag * (i / wave_height)) * 1.3);
+        number wave_mag = max(0.0, bg_mag - bg_minus);
+        vec2 coords = vec2(
+            max(0.0, min(1.0, texture_coords.x + (sine_mul * sin((i / 8.0) + (bg_sine / 30.0)) * wave_mag) / texsize.x)),
+            max(0.0, min(1.0, texture_coords.y + 0.0))
+        );
+        return Texel(texture, coords) * color;
+    }
+]])
+
 function DepthFountain:init(x, y, properties)
     super.init(self, x, y)
 
@@ -17,8 +36,6 @@ function DepthFountain:init(x, y, properties)
     self.bg_texture = Assets.getTexture("world/events/darkfountain/bg")
     self.edge_texture = Assets.getTexture("world/events/darkfountain/edge" .. (self.properties["narrow"] and "_narrow" or ""))
     self.bottom_texture = Assets.getTexture("world/events/darkfountain/bottom" .. (self.properties["narrow"] and "_narrow" or ""))
-
-    self.mask_fx = self:addFX(MaskFX(self))
 
     self.siner = 0
     self.hscroll = 0
@@ -37,6 +54,8 @@ function DepthFountain:init(x, y, properties)
 
     self.shift = 0
     self.shift_speed = 0.1
+
+    self.fountain_canvas = nil
 end
 
 function DepthFountain:onAdd(parent)
@@ -88,11 +107,11 @@ function DepthFountain:drawEdgeLayer(color, alpha, x_offset, y_offset)
     local ew = self.edge_texture:getWidth()   
     local eh = self.edge_texture:getHeight()  
     local edge_h = eh * 2                     
-    local half_w = ew * 0.5                  
+    local half_w = ew * 0.5                   
 
     if not self.edge_left_quad then
-        self.edge_left_quad = love.graphics.newQuad(0, 0, half_w, eh, ew, eh)
-        self.edge_right_quad = love.graphics.newQuad(half_w, 0, half_w, eh, ew, eh)
+        self.edge_left_quad = love.graphics.newQuad(0, 0, half_w, 1, ew, eh)
+        self.edge_right_quad = love.graphics.newQuad(half_w, 0, half_w, 1, ew, eh)
     end
 
     local sx = 2.0
@@ -104,7 +123,7 @@ function DepthFountain:drawEdgeLayer(color, alpha, x_offset, y_offset)
         local span_x, span_w, taper_scale = self:getSpanAtY(y)
         local off = x_offset * taper_scale
 
-        local tex_y = ((y + oy) % edge_h) / 2
+        local tex_y = math.floor(((y + oy) % edge_h) / 2) % eh
         self.edge_left_quad:setViewport(0, tex_y, half_w, 1)
         self.edge_right_quad:setViewport(half_w, tex_y, half_w, 1)
 
@@ -115,17 +134,17 @@ end
 
 function DepthFountain:update()
     self.siner = self.siner + DTMULT
-    self.hscroll = self.hscroll + DTMULT
     self:setColor(1, 1, 1)
     self.bg_color = { 0, 0, 0 }
-    self.shift = self.shift + (self.shift_speed * DT / 30)
-    self.bg_siner = self.bg_siner + 0.0625 * DTMULT
-    if self.bg_siner > 7 then
-        self.bg_siner = self.bg_siner - 7
-    end
-    if self.hscroll > 240 then
-        self.hscroll = self.hscroll - 240
-    end
+    self.shift = (self.shift + (self.shift_speed * DT / 30)) % 1
+
+    local edge_h = (self.edge_texture and self.edge_texture:getHeight() or 140) * 2
+    self.edge_scroll = ((self.edge_scroll or 0) + 0.8 * DTMULT) % edge_h
+
+    local bg_w = (self.bg_texture and self.bg_texture:getWidth() or 120) * 2
+    local bg_h = (self.bg_texture and self.bg_texture:getHeight() or 120) * 2
+    self.bg_scroll_x = ((self.bg_scroll_x or 0) + DTMULT) % bg_w
+    self.bg_scroll_y = ((self.bg_scroll_y or 0) + DTMULT) % bg_h
 
     if Game.world then
         local fc = self:getPaletteColor(self.shift)
@@ -151,16 +170,41 @@ function DepthFountain:update()
 end
 
 function DepthFountain:draw()
+    local cw = math.ceil(self.width)
+    local ch = math.ceil(self.height)
+
+    if not self.fountain_canvas or self.fountain_canvas:getWidth() ~= cw or self.fountain_canvas:getHeight() ~= ch then
+        self.fountain_canvas = love.graphics.newCanvas(cw, ch)
+    end
+
+    love.graphics.push("all")
+    Draw.pushCanvas(self.fountain_canvas, { clear = true })
+
     local ec = self:getPaletteColor(self.shift)
 
     Draw.setColor(self.bg_color)
     love.graphics.rectangle("fill", 0, 0, self.width, self.height)
 
-    Draw.setColor(ec, 0.7 * self.eyebody)
-    Draw.drawWrapped(self.bg_texture, true, true, -self.siner, -self.siner, 0, 2, 2)
+    local bg_tw = self.bg_texture:getWidth() * 2
+    local bg_th = self.bg_texture:getHeight() * 2
+    local ox1 = (self.bg_scroll_x or 0) % bg_tw
+    local oy1 = (self.bg_scroll_y or 0) % bg_th
 
+    local up_oy = bg_th - oy1
+    Draw.setColor(ec, 0.7 * self.eyebody)
+    for x = -bg_tw + ox1, self.width, bg_tw do
+        for y = -bg_th + up_oy, self.height, bg_th do
+            love.graphics.draw(self.bg_texture, x, y, 0, 2, 2)
+        end
+    end
+
+    local ox2 = bg_tw - ox1
     Draw.setColor(ec, 0.3 * self.eyebody)
-    Draw.drawWrapped(self.bg_texture, true, true, self.hscroll - 240, self.siner, 0, 2, 2)
+    for x = -bg_tw + ox2, self.width, bg_tw do
+        for y = -bg_th + oy1, self.height, bg_th do
+            love.graphics.draw(self.bg_texture, x, y, 0, 2, 2)
+        end
+    end
 
     local top_x, top_w = self:getSpanAtY(0)
     local pulse = 0.92 + math.sin(self.siner * 0.08) * 0.08
@@ -195,11 +239,25 @@ function DepthFountain:draw()
     end
     love.graphics.setBlendMode("alpha")
 
-    local edge_y_offset = (self.bg_siner * 280) / 7
-
+    local edge_y_offset = self.edge_scroll or 0
     self:drawEdgeLayer(ec, 1.0, 0, edge_y_offset)
     self:drawEdgeLayer(ec, 0.5, math.sin(self.siner / 16) * 12, edge_y_offset)
     self:drawEdgeLayer(ec, 0.5, -math.sin(self.siner / 16) * 12, edge_y_offset)
+
+    local overlap = 2
+    Draw.setColor(0, 0, 0, 1)
+    love.graphics.polygon("fill",
+        -20, 0,
+        top_x + overlap, 0,
+        overlap, self.height,
+        -20, self.height
+    )
+    love.graphics.polygon("fill",
+        top_x + top_w - overlap, 0,
+        self.width + 20, 0,
+        self.width + 20, self.height,
+        self.width - overlap, self.height
+    )
 
     local narrow_offset = self.properties["narrow"] and 140 or 0
     local bottom_expand = 1.22
@@ -229,21 +287,58 @@ function DepthFountain:draw()
         Draw.setColor(0.85, 0.99, 1.0, p_alpha)
         love.graphics.rectangle("fill", math.floor(px), math.floor(py), size, size * 2)
     end
+	
+    for b = 1, 12 do
+        local b_speed = 0.0035 + (b % 4) * 0.0014
+        local b_cycle = ((self.siner * b_speed) + b * 0.237) % 1
+        local by = self.height * (1 - b_cycle)
+        local _, span_w = self:getSpanAtY(by)
+
+        local b_sway = math.sin(b * 1.9 + self.siner * 0.03) * (span_w * 0.36)
+        local bx = math.floor((self.width * 0.5) + b_sway)
+        local by_floor = math.floor(by)
+
+        local base_r = 4 + (b % 3) * 2.5
+        local b_pulse = 0.85 + math.sin(self.siner * 0.1 + b * 2.1) * 0.15
+        local r = base_r * b_pulse
+        local b_alpha = math.sin(b_cycle * math.pi) * 0.65 * self.eyebody
+
+        Draw.setColor(0.05, 0.78, 1.0, b_alpha * 0.32)
+        love.graphics.circle("fill", bx, by_floor, r * 2.1)
+
+        Draw.setColor(0.25, 0.92, 1.0, b_alpha * 0.65)
+        love.graphics.circle("fill", bx, by_floor, r * 1.2)
+
+        Draw.setColor(0.88, 0.99, 1.0, b_alpha)
+        love.graphics.circle("fill", bx, by_floor, r * 0.55)
+    end
+
     love.graphics.setBlendMode("alpha")
 
-    super.draw(self)
-end
+    Draw.popCanvas()
+    love.graphics.pop()
 
-function DepthFountain:drawMask()
-    local top_x, top_w = self:getSpanAtY(0)
-    local outset = -1
-    Draw.setColor(1, 1, 1)
-    love.graphics.polygon("fill",
-        top_x - outset * self.top_taper, 0,
-        top_x + top_w + outset * self.top_taper, 0,
-        self.width + outset, self.height,
-        -outset, self.height
-    )
+    local prev_shader = love.graphics.getShader()
+    love.graphics.setShader(DepthFountain.WAVE_SHADER)
+    DepthFountain.WAVE_SHADER:send("bg_sine", self.siner * 0.85)
+    DepthFountain.WAVE_SHADER:send("bg_mag", 8)
+    DepthFountain.WAVE_SHADER:send("wave_height", ch)
+    DepthFountain.WAVE_SHADER:send("texsize", { cw * 0.5, ch * 0.5 })
+
+    DepthFountain.WAVE_SHADER:send("sine_mul", 1)
+    Draw.setColor(1, 1, 1, 0.85)
+    Draw.draw(self.fountain_canvas, 0, 0)
+
+    love.graphics.setBlendMode("add")
+    DepthFountain.WAVE_SHADER:send("sine_mul", -1)
+    Draw.setColor(1, 1, 1, 0.45)
+    Draw.draw(self.fountain_canvas, 0, 0)
+    love.graphics.setBlendMode("alpha")
+
+    love.graphics.setShader(prev_shader)
+    Draw.setColor(1, 1, 1, 1)
+
+    super.draw(self)
 end
 
 return DepthFountain
