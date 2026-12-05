@@ -8,6 +8,15 @@ function Mod:init()
     Mod.logger:info("Loaded " .. self.info.name .. "!")
 end
 
+function Mod:getActionButtons(battler, btn_types)
+    if battler and battler.chara and battler.chara.id == "ralsei" then
+        if Game.battle and Game.battle.redacted_mercy_locked then
+            TableUtils.removeValue(btn_types, "spare")
+        end
+    end
+    return btn_types
+end
+
 function Mod:postUpdate()
     if not Game or not Game.stage or not Game.flags then return end
 

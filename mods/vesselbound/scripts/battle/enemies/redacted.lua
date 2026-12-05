@@ -29,6 +29,7 @@ function Redacted:init()
     self.base_min_speed = 0.04
     self.base_max_speed = 0.16
 	
+	self.exit_on_defeat = false
     self.disable_mercy = false
     self.mercy_locked = false
     self.mercy_step = 0
@@ -121,6 +122,7 @@ end
 function Redacted:lockMercy()
     if not self.mercy_locked then
         self.mercy_locked = true
+        self.can_spare = false
         self.mercy = 0
         self.mercy_step = -1
         self.disable_mercy = true
@@ -129,9 +131,23 @@ function Redacted:lockMercy()
             self:removeXAction("ralsei", "Remember")
             self:removeXAction("ralsei", "Accept")
             self:removeXAction("ralsei", "Let Go")
+
+            Game.battle.redacted_mercy_locked = true
+            if Game.battle.battle_ui and Game.battle.battle_ui.action_boxes then
+                for _, box in ipairs(Game.battle.battle_ui.action_boxes) do
+                    if box.battler and box.battler.chara and box.battler.chara.id == "ralsei" then
+                        box:createButtons()
+                    end
+                end
+            end
         end
         self.dialogue_override = "[voice:snd_ralsei_x]Fire...?\nSo you chose\nthe path of\nashes."
     end
+end
+
+function Redacted:addMercy(amount)
+    if self.mercy_locked then return end
+    super.addMercy(self, amount)
 end
 
 function Redacted:hurt(amount, battler, on_defeat, color, options)
@@ -156,10 +172,95 @@ function Redacted:hurt(amount, battler, on_defeat, color, options)
     end
 
     super.hurt(self, amount, battler, on_defeat, color, options)
+
+    if amount <= 0 or self.is_dying then return end
+
+    self.violence_stage = self.violence_stage or 0
+    local hp_ratio = self.health / self.max_health
+
+    if self.health <= 0 then
+        self.is_dying = true
+        self.health = 1
+        self:triggerBurnedEnding()
+        return
+    end
+
+    if hp_ratio <= 0.70 and self.violence_stage < 1 then
+        self.violence_stage = 1
+        self.pending_violence_cutscene = 1
+    elseif hp_ratio <= 0.40 and self.violence_stage < 2 then
+        self.violence_stage = 2
+        self.pending_violence_cutscene = 2
+    elseif hp_ratio <= 0.15 and self.violence_stage < 3 then
+        self.violence_stage = 3
+        self.pending_violence_cutscene = 3
+        self.randomTexts = {
+            "* [ R E D A C T E D ] is smoldering. Finish it."
+        }
+    end
 end
 
+function Redacted:triggerBurnedEnding()
+    Game:setFlag("redacted_burned_ending", true)
 
+    Game.battle:startCutscene(function(cutscene)
+        cutscene:wait(function() return Game.battle.state ~= "ACTIONS" end)
+        cutscene:wait(0.2)
 
+        if Game.battle.music then
+            Game.battle.music:stop()
+        end
+        pcall(function() Assets.playSound("snd_damage", 1.0) end)
+        Game.battle:shakeCamera(6)
+
+        cutscene:wait(0.6)
+
+        cutscene:battlerText(self, "[voice:snd_ralsei_x][speed:0.4]...Then stay...\nalone...\nforever...")
+
+        if Game.battle.encounter then
+            Game.battle.encounter.frozen_bg = true
+        end
+
+        local done = false
+        if self.sprite then
+            local tex = self.sprite.texture
+            if not tex and self.sprite.frames then
+                tex = self.sprite.frames[self.sprite.frame or 1]
+            end
+
+            local bx, by = self:getRelativePos(0, 0, Game.battle)
+            local sx, sy = self:getFullScale()
+
+            self.visible = false
+            self.active = false
+
+            if tex then
+                local fx = FatalEffect(tex, bx, by, function()
+                    done = true
+                end)
+                fx:setScale(sx, sy)
+                fx.layer = self.layer
+                Game.battle:addChild(fx)
+                pcall(function() Assets.playSound("snd_vaporized", 0.9) end)
+            else
+                done = true
+            end
+        else
+            done = true
+        end
+
+        cutscene:wait(function() return done end)
+        cutscene:wait(1.0)
+
+        cutscene:text("* You won?")
+        cutscene:text("* Nothing remains to replace you.")
+
+        cutscene:wait(0.5)
+
+        self:remove()
+        Game.battle:setState("VICTORY")
+    end)
+end
 
 function Redacted:onDodge(battler, attacked)
     local start_x = self.x
@@ -272,10 +373,20 @@ function Redacted:onAct(battler, name)
     return super.onAct(self, battler, name)
 end
 
-
-
-
 function Redacted:getEnemyDialogue()
+    if self.pending_violence_cutscene then
+        local stage = self.pending_violence_cutscene
+        self.dialogue_override = nil
+
+        if stage == 1 then
+            return "[voice:snd_ralsei_x]...So that is how\nyou choose to answer.\nBurning the mirror\nwon't erase the reflection."
+        elseif stage == 2 then
+            return "[voice:snd_ralsei_x]Without me to take\nyour place... who will\ncarry the prophecy\nwhen they never come?"
+        elseif stage == 3 then
+            return "[voice:snd_ralsei_x]Haha... I see now.\nYou don't want a new cycle.\nYou want this empty\ncastle all to yourself."
+        end
+    end
+
     if self.dialogue_override then
         local dialogue = self.dialogue_override
         self.dialogue_override = nil
@@ -319,7 +430,6 @@ function Redacted:getEnemyDialogue()
     local line = TableUtils.pick(pool)
     return "[voice:snd_ralsei_x]" .. line
 end
-
 
 function Redacted:getEncounterText()
     local p = self.phase or 1

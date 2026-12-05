@@ -135,8 +135,12 @@ function Ralsei:onBattleStart()
     Game.battle:registerXAction("ralsei", "Confess", "Face the\ntruth", 25)
 end
 
+
 function Ralsei:onBattleEnd()
     Game.redacted_encounter_id = nil
+    if Game.battle then
+        Game.battle.redacted_mercy_locked = nil
+    end
 
     if self.cleanup_done then return end
     self.cleanup_done = true
@@ -163,6 +167,14 @@ function Ralsei:onBattleEnd()
         self.sprite_canvas:release()
         self.sprite_canvas = nil
     end
+    if self.echo_canvas_1 then
+        self.echo_canvas_1:release()
+        self.echo_canvas_1 = nil
+    end
+    if self.echo_canvas_2 then
+        self.echo_canvas_2:release()
+        self.echo_canvas_2 = nil
+    end
     if self.text_canvas then
         self.text_canvas:release()
         self.text_canvas = nil
@@ -171,7 +183,14 @@ function Ralsei:onBattleEnd()
 end
 
 function Ralsei:drawBackground(fade)
-    self.siner = (self.siner or 0) + DTMULT
+    if not self.sprite_canvas or not self.echo_canvas_1 or not self.echo_canvas_2 or not self.text_canvas then
+        return
+    end
+
+    if not self.frozen_bg then
+        self.siner = (self.siner or 0) + DTMULT
+    end
+
     self.shaketimer = (self.shaketimer or self.shaketime) - DTMULT
     self.shakingtimer = (self.shakingtimer or self.shakingtime)
 
@@ -330,6 +349,25 @@ function Ralsei:getEncounterText()
     else
         return self:getInitialEncounterText()
     end
+end
+
+function Ralsei:onDialogueEnd()
+    local enemy = Game.battle and Game.battle:getEnemyBattler("redacted")
+    if enemy and enemy.pending_violence_cutscene then
+        local stage = enemy.pending_violence_cutscene
+        enemy.pending_violence_cutscene = nil
+
+        Game.battle:startCutscene(function(cutscene)
+            if stage == 1 then
+                cutscene:text("* W-what was that...? I didn't know I could...", "shock", "ralsei")
+            elseif stage == 2 then
+                cutscene:text("* Stop... please... It feels like I'm burning away a part of myself...", "pleading_closed", "ralsei")
+            end
+            Game.battle:setState("DEFENDINGBEGIN")
+        end)
+        return true
+    end
+    return super.onDialogueEnd(self)
 end
 
 return Ralsei
