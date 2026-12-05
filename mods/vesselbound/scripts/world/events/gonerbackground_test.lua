@@ -60,11 +60,16 @@ function GonerPiece:draw()
     end
 end
 
-function GonerBackgroundTest:init(data)
-    super.init(self, data)
+local PersistentGonerBG, bg_super = Class(Object)
+
+function PersistentGonerBG:init()
+    bg_super.init(self, 0, 0)
+
+    self.persistent = true
 
     self:setScale(2)
     self:setParallax(0, 0)
+    self:setLayer((WORLD_LAYERS["bottom"] or 0) - 1)
 
     self.sprite = Assets.getTexture("backgrounds/text")
     if not self.sprite then
@@ -76,6 +81,7 @@ function GonerBackgroundTest:init(data)
 
     self.OBM = 0.5
     self.ob_depth = 0
+    self.allowed_in_current_map = true
 
     self.timer = Timer()
     self.timer:every(40 / 30, function()
@@ -87,16 +93,41 @@ function GonerBackgroundTest:init(data)
     self:addChild(self.timer)
 end
 
-function GonerBackgroundTest:onAdd(parent)
-    super.onAdd(self, parent)
-    self:setPosition(0, 0)
-    self:setLayer((WORLD_LAYERS["bottom"] or 0) - 1)
+function PersistentGonerBG:update()
+    bg_super.update(self)
+
+    if Game.world and Game.world.map and not self.allowed_in_current_map then
+        if Game.world.persistent_goner_bg == self then
+            Game.world.persistent_goner_bg = nil
+        end
+        self:remove()
+    end
 end
 
-function GonerBackgroundTest:postLoad()
-    super.postLoad(self)
-    self:setPosition(0, 0)
-    self:setLayer((WORLD_LAYERS["bottom"] or 0) - 1)
+function GonerBackgroundTest:init(data)
+    super.init(self, data)
+    self.visible = false
+end
+
+function GonerBackgroundTest:onAdd(parent)
+    super.onAdd(self, parent)
+
+    if Game.world then
+        if not Game.world.persistent_goner_bg or Game.world.persistent_goner_bg:isRemoved() then
+            local bg = PersistentGonerBG()
+            Game.world:addChild(bg)
+            Game.world.persistent_goner_bg = bg
+        end
+
+        Game.world.persistent_goner_bg.allowed_in_current_map = true
+    end
+end
+
+function GonerBackgroundTest:onRemove(parent)
+    super.onRemove(self, parent)
+    if Game.world and Game.world.persistent_goner_bg then
+        Game.world.persistent_goner_bg.allowed_in_current_map = false
+    end
 end
 
 return GonerBackgroundTest

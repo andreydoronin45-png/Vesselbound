@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 5,
-  nextobjectid = 80,
+  nextobjectid = 83,
   properties = {
     ["border"] = "meat_factory"
   },
@@ -685,11 +685,39 @@ return {
           }
         },
         {
-          id = 79,
+          id = 80,
           name = "asgore_bg",
           type = "",
           shape = "point",
           x = 0,
+          y = 0,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 81,
+          name = "churchfog",
+          type = "",
+          shape = "point",
+          x = 0,
+          y = 0,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 82,
+          name = "gonerbackground_test",
+          type = "",
+          shape = "point",
+          x = 40,
           y = 0,
           width = 0,
           height = 0,

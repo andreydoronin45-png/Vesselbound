@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="40" height="50" tilewidth="40" tileheight="40" infinite="0" nextlayerid="5" nextobjectid="80">
+<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="40" height="50" tilewidth="40" tileheight="40" infinite="0" nextlayerid="5" nextobjectid="83">
  <editorsettings>
   <export target="Meat_room1.lua" format="lua"/>
  </editorsettings>
@@ -133,7 +133,13 @@
     <property name="encounter" value="device_vessel_encounter"/>
    </properties>
   </object>
-  <object id="79" name="asgore_bg" x="0" y="0">
+  <object id="80" name="asgore_bg" x="0" y="0">
+   <point/>
+  </object>
+  <object id="81" name="churchfog" x="0" y="0">
+   <point/>
+  </object>
+  <object id="82" name="gonerbackground_test" x="40" y="0">
    <point/>
   </object>
  </objectgroup>
