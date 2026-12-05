@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 5,
-  nextobjectid = 25,
+  nextobjectid = 26,
   properties = {
     ["border"] = "meat_factory"
   },
@@ -409,6 +409,20 @@ return {
           properties = {
             ["text"] = "* [MEAT FACTORY — ENTRANCE]"
           }
+        },
+        {
+          id = 25,
+          name = "churchfog",
+          type = "",
+          shape = "point",
+          x = 0,
+          y = 0,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
         }
       }
     }
