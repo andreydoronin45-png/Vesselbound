@@ -5,6 +5,7 @@
  </editorsettings>
  <properties>
   <property name="border" value="meat_factory"/>
+  <property name="music" value="meat_factory"/>
  </properties>
  <tileset firstgid="1" source="../tilesets/Meat_floor.tsx"/>
  <layer id="1" name="Tile Layer 1" width="40" height="50">

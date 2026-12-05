@@ -12,7 +12,8 @@ return {
   nextlayerid = 5,
   nextobjectid = 27,
   properties = {
-    ["border"] = "meat_factory"
+    ["border"] = "meat_factory",
+    ["keep_music"] = true
   },
   tilesets = {
     {
