@@ -44,7 +44,7 @@ function Battle:restoreConnection(battler, announce)
     if not battler or not battler.connected then return end
     battler:onDisconnect()
     local vessel = self:getPartyBattler("vessel")
-    if vessel and vessel.chara and vessel.usedup then
+    if vessel and vessel.chara and vessel.usedup and not vessel.merciless_shattered then
         vessel.usedup = false
         vessel.chara:setHealth(vessel.chara:getStat("health"))
         vessel:checkHealth(false)

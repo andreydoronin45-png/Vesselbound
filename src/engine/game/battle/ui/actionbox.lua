@@ -124,6 +124,50 @@ function ActionBox:resetHeadIcon()
 end
 
 function ActionBox:update()
+    if self.battler.merciless_shattered then
+        self.battler.merciless_shatter_time = (self.battler.merciless_shatter_time or 0) + DT
+        local t = self.battler.merciless_shatter_time
+        if t < 50 / 30 then
+            self.merciless_shake_x = math.floor(t * 30) % 2 == 0 and -1 or 1
+            self.merciless_shake_y = math.floor(t * 30) % 4 < 2 and -1 or 1
+        end
+        if t >= 50 / 30 and not self.merciless_broken then
+            self.merciless_broken = true
+            Assets.playSound("break1", 2)
+        end
+        if t >= 90 / 30 and not self.merciless_shards then
+            Assets.playSound("break2", 2)
+            self.merciless_shards = {}
+            for i = 1, 6 do
+                local shard = Sprite("player/heart_shard", 128 + (i - 1) * 13, 22 - self.data_offset + ((i - 1) % 3) * 3)
+                shard:setColor(0.43, 0.43, 0.43)
+                shard.physics.direction = math.rad(MathUtils.random(360))
+                shard.physics.speed = 7
+                shard.physics.gravity = 0.2
+                shard:play(5/30)
+                shard.layer = 10
+                self.box:addChild(shard)
+                table.insert(self.merciless_shards, shard)
+            end
+        end
+        if self.merciless_shards then
+            for _, shard in ipairs(self.merciless_shards) do
+                shard.alpha = math.max(0, math.min(1, (150 / 30 - t) * 3))
+                if t >= 150 / 30 and shard.parent then shard:remove() end
+            end
+        end
+        self.head_sprite:setColor(1, 1, 1)
+        if not self.head_sprite:getFX("merciless_gray") then
+            self.head_sprite:addFX(ShaderFX(Assets.getShader("grayscale")), "merciless_gray")
+        end
+        self.hp_sprite.visible = false
+    else
+        if self.head_sprite:getFX("merciless_gray") then
+            self.head_sprite:removeFX("merciless_gray")
+        end
+        self.head_sprite:setColor(1, 1, 1)
+        self.hp_sprite.visible = true
+    end
     self.selection_siner = self.selection_siner + 2 * DTMULT
 
     self:animateBox()

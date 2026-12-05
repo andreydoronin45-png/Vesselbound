@@ -32,8 +32,15 @@ return {
     target:onConnect()
     target.chara.color = {1,0,0}
     target:heal(math.huge, nil, true, false)
-    vessel:hurt(math.huge, true, nil, {swoon = true})
-    vessel.usedup = true
+    local merciless = Game.battle.encounter.merciless
+    if merciless then
+        vessel.usedup = true
+        vessel.chara:setHealth(-999)
+        vessel:swoon()
+    else
+        vessel:hurt(math.huge, true, nil, {swoon = true})
+        vessel.usedup = true
+    end
     cutscene:wait(1.6)
 
     

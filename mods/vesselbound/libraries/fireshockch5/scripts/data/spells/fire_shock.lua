@@ -160,6 +160,9 @@ function spell:getDamage(user, target)
     if target and target.id == "redacted" then
         damage = damage * 0.2
     end
+    if target.id == "roaring_knight_kris" then
+        damage = math.ceil(damage) * 1.25
+    end
     return math.ceil(damage)
 end
 

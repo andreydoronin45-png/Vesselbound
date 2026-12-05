@@ -15,7 +15,7 @@ function KnightFriendling:init(x, y, chase, col, row, red)
     self.red_friendling = red or false
     self.cyan_slow_immune = self.red_friendling
     if self.red_friendling then self.color = {1, 0, 0} end
-    self.cyan_knife_destroyable = true
+    self.cyan_knife_destroyable = not self.red_friendling
     self.cyan_tp_pellets = 1
     self.destroy_on_hit = false
     self.can_graze = false
@@ -31,10 +31,13 @@ function KnightFriendling:init(x, y, chase, col, row, red)
 end
 
 function KnightFriendling:getSpeed()
-    if self.mode == "path" then return 3.5 end
-    if self.age_ticks <= 60 then return 5 end
-    if self.age_ticks >= 180 then return 3 end
-    return 6 - (self.age_ticks - 60) / 120 * 3
+    if self.red_friendling then return (self.mode == "path" and 3.5 or 3) * 0.60 end
+    local speed
+    if self.mode == "path" then speed = 3.5
+    elseif self.age_ticks <= 60 then speed = 5
+    elseif self.age_ticks >= 180 then speed = 3
+    else speed = 6 - (self.age_ticks - 60) / 120 * 3 end
+    return speed * (self.red_friendling and 0.60 or 1)
 end
 
 function KnightFriendling:chooseDirection()
@@ -116,7 +119,7 @@ function KnightFriendling:onCyanKnifeCut()
             Assets.playSound("damage")
             target.should_darken = false
             target.targeted = true
-            target:hurt(50, true)
+            battle:hurt(50, true, target)
         end
     end
     if battle and self.wave then
@@ -139,12 +142,40 @@ end
 
 function KnightFriendling:update()
     self.age_ticks = self.age_ticks + DTMULT
+    if self.ambush_x then
+        if self.age_ticks >= 65 then self:expire() return end
+        if not self.friend_active and self.age_ticks >= 20 then
+            self.friend_active = true
+            self.cyan_knife_destroyable = true
+            self:setSprite("bullets/knight_friendling/idle")
+            self:setHitbox(3, 3, 10, 10)
+            self.can_graze = true
+            local dx, dy = self.ambush_x - self.x, self.ambush_y - self.y
+            self.physics.direction = Utils.angle(self.x, self.y, self.ambush_x, self.ambush_y)
+            self.sprite:setFrame(math.abs(dx) > math.abs(dy) and (dx > 0 and 2 or 4) or (dy > 0 and 1 or 3))
+        end
+        if self.friend_active then
+            if (self.ambush_x - self.x) * math.cos(self.physics.direction) + (self.ambush_y - self.y) * math.sin(self.physics.direction) <= 5 then
+                self:expire()
+                return
+            end
+            self.physics.speed = 3.4
+        end
+        super.update(self)
+        return
+    end
     if self.age_ticks >= 300 then self:expire() return end
     if not self.friend_active and self.age_ticks >= 20 then
         self.friend_active = true
+        self.cyan_knife_destroyable = true
         self:setSprite("bullets/knight_friendling/idle")
         self:setHitbox(3, 3, 10, 10)
         self.can_graze = true
+        if self.formation_spawn then
+            self.formation_spawn = nil
+            self.grid_offset_x = self.x - (self.wave.grid_x + self.col * TILE)
+            self.grid_offset_y = self.y - (self.wave.grid_y + self.row * TILE)
+        end
         self:chooseDirection()
     elseif self.friend_active then
         self.physics.speed = self:getSpeed()
@@ -158,8 +189,8 @@ function KnightFriendling:update()
         local direction = DIRECTIONS[self.direction_index]
         self.col = self.col + direction.col
         self.row = self.row + direction.row
-        self.x = self.wave.grid_x + self.col * TILE
-        self.y = self.wave.grid_y + self.row * TILE
+        self.x = self.wave.grid_x + self.col * TILE + (self.grid_offset_x or 0)
+        self.y = self.wave.grid_y + self.row * TILE + (self.grid_offset_y or 0)
         if self.mode == "wander" and not self.wave:hasChasingFriend(self) then
             self.mode = "path"
         end

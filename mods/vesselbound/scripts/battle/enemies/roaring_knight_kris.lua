@@ -71,6 +71,17 @@ function Knight:getAttackDamage(damage, battler, points)
     return math.ceil(math.max(0, base) * 0.6)
 end
 
+function Knight:scaleIncomingDamage(amount)
+    if amount > 0 then
+        return math.ceil(amount * 0.6)
+    end
+    return amount
+end
+
+function Knight:hurt(amount, ...)
+    return super.hurt(self, self:scaleIncomingDamage(amount), ...)
+end
+
 function Knight:onAct(battler, name)
     if name == "Standard" and battler and battler.chara
         and (battler.chara.id == "susie" or battler.chara.id == "ralsei") then

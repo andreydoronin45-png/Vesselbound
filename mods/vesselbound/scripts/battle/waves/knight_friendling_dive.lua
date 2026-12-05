@@ -1,5 +1,6 @@
 local KnightFriendlingDive, super = Class(Wave)
 
+local TILE = 32
 local WIDTH, HEIGHT = 330, 300
 local FRIEND_INTERVAL = 0.48
 local GRID_COLUMNS, GRID_ROWS = 9, 8
@@ -9,14 +10,21 @@ function KnightFriendlingDive:init()
     super.init(self)
     self.time = 14
     self.tier = math.min(3, math.floor((math.max(1, Game.battle.turn_count) - 1) / 3) + 1)
-    self.friend_interval = self.tier >= 2 and 0.40 or FRIEND_INTERVAL
+    self.friend_interval = self.tier == 2 and 0.39 or (self.tier == 3 and 0.56 or FRIEND_INTERVAL)
     self.candy_chance = self.tier >= 2 and 0.05 or 0.10
     self:setArenaSize(WIDTH, HEIGHT)
     self.friendlings = {}
     self.candies = {}
     self.ended = false
     self.elapsed = 0
-    self.next_strike = 0.85
+    self.next_strike = self.tier == 1 and 0.85 or (self.tier == 2 and 0.75 or 0.68)
+    self.strike_interval = self.tier == 1 and 3.0 or (self.tier == 2 and 1.95 or 1.65)
+    self.next_ambush = self.tier == 3 and 2.1 or nil
+    self.ambush_interval = 4.0
+    self.total_spawned = 0
+    self.red_spawned = 0
+    self.red_ratio = self.tier == 2 and 0.20 or (self.tier == 3 and 0.15 or 0)
+    self.red_phase = self.tier >= 2 and love.math.random() or 0
 end
 
 function KnightFriendlingDive:onArenaEnter()
@@ -34,6 +42,66 @@ function KnightFriendlingDive:hasChasingFriend(except)
         end
     end
     return false
+end
+
+function KnightFriendlingDive:cellOpen(col, row)
+    for _, other in ipairs(self.friendlings) do
+        if other.parent and other.col == col and other.row == row then
+            return false
+        end
+    end
+    return true
+end
+
+function KnightFriendlingDive:spawnFriendlingAtCell(col, row, chase, red)
+    local arena = Game.battle and Game.battle.arena
+    if not arena then return nil end
+    local cx, cy = arena:getCenter()
+    self.grid_x = cx - (GRID_COLUMNS - 1) * 16
+    self.grid_y = cy - (GRID_ROWS - 1) * 16
+    if not self:friendCellInBounds(col, row) or not self:cellOpen(col, row) then return nil end
+    local friend = self:spawnBullet("knight_friendling",
+        self.grid_x + col * 32, self.grid_y + row * 32, chase, col, row, red)
+    self.friendlings[#self.friendlings + 1] = friend
+    self.total_spawned = self.total_spawned + 1
+    if red then self.red_spawned = self.red_spawned + 1 end
+    return friend
+end
+
+function KnightFriendlingDive:spawnPentagonAmbush()
+    local battle = Game.battle
+    local soul = battle and battle.soul
+    if not soul or not battle.arena then return end
+    local cx, cy = battle.arena:getCenter()
+    self.grid_x = cx - (GRID_COLUMNS - 1) * 16
+    self.grid_y = cy - (GRID_ROWS - 1) * 16
+    local radius = 68
+    local center_x = Utils.clamp(soul.x, cx - WIDTH / 2 + radius + 10, cx + WIDTH / 2 - radius - 10)
+    local center_y = Utils.clamp(soul.y, cy - HEIGHT / 2 + radius + 10, cy + HEIGHT / 2 - radius - 10)
+    local phase = love.math.random() * math.pi * 2
+    local red_slots = {}
+    if self.tier == 3 then
+        local count = love.math.random() < 0.25 and 2 or 1
+        local slots = {1, 2, 3, 4, 5}
+        for i = 1, count do
+            local slot = table.remove(slots, love.math.random(#slots))
+            red_slots[slot] = true
+        end
+    end
+    for i = 1, 5 do
+        local angle = phase + (i - 1) * math.pi * 2 / 5
+        local x = center_x + math.cos(angle) * radius
+        local y = center_y + math.sin(angle) * radius
+        local col = Utils.clamp(math.floor((x - self.grid_x) / TILE + 0.5), 0, GRID_COLUMNS - 1)
+        local row = Utils.clamp(math.floor((y - self.grid_y) / TILE + 0.5), 0, GRID_ROWS - 1)
+        local friend = self:spawnBullet("knight_friendling", x, y, true, col, row, red_slots[i] == true)
+        friend.ambush_x = center_x
+        friend.ambush_y = center_y
+        friend.cyan_slow_immune = false
+        self.friendlings[#self.friendlings + 1] = friend
+        self.total_spawned = self.total_spawned + 1
+        if red_slots[i] then self.red_spawned = self.red_spawned + 1 end
+    end
 end
 
 function KnightFriendlingDive:spawnFriendling()
@@ -69,10 +137,9 @@ function KnightFriendlingDive:spawnFriendling()
     local col, row = position.col, position.row
     local index = #self.friendlings + 1
     local chase = index % 5 == 2 or index % 5 == 0
-    local red = self.tier == 3 and love.math.random() < 0.12
-    local friend = self:spawnBullet("knight_friendling",
-        self.grid_x + col * 32, self.grid_y + row * 32, chase, col, row, red)
-    self.friendlings[#self.friendlings + 1] = friend
+    local target = math.floor((self.total_spawned + 1) * self.red_ratio + self.red_phase)
+    local red = self.tier >= 2 and self.red_spawned < target
+    local friend = self:spawnFriendlingAtCell(col, row, chase, red)
 end
 
 function KnightFriendlingDive:spawnTeleport(x, y)
@@ -166,9 +233,13 @@ function KnightFriendlingDive:update()
     super.update(self)
     self.elapsed = self.elapsed + DT
     if self.dive and not self.dive.parent then self.dive = nil end
-    if self.elapsed >= self.next_strike and self.elapsed < self.time - 2
-        and not self.dive then
+    if self.next_ambush and self.elapsed >= self.next_ambush and self.elapsed < self.time - 3 then
+        self:spawnPentagonAmbush()
+        self.next_ambush = self.next_ambush + self.ambush_interval
+    end
+    if self.elapsed >= self.next_strike and self.elapsed < self.time - 2 and not self.dive then
         self:beginWarning()
+        self.next_strike = self.next_strike + self.strike_interval
     end
 end
 

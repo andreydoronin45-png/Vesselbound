@@ -416,6 +416,11 @@ end
 --- Sets this party member's health value
 ---@param health number
 function PartyMember:setHealth(health)
+    local battle = Game and Game.battle
+    if battle and battle.encounter and battle.encounter.merciless then
+        local battler = battle:getPartyBattler(self.id)
+        if battler and battler.merciless_shattered then health = 0 end
+    end
     if INVINCIBILITY and health < self:getHealth() then
         return
     end
@@ -710,7 +715,13 @@ end
 ---@param default?  number
 ---@param light?    boolean
 function PartyMember:getStat(name, default, light)
-    return (self:getBaseStats(light)[name] or (default or 0)) + self:getEquipmentBonus(name) + self:getStatBuff(name)
+    local value = (self:getBaseStats(light)[name] or (default or 0)) + self:getEquipmentBonus(name) + self:getStatBuff(name)
+    local encounter = Game and Game.battle and Game.battle.encounter
+    if name == "health" and encounter and encounter.merciless then
+        local loss = (encounter.merciless_losses[self] or 0) * encounter:mercilessMultiplier(self) / 3
+        return math.max(0, math.ceil(value - loss))
+    end
+    return value
 end
 
 ---@param name      string

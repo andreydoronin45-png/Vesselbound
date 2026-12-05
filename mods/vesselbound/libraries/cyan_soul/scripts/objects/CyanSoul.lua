@@ -45,7 +45,13 @@ function CyanSoul:init(x, y, color)
 end
 
 function CyanSoul:setCyanActive(active)
+    if self.knight_clash then
+        self.knight_clash = nil
+        self:stopShake()
+    end
     self.cyan_active = active ~= false
+    self.sprite:setSprite("player/heart_dodge")
+    self.sprite.x, self.sprite.y = 0, 0
     self:setColor(self.cyan_active and CYAN or RED)
     self.speed = self.cyan_active and 3.2 or 4
 
@@ -91,6 +97,7 @@ function CyanSoul:transitionTo(x, y, should_destroy)
 end
 
 function CyanSoul:doMovement()
+    if self.knight_clash then self.moving_x, self.moving_y = 0, 0 return end
     if self.controls_locked then
         self.moving_x, self.moving_y = 0, 0
         return
@@ -108,8 +115,10 @@ function CyanSoul:doMovement()
 
 
     self.speed = spinning_now and 5 or (self:isPatienceActive() and 2.8 or 3.2)
+    local encounter = Game.battle and Game.battle.encounter
+    if encounter and encounter.merciless and encounter:mercilessStage() == 3 then self.speed = self.speed * 0.9 end
     super.doMovement(self)
-    if self.spinning and self.spin_visual and self.spin_visual.parent then
+    if not self.knight_clash and self.spinning and self.spin_visual and self.spin_visual.parent then
         self.spin_visual:syncToSoul(true)
     end
 end
@@ -201,6 +210,7 @@ function CyanSoul:updateSpin()
     if self.spin_visual and self.spin_visual.parent and self.spin_visual.syncToSoul then
         self.spin_visual:syncToSoul(true)
     end
+    if self.knight_clash then return end
 
     if p >= 1 then
         self.spinning = false
@@ -228,6 +238,16 @@ function CyanSoul:updateCharge()
 end
 
 function CyanSoul:onCollide(bullet)
+    if self.knight_clash then return end
+    if bullet.knight_clash_required then
+        if self.spin_visual and self.spin_visual.parent and self.spin_visual.collider
+            and self.spin_visual.collider:meetsObject(bullet) then
+            bullet:onCyanClash(self.spin_visual)
+            return
+        end
+        if bullet.parent and not bullet.clashing then super.onCollide(self, bullet) end
+        return
+    end
     if self.cyan_active and (self.spinning or
         (self.spin_visual and self.spin_visual.parent)) then
         return
@@ -236,6 +256,11 @@ function CyanSoul:onCollide(bullet)
 end
 
 function CyanSoul:update()
+    if self.knight_clash then
+        self.graze_collider.collidable = false
+        super.update(self)
+        return
+    end
     if self.controls_locked then
         self:stopChargeSound()
         self.charge_time = 0
@@ -275,6 +300,21 @@ function CyanSoul:update()
     end
 
     super.update(self)
+    if Game.state == "GAMEOVER" then return end
+    local encounter = Game.battle and Game.battle.encounter
+    if encounter and encounter.merciless and self.cyan_active then
+        local stage = encounter:mercilessStage()
+        local texture = stage > 0 and ("player/merciless_" .. stage .. "_mask") or "player/heart_dodge"
+        if self.sprite.texture_path ~= texture then self.sprite:setSprite(texture) end
+        local color = ({{0,1,1}, {0,1,1}, {0.38,0.80,0.80}, {0.60,0.64,0.64}})[stage+1]
+        self:setColor(color)
+        if stage == 3 and (self.moving_x ~= 0 or self.moving_y ~= 0) then
+            self.sprite.x = math.sin(Kristal.getTime() * 90) * 1.5
+            self.sprite.y = math.cos(Kristal.getTime() * 110) * 1.5
+        else
+            self.sprite.x, self.sprite.y = 0, 0
+        end
+    end
     if self.cyan_active and self.spin_visual and self.spin_visual.parent then
         self.afterimage_timer = self.afterimage_timer + DTMULT
         if self.afterimage_timer >= 2 then

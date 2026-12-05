@@ -596,7 +596,7 @@ function BattleUI:drawState()
             Draw.setColor(PALETTE["action_health_bg"])
             love.graphics.rectangle("fill", 400, 55 + ((index - page_offset - 1) * 30), 101, 16)
 
-            local percentage = Game.battle.party[index].chara:getHealth() / Game.battle.party[index].chara:getStat("health")
+            local percentage = Game.battle.party[index].chara:getHealth() / math.max(1, Game.battle.party[index].chara:getStat("health"))
             -- Chapter 3 introduces this lower limit, but all chapters in Kristal might as well have it
             -- Swooning is the only time you can ever see it this low
             percentage = math.max(-1, percentage)
