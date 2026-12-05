@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 10,
-  nextobjectid = 15,
+  nextobjectid = 16,
   backgroundcolor = { 0, 0, 0 },
   properties = {
     ["inside"] = true,
@@ -339,6 +339,25 @@ return {
             ["actor"] = "redacted",
             ["chase"] = false,
             ["encounter"] = "ralsei",
+            ["once"] = false
+          }
+        },
+        {
+          id = 15,
+          name = "enemy",
+          type = "",
+          shape = "rectangle",
+          x = 400,
+          y = 200,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["actor"] = "tainted_vessel",
+            ["chase"] = false,
+            ["encounter"] = "tainted_vessel",
             ["once"] = false
           }
         }

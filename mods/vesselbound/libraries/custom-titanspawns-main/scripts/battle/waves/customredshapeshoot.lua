@@ -16,7 +16,7 @@ end
 function RedShoot:onStart()
     Game.battle.soul.toggle = true
 
-    local sound = Assets.playSound("snd_spawn_attack")
+    local sound = Assets.playSound("spawn_attack")
     sound:setLooping(true)
 
 
@@ -103,7 +103,7 @@ function RedShoot:onEnd()
 
     attacker:setColor(COLORS.white)
 
-    Assets.stopSound("snd_spawn_attack")
+    Assets.stopSound("spawn_attack")
 end
 
 return RedShoot

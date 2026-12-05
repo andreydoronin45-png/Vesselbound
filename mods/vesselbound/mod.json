@@ -47,6 +47,8 @@
     },
     "equipment": {},
     "libraries": [
+        "Tainted Vessel Encounter",
+        "borders",
         "custom-titanspawns-main",
         "kristal-chapter4-lib-main",
         "SOUL_lib",

@@ -53,6 +53,54 @@ function Game:encounter(encounter, transition, enemy, context)
         end
         return
     end
+	
+	    if encounter_id == "roaring_knight_kris" and not self.battle then
+        local vessel = self:getPartyMember("vessel")
+        local susie = self:getPartyMember("susie")
+        local ralsei = self:getPartyMember("ralsei")
+        assert(vessel and susie and ralsei, "This encounter requires vessel, susie, and ralsei")
+
+        local previous_party = self.party
+        local custom_party = {vessel, susie, ralsei}
+        self.party = custom_party
+        self.vesselbound_pending_party = custom_party
+
+        local ok, err = pcall(super.encounter, self, encounter, transition, enemy, context)
+        self.vesselbound_pending_party = nil
+        if not ok then
+            self.party = previous_party
+            error(err, 0)
+        end
+        if self.battle then
+            self.battle.vesselbound_previous_party = previous_party
+        else
+            self.party = previous_party
+        end
+        return
+    end
+
+    if (encounter_id == "device_vessel_encounter" or encounter_id == "device_vessel_duo") and not self.battle then
+        local vessel = self:getPartyMember("vessel")
+        assert(vessel, "This encounter requires vessel in the party data")
+
+        local previous_party = self.party
+        local solo_vessel = {vessel}
+        self.party = solo_vessel
+        self.vesselbound_pending_party = solo_vessel
+
+        local ok, err = pcall(super.encounter, self, encounter, transition, enemy, context)
+        self.vesselbound_pending_party = nil
+        if not ok then
+            self.party = previous_party
+            error(err, 0)
+        end
+        if self.battle then
+            self.battle.vesselbound_previous_party = previous_party
+        else
+            self.party = previous_party
+        end
+        return
+    end
     return super.encounter(self, encounter, transition, enemy, context)
 end
 

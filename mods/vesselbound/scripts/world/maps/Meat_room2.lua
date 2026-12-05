@@ -1,5 +1,5 @@
 return {
-  version = "1.10",
+  version = "1.11",
   luaversion = "5.1",
   tiledversion = "1.12.2",
   class = "",
@@ -10,8 +10,11 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 5,
-  nextobjectid = 57,
-  properties = {},
+  nextobjectid = 61,
+  properties = {
+    ["border"] = "meat_factory",
+    ["music"] = "meat_factory"
+  },
   tilesets = {
     {
       name = "Meat_floor",
@@ -861,6 +864,48 @@ return {
           properties = {
             ["text"] = "\"* It's a chest-shaped sign."
           }
+        },
+        {
+          id = 58,
+          name = "asgore_bg",
+          type = "",
+          shape = "point",
+          x = 0,
+          y = 0,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 59,
+          name = "churchfog",
+          type = "",
+          shape = "point",
+          x = 0,
+          y = 0,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 60,
+          name = "gonerbackground_test",
+          type = "",
+          shape = "point",
+          x = 40,
+          y = 0,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
         }
       }
     },

@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="20" height="30" tilewidth="40" tileheight="40" infinite="0" nextlayerid="5" nextobjectid="57">
+<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="20" height="30" tilewidth="40" tileheight="40" infinite="0" nextlayerid="5" nextobjectid="61">
  <editorsettings>
   <export target="Meat_room2.lua" format="lua"/>
  </editorsettings>
+ <properties>
+  <property name="border" value="meat_factory"/>
+  <property name="music" value="meat_factory"/>
+ </properties>
  <tileset firstgid="1" source="../tilesets/Meat_floor.tsx"/>
  <layer id="1" name="Tile Layer 1" width="20" height="30">
   <data encoding="csv">
@@ -139,6 +143,15 @@
    <properties>
     <property name="text" value="&quot;* It's a chest-shaped sign."/>
    </properties>
+   <point/>
+  </object>
+  <object id="58" name="asgore_bg" x="0" y="0">
+   <point/>
+  </object>
+  <object id="59" name="churchfog" x="0" y="0">
+   <point/>
+  </object>
+  <object id="60" name="gonerbackground_test" x="40" y="0">
    <point/>
   </object>
  </objectgroup>
