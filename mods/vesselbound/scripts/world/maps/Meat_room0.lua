@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 5,
-  nextobjectid = 23,
+  nextobjectid = 25,
   properties = {
     ["border"] = "meat_factory"
   },
@@ -379,6 +379,36 @@ return {
           opacity = 1,
           visible = true,
           properties = {}
+        },
+        {
+          id = 23,
+          name = "panel",
+          type = "",
+          shape = "point",
+          x = 560,
+          y = 400,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 24,
+          name = "interactable",
+          type = "",
+          shape = "rectangle",
+          x = 520,
+          y = 440,
+          width = 80,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["text"] = "* [MEAT FACTORY — ENTRANCE]"
+          }
         }
       }
     }
