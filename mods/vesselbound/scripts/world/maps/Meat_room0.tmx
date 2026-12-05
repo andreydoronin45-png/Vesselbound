@@ -5,7 +5,7 @@
  </editorsettings>
  <properties>
   <property name="border" value="meat_factory"/>
-  <property name="keep_music" type="bool" value="true"/>
+  <property name="music" value="meat_factory"/>
  </properties>
  <tileset firstgid="1" source="../tilesets/Meat_floor.tsx"/>
  <tileset firstgid="17" source="../tilesets/Meat_wall.tsx"/>

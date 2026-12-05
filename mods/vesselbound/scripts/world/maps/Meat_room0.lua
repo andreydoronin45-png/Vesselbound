@@ -13,7 +13,7 @@ return {
   nextobjectid = 27,
   properties = {
     ["border"] = "meat_factory",
-    ["keep_music"] = true
+    ["music"] = "meat_factory"
   },
   tilesets = {
     {
