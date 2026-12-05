@@ -93,23 +93,47 @@ function lib:onBorderDraw(border_sprite)
 
     if border_sprite == "glow" then
         love.graphics.setColor(0, 0, 0, BORDER_ALPHA)
-        love.graphics.rectangle("fill", -8, -8, SCREEN_WIDTH+16, SCREEN_HEIGHT+16)
+        love.graphics.rectangle("fill", -8, -8, BORDER_WIDTH * BORDER_SCALE + 16, BORDER_HEIGHT * BORDER_SCALE + 16)
 
-        local offset = (Kristal.getTime() * 30)
-        for i = 1, 8 do
-            local width = (1 + math.sin(offset / 30)) * i * 8
+        local barrier = Game.world and Game.world.map and Game.world.map:getEvent("utbarrier")
+        if barrier and barrier.wave_layers and #barrier.wave_layers > 0 then
+            local outer_steps = 24
+            local base_phase = barrier.wave_layers[1].wave_phase
 
-            love.graphics.setLineWidth(width)
-            love.graphics.setColor(0.5, 0.5, 0.5, 0.1 * BORDER_ALPHA)
+            for step = outer_steps, 1, -1 do
+                local phase = base_phase + (step * 0.65)
+                local r, g, b = barrier:getWaveColor(phase)
 
-            local left = 160 - width / 2
-            local top = 30 - width / 2
+                local edge_fade = 1.0 - ((step - 1) / outer_steps) * 0.45
 
-            love.graphics.rectangle("line", left, top, 640 + width, 480 + width)
+                local expand_x = step * 10
+                local expand_y = step * 8
+
+                love.graphics.setColor(r * edge_fade, g * edge_fade, b * edge_fade, BORDER_ALPHA)
+                love.graphics.rectangle(
+                    "fill",
+                    160 - expand_x,
+                    30 - expand_y,
+                    640 + expand_x * 2,
+                    480 + expand_y * 2
+                )
+            end
+        else
+            local offset = (Kristal.getTime() * 30)
+            for i = 1, 8 do
+                local width = (1 + math.sin(offset / 30)) * i * 8
+
+                love.graphics.setLineWidth(width)
+                love.graphics.setColor(0.5, 0.5, 0.5, 0.1 * BORDER_ALPHA)
+
+                local left = 160 - width / 2
+                local top = 30 - width / 2
+
+                love.graphics.rectangle("line", left, top, 640 + width, 480 + width)
+            end
         end
     end
 end
-
 function lib:registerDebugOptions(debug)
     debug:registerOption("main", "Borders", "Enter the border test menu.", function() debug:enterMenu("border_menu", 1) end)
 

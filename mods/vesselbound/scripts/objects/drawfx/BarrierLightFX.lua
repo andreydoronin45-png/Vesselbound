@@ -6,7 +6,9 @@ function BarrierLightFX:init(priority)
     self.shader = love.graphics.newShader([[
         extern vec2 canvas_size;
         extern vec3 barrier_light_color;
+        extern vec3 ahead_light_color;
         extern number light_intensity;
+        extern number ahead_intensity;
         extern number silhouette_darkness;
 
         vec4 effect(vec4 color, Image tex, vec2 tex_coord, vec2 screen_coord) {
@@ -26,19 +28,41 @@ function BarrierLightFX:init(priority)
             float color_factor = smoothstep(0.15, 0.85, light_intensity);
             vec3 tinted_base = mix(grayscale_rgb, pixel.rgb, color_factor);
 
-            vec2 pixel_step = vec2(3.0 / canvas_size.x, 3.0 / canvas_size.y);
-            float alpha_top   = Texel(tex, tex_coord + vec2(0.0, -pixel_step.y)).a;
-            float alpha_left  = Texel(tex, tex_coord + vec2(-pixel_step.x, 0.0)).a;
-            float alpha_right = Texel(tex, tex_coord + vec2(pixel_step.x, 0.0)).a;
+            vec2 step_inner = vec2(1.5 / canvas_size.x, 1.5 / canvas_size.y);
+            vec2 step_outer = vec2(3.5 / canvas_size.x, 3.5 / canvas_size.y);
 
-            float rim_mask = 0.0;
-            if (alpha_top < 0.5) rim_mask += 0.9;
-            if (alpha_left < 0.5) rim_mask += 0.5;
-            if (alpha_right < 0.5) rim_mask += 0.5;
-            rim_mask = clamp(rim_mask, 0.0, 1.0);
+            float top_in    = Texel(tex, tex_coord + vec2(0.0, -step_inner.y)).a;
+            float left_in   = Texel(tex, tex_coord + vec2(-step_inner.x, 0.0)).a;
+            float right_in  = Texel(tex, tex_coord + vec2(step_inner.x, 0.0)).a;
+
+            float top_out   = Texel(tex, tex_coord + vec2(0.0, -step_outer.y)).a;
+            float left_out  = Texel(tex, tex_coord + vec2(-step_outer.x, 0.0)).a;
+            float right_out = Texel(tex, tex_coord + vec2(step_outer.x, 0.0)).a;
+
+            float inner_rim = 0.0;
+            if (top_in < 0.5)   inner_rim += 1.0;
+            if (left_in < 0.5)  inner_rim += 0.6;
+            if (right_in < 0.5) inner_rim += 0.6;
+            inner_rim = clamp(inner_rim, 0.0, 1.0);
+
+            float outer_rim = 0.0;
+            if (top_out < 0.5)   outer_rim += 0.65;
+            if (left_out < 0.5)  outer_rim += 0.35;
+            if (right_out < 0.5) outer_rim += 0.35;
+            outer_rim = clamp(outer_rim, 0.0, 1.0);
+
+            float combined_rim = clamp(inner_rim * 0.75 + outer_rim * 0.45, 0.0, 1.0);
+
+            float height_falloff = mix(1.15, 0.55, tex_coord.y);
 
             vec3 shaded_rgb = mix(tinted_base * (1.0 - silhouette_darkness), tinted_base, light_intensity);
-            vec3 rim_glow = (barrier_light_color * rim_mask * light_intensity * 1.15) + (barrier_light_color * light_intensity * 0.25);
+
+            float shadow_factor = 1.0 - light_intensity;
+            float backlight_power = shadow_factor * mix(0.45, 1.35, ahead_intensity);
+
+            vec3 rim_color = max(ahead_light_color, vec3(0.82));
+            vec3 rim_glow = (rim_color * combined_rim * backlight_power * height_falloff)
+                          + (barrier_light_color * light_intensity * 0.22);
 
             return vec4(shaded_rgb + rim_glow, pixel.a);
         }
@@ -49,12 +73,14 @@ function BarrierLightFX:draw(texture)
     local barrier = Game.world and Game.world.map and Game.world.map:getEvent("utbarrier")
 
     local red, green, blue = 1, 1, 1
+    local ahead_r, ahead_g, ahead_b = 1, 1, 1
     local light_intensity = 0.0
+    local ahead_intensity = 0.0
 
     if self.parent and barrier then
         local sample_x = self.parent.x
         local sample_y = self.parent.y - 20
-        red, green, blue = barrier:getLightAt(sample_x, sample_y)
+        red, green, blue, ahead_intensity, ahead_r, ahead_g, ahead_b = barrier:getLightAt(sample_x, sample_y)
         light_intensity = (red + green + blue) / 3
     end
 
@@ -63,8 +89,10 @@ function BarrierLightFX:draw(texture)
 
     self.shader:send("canvas_size", { texture:getWidth(), texture:getHeight() })
     self.shader:send("barrier_light_color", { red, green, blue })
+    self.shader:send("ahead_light_color", { ahead_r or red, ahead_g or green, ahead_b or blue })
     self.shader:send("light_intensity", light_intensity)
-    self.shader:send("silhouette_darkness", 0.35)
+    self.shader:send("ahead_intensity", ahead_intensity or light_intensity)
+    self.shader:send("silhouette_darkness", 0.42)
 
     Draw.draw(texture)
     love.graphics.setShader(prev_shader)
