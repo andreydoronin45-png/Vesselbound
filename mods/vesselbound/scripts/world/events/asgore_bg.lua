@@ -40,7 +40,7 @@ function AsgoreBG:onAdd(parent)
     local bg_controller = self
     local ember_renderer = Object(0, 0)
     ember_renderer:setParallax(0, 0)
-    ember_renderer:setLayer(WORLD_LAYERS["top"])
+    ember_renderer:setLayer((WORLD_LAYERS["objects"] or 0.4) + 0.05)
 
     function ember_renderer:draw()
         bg_controller:drawEmbers()
