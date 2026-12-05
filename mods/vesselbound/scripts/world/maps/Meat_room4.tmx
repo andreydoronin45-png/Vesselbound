@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="45" height="32" tilewidth="40" tileheight="40" infinite="0" nextlayerid="7" nextobjectid="71">
+ <editorsettings>
+  <export target="Meat_room4.lua" format="lua"/>
+ </editorsettings>
+ <tileset firstgid="1" source="../tilesets/Meat_floor.tsx"/>
+ <layer id="1" name="Tile Layer 1" width="45" height="32">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,14,14,14,14,14,14,14,14,14,14,14,14,14,14,9,9,9,9,9,9,9,9,9,9,9,9,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,14,14,14,14,14,14,14,14,14,14,14,14,14,14,9,9,9,9,9,9,9,9,9,9,9,9,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,9,9,9,9,9,14,14,14,14,14,14,14,14,14,9,9,9,9,9,9,9,9,9,9,9,9,0,0,0,0,0,0,0,0,0,
+14,14,14,14,14,14,14,14,14,9,9,9,9,9,9,14,14,14,14,14,14,14,14,14,9,14,14,14,14,14,14,14,14,14,14,14,9,9,9,9,9,9,9,9,9,
+14,14,14,14,14,14,14,14,14,9,9,9,9,9,9,14,14,14,14,14,14,14,14,14,9,14,14,14,14,14,14,14,14,14,14,14,9,9,9,9,9,9,9,9,9,
+13,0,13,0,13,0,13,0,13,0,9,9,9,9,9,14,14,14,14,14,14,14,14,14,9,9,9,9,9,9,9,9,9,9,14,14,13,0,13,0,13,0,13,0,13,
+6,0,6,0,6,0,6,0,6,0,14,14,14,14,14,14,14,14,14,14,14,14,14,14,9,9,9,9,9,9,9,9,9,9,14,14,6,0,6,0,6,0,6,0,6,
+6,0,6,0,6,0,6,0,6,0,14,14,14,14,14,14,14,14,14,14,14,14,14,14,9,9,9,9,9,9,9,9,9,9,14,14,6,0,6,0,6,0,6,0,6,
+6,0,6,0,6,0,6,0,6,0,9,9,9,9,9,9,14,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,14,14,6,0,6,0,6,0,6,0,6,
+6,0,6,0,6,0,6,0,6,0,5,0,5,0,13,1,13,0,5,0,5,0,5,0,13,0,13,0,13,0,13,0,13,1,13,1,2,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,5,0,5,0,5,0,5,0,5,0,5,0,5,0,6,0,6,0,6,0,6,0,6,1,6,1,2,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,5,0,5,0,5,0,5,0,5,0,5,0,5,0,6,0,6,0,6,0,6,0,6,1,6,1,2,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,5,0,5,0,5,0,5,0,5,0,5,0,5,0,6,0,6,0,6,0,6,0,6,1,6,1,2,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup id="5" name="collision">
+  <object id="31" x="0" y="640" width="400" height="40"/>
+  <object id="32" x="360" y="560" width="40" height="80"/>
+  <object id="39" x="0" y="760" width="400" height="40"/>
+  <object id="40" x="360" y="800" width="40" height="80"/>
+  <object id="49" x="360" y="520" width="40" height="40"/>
+  <object id="50" x="400" y="480" width="1040" height="40"/>
+  <object id="53" x="400" y="920" width="1040" height="40"/>
+  <object id="54" x="1440" y="760" width="40" height="200"/>
+  <object id="55" x="1480" y="760" width="320" height="40"/>
+  <object id="56" x="1440" y="520" width="40" height="160"/>
+  <object id="57" x="1480" y="640" width="320" height="40"/>
+  <object id="58" x="360" y="880" width="40" height="40"/>
+ </objectgroup>
+ <objectgroup id="3" name="objects">
+  <object id="11" name="enemy" x="812" y="680" width="40" height="40">
+   <properties>
+    <property name="actor" value="device_vessel"/>
+    <property name="chase" type="bool" value="true"/>
+    <property name="chasespeed" value="4"/>
+    <property name="chasetype" value="linear"/>
+    <property name="encounter" value="device_vessel_encounter"/>
+    <property name="group" value="vessel1"/>
+    <property name="path" value="enemy_path"/>
+    <property name="progress" value="1"/>
+   </properties>
+  </object>
+  <object id="62" name="enemy" x="717" y="735" width="40" height="40">
+   <properties>
+    <property name="actor" value="device_vessel"/>
+    <property name="chase" type="bool" value="true"/>
+    <property name="chasespeed" value="4"/>
+    <property name="chasetype" value="linear"/>
+    <property name="encounter" value="device_vessel_encounter"/>
+    <property name="group" value="vessel1"/>
+    <property name="path" value="enemy_path"/>
+    <property name="progress" value="1"/>
+   </properties>
+  </object>
+  <object id="46" name="enemy" x="774" y="534" width="40" height="40">
+   <properties>
+    <property name="actor" value="device_vessel"/>
+    <property name="chase" type="bool" value="true"/>
+    <property name="chasespeed" value="4"/>
+    <property name="chasetype" value="linear"/>
+    <property name="encounter" value="device_vessel_encounter"/>
+    <property name="group" value="vessel1"/>
+    <property name="progress" value="1"/>
+   </properties>
+  </object>
+  <object id="47" name="enemy" x="560" y="520" width="40" height="40">
+   <properties>
+    <property name="actor" value="device_vessel"/>
+    <property name="chase" type="bool" value="true"/>
+    <property name="chasespeed" value="4"/>
+    <property name="chasetype" value="linear"/>
+    <property name="encounter" value="device_vessel_encounter"/>
+    <property name="group" value="vessel1"/>
+    <property name="path" value="enemy_path"/>
+    <property name="progress" value="1"/>
+   </properties>
+  </object>
+  <object id="29" name="enemy" x="792" y="858" width="40" height="40">
+   <properties>
+    <property name="actor" value="device_vessel"/>
+    <property name="chase" type="bool" value="true"/>
+    <property name="chasespeed" value="4"/>
+    <property name="chasetype" value="linear"/>
+    <property name="encounter" value="device_vessel_encounter"/>
+    <property name="group" value="vessel1"/>
+    <property name="path" value="enemy_path"/>
+    <property name="progress" value="1"/>
+   </properties>
+  </object>
+  <object id="30" name="enemy" x="550" y="876" width="40" height="40">
+   <properties>
+    <property name="actor" value="device_vessel"/>
+    <property name="chase" type="bool" value="true"/>
+    <property name="chasespeed" value="4"/>
+    <property name="chasetype" value="linear"/>
+    <property name="encounter" value="device_vessel_encounter"/>
+    <property name="group" value="vessel1"/>
+    <property name="path" value="enemy_path"/>
+    <property name="progress" value="1"/>
+   </properties>
+  </object>
+  <object id="65" name="enemy" x="671" y="849" width="40" height="40">
+   <properties>
+    <property name="actor" value="device_vessel"/>
+    <property name="chase" type="bool" value="true"/>
+    <property name="chasespeed" value="4"/>
+    <property name="chasetype" value="linear"/>
+    <property name="encounter" value="device_vessel_encounter"/>
+    <property name="group" value="vessel1"/>
+    <property name="path" value="enemy_path"/>
+    <property name="progress" value="1"/>
+   </properties>
+  </object>
+  <object id="28" name="enemy" x="580" y="688" width="40" height="40">
+   <properties>
+    <property name="actor" value="device_vessel"/>
+    <property name="chase" type="bool" value="true"/>
+    <property name="chasespeed" value="4"/>
+    <property name="chasetype" value="linear"/>
+    <property name="encounter" value="device_vessel_encounter"/>
+    <property name="group" value="vessel1"/>
+    <property name="path" value="enemy_path"/>
+    <property name="progress" value="1"/>
+   </properties>
+  </object>
+  <object id="61" name="enemy" x="513" y="608" width="40" height="40">
+   <properties>
+    <property name="actor" value="device_vessel"/>
+    <property name="chase" type="bool" value="true"/>
+    <property name="chasespeed" value="4"/>
+    <property name="chasetype" value="linear"/>
+    <property name="encounter" value="device_vessel_encounter"/>
+    <property name="group" value="vessel1"/>
+    <property name="path" value="enemy_path"/>
+    <property name="progress" value="1"/>
+   </properties>
+  </object>
+  <object id="63" name="enemy" x="683" y="625" width="40" height="40">
+   <properties>
+    <property name="actor" value="device_vessel"/>
+    <property name="chase" type="bool" value="true"/>
+    <property name="chasespeed" value="4"/>
+    <property name="chasetype" value="linear"/>
+    <property name="encounter" value="device_vessel_encounter"/>
+    <property name="group" value="vessel1"/>
+    <property name="path" value="enemy_path"/>
+    <property name="progress" value="1"/>
+   </properties>
+  </object>
+  <object id="60" name="enemy" x="600" y="789" width="40" height="40">
+   <properties>
+    <property name="actor" value="device_vessel"/>
+    <property name="chase" type="bool" value="true"/>
+    <property name="chasespeed" value="4"/>
+    <property name="chasetype" value="linear"/>
+    <property name="encounter" value="device_vessel_encounter"/>
+    <property name="group" value="vessel1"/>
+    <property name="path" value="enemy_path"/>
+    <property name="progress" value="1"/>
+   </properties>
+  </object>
+  <object id="64" name="transition" x="-40" y="680" width="40" height="80">
+   <properties>
+    <property name="map" value="Meat_room1"/>
+    <property name="marker" value="exit"/>
+   </properties>
+  </object>
+  <object id="69" name="asgore_bg" x="0" y="0">
+   <point/>
+  </object>
+  <object id="70" name="npc" x="1320" y="560">
+   <properties>
+    <property name="actor" value="device_vessel"/>
+    <property name="text1" value="* Ah,[wait:5] you've arrived..."/>
+    <property name="text2" value="* I take it you haven't had a warm welcome?"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="6" name="enemycollision">
+  <object id="43" x="320" y="680" width="40" height="80"/>
+ </objectgroup>
+ <objectgroup id="4" name="markers">
+  <object id="24" name="spawn" x="280" y="720">
+   <point/>
+  </object>
+  <object id="67" name="entrance" x="40" y="720">
+   <point/>
+  </object>
+  <object id="68" name="exit" x="1760" y="720">
+   <point/>
+  </object>
+ </objectgroup>
+</map>
