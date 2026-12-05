@@ -6,12 +6,21 @@ local BEGIN_INTERVAL = 0.88
 local END_INTERVAL = 0.72
 local POSE_STEP = 0.083
 local LAST_FRAME_HOLD = 0.19
+local POSE_CENTER_Y = {
+    idle = 66.5,
+    attack_5 = 65,
+    attack_6 = 66,
+    attack_7 = 66,
+    attack_8 = 69,
+    attack_9 = 69
+}
 
 function KnightFireSwing:init()
     super.init(self)
     self.time = 11
     self.tier = math.min(3, math.floor((math.max(1, Game.battle.turn_count) - 1) / 3) + 1)
 
+    if self.tier == 3 then self.time = 24.75 end
     self:setArenaSize(ARENA_WIDTH, ARENA_HEIGHT)
 end
 
@@ -69,7 +78,12 @@ function KnightFireSwing:teleport(attacker, wait)
     self.teleporting[attacker] = true
     local sprites = {attacker.sprite, attacker.overlay_sprite}
     for _, sprite in ipairs(sprites) do
-        self.timer:tween(0.30, sprite, {scale_y = state[sprite].scale_y * 0.08}, "in-quad")
+        local original = state[sprite]
+        local pivot_x = sprite:getScaleOriginExact()
+        local offset = sprite:getOffset()
+        local center_y = POSE_CENTER_Y[sprite.sprite] or (sprite.texture and sprite.texture:getHeight() / 2 or sprite.height / 2)
+        sprite:setScaleOriginExact(pivot_x, offset[2] + center_y)
+        self.timer:tween(0.30, sprite, {scale_y = original.scale_y * 0.08}, "in-quad")
     end
     self.timer:tween(0.30, attacker, {x = attacker.x + (left and 18 or -18)}, "in-quad")
     wait(0.30)
@@ -83,6 +97,9 @@ function KnightFireSwing:teleport(attacker, wait)
     for _, sprite in ipairs(sprites) do
         local original = state[sprite]
         sprite.scale_y = original.scale_y
+        sprite.scale_origin_x = original.scale_origin_x
+        sprite.scale_origin_y = original.scale_origin_y
+        sprite.scale_origin_exact = original.scale_origin_exact
         sprite.flip_x = (left and original.flip_x) or (not left and not original.flip_x)
         sprite.visible = original.visible
     end
@@ -99,9 +116,17 @@ function KnightFireSwing:onStart()
     self.teleporting = {}
     for _, attacker in ipairs(self:getAttackers()) do
         self.base_y[attacker] = attacker.y
-        local state = {x = attacker.x}
+        local state = {x = attacker.x, layer = attacker.layer}
+        attacker:setLayer(math.max(attacker.layer, BATTLE_LAYERS["above_battlers"]))
         for _, sprite in ipairs({attacker.sprite, attacker.overlay_sprite}) do
-            state[sprite] = {scale_y = sprite.scale_y, flip_x = sprite.flip_x, visible = sprite.visible}
+            state[sprite] = {
+                scale_y = sprite.scale_y,
+                flip_x = sprite.flip_x,
+                visible = sprite.visible,
+                scale_origin_x = sprite.scale_origin_x,
+                scale_origin_y = sprite.scale_origin_y,
+                scale_origin_exact = sprite.scale_origin_exact
+            }
         end
         self.original[attacker] = state
         self.on_left[attacker] = false
@@ -112,11 +137,11 @@ function KnightFireSwing:onStart()
     self.timer:script(function(wait)
         local elapsed = 0
         local swing = 0
-        while elapsed < self.time - 1 do
+        while elapsed < 10 do
             local t = math.min(elapsed / RAMP_TIME, 1)
             local interval = BEGIN_INTERVAL + (END_INTERVAL - BEGIN_INTERVAL) * t
             swing = swing + 1
-            local teleport = self.tier >= 2 and swing % 3 == 0 and elapsed + interval < self.time - 0.5
+            local teleport = self.tier >= 2 and swing % 3 == 0 and elapsed + interval < 10.5
             wait(teleport and interval - 0.30 or interval)
             elapsed = elapsed + interval
             if not Game.battle or not Game.battle.soul then return end
@@ -127,7 +152,7 @@ function KnightFireSwing:onStart()
                 end
                 if not attacker.parent then return end
                 self:fire(attacker, t)
-                if self.tier == 3 and swing % 3 == 1 and elapsed < self.time - 1.6 then
+                if self.tier == 3 and swing % 3 == 1 and elapsed < 9.4 then
                     wait(0.12)
                     self:teleport(attacker, wait)
                     elapsed = elapsed + 0.42 + DT
@@ -136,12 +161,85 @@ function KnightFireSwing:onStart()
                 end
             end
         end
+        if self.tier == 3 then self:firestorm(wait) end
     end)
+end
+
+function KnightFireSwing:track(object)
+    return object
+end
+
+function KnightFireSwing:spawnEffect(texture, x, y, layer)
+    local effect = self:spawnSprite(texture, x, y, BATTLE_LAYERS["below_soul"])
+    effect:setOrigin(0.5, 0.5)
+    local getDrawColor = effect.getDrawColor
+    function effect:getDrawColor()
+        local r, g, b, a = getDrawColor(self)
+        return r, g, b, a
+    end
+    return effect
+end
+
+function KnightFireSwing:releaseStars() end
+
+function KnightFireSwing:clashExplosion(x, y, rotation)
+    Registry.getWave("knight_explosion_slashes").makeExplosion(self, x, y, rotation, false, 0, 3, true)
+    Assets.playSound("bell")
+end
+
+function KnightFireSwing:firestorm(wait)
+    self.fixed_height = true
+    local attacker = self:getAttackers()[1]
+    if not attacker or not attacker.parent then return end
+    local cx, cy = Game.battle.arena:getCenter()
+    for _, offset in ipairs({-60, 60, -30, 30}) do
+        self:teleport(attacker, wait)
+        if not attacker.parent then return end
+        self.timer:tween(0.20, attacker, {y = self.base_y[attacker] + offset}, "out-quad")
+        wait(0.25)
+        self:fire(attacker, 0.6)
+        wait(0.55)
+    end
+    wait(0.8)
+    self.animation_serial = (self.animation_serial or 0) + 1
+    self:setAttackFrame(attacker, 5)
+    self.timer:tween(0.25, attacker, {y = self.base_y[attacker]}, "out-quad")
+    Assets.playSound("knight_drawpower", 1.5, 0.8)
+    Assets.playSound("chargeshot_charge", 1.05, 1.0)
+    local sword_x, sword_y = attacker.sprite:getRelativePos(59.5, 44, Game.battle)
+    local shine = self:spawnSprite("effects/explosion_vfx_shine", sword_x, sword_y, BATTLE_LAYERS["above_bullets"] + 3)
+    shine:setOrigin(0.5, 0.5)
+    local updateShine = shine.update
+    function shine:update()
+        updateShine(self)
+        if attacker.parent and Game.battle then
+            local sx, sy = attacker.sprite:getRelativePos(59.5, 44, Game.battle)
+            self.x, self.y = sx, sy
+        end
+    end
+    shine:setScale(0.05)
+    shine.alpha = 0
+    self.timer:tween(1.05, shine, {scale_x = 0.5, scale_y = 0.5, alpha = 0.9}, "out-quad")
+    self.timer:tween(1.25, shine, {rotation = math.pi / 2}, "linear")
+    wait(1.05)
+    self.timer:tween(0.3, shine, {scale_x = 0.9, scale_y = 0.9, alpha = 0}, "out-quad")
+    wait(0.3)
+    if shine.parent then shine:remove() end
+    if not attacker.parent then return end
+    self:playSwordAnimation(attacker)
+    wait(2 * POSE_STEP)
+    if not attacker.parent then return end
+    local dir = self.on_left[attacker] and 0 or math.pi
+    local x = cx + (self.on_left[attacker] and -1 or 1) * (ARENA_WIDTH / 2 + 70)
+    Assets.playSound("scytheburst")
+    self:spawnBullet("knight_giant_fire_sword", x, cy, dir)
+    wait(4.0)
+    self:setFinished()
 end
 
 function KnightFireSwing:update()
     super.update(self)
-    if not Game.battle or not Game.battle.soul or not self.base_y then return end
+    if self.fixed_height or not Game.battle or not Game.battle.soul or not self.base_y then return end
     local delta_y = Game.battle.soul.y - self.soul_base_y
     for attacker, base_y in pairs(self.base_y) do
         if attacker.parent then
@@ -162,9 +260,13 @@ function KnightFireSwing:onEnd(death)
             local state = self.original[attacker]
             if state then
                 attacker.x = state.x
+                attacker:setLayer(state.layer)
                 for _, sprite in ipairs({attacker.sprite, attacker.overlay_sprite}) do
                     local original = state[sprite]
                     sprite.scale_y = original.scale_y
+                    sprite.scale_origin_x = original.scale_origin_x
+                    sprite.scale_origin_y = original.scale_origin_y
+                    sprite.scale_origin_exact = original.scale_origin_exact
                     sprite.flip_x = original.flip_x
                     sprite.visible = original.visible
                 end

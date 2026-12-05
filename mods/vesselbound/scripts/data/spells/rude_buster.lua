@@ -76,7 +76,7 @@ function spell:getDamage(user, target, damage_bonus)
     local damage = math.ceil(magic_part + attack_part - (target.defense * 3))
     if target.id == "roaring_knight_kris" then
         damage = math.ceil(damage * 1.25)
-        return MathUtils.round((damage + (damage_bonus or 0)) / 2)
+        return math.ceil(MathUtils.round((damage + (damage_bonus or 0)) / 2) * 1.25)
     end
     damage = damage + (damage_bonus or 0)
     return damage

@@ -96,6 +96,9 @@ function Battle:nextTurn()
     self.ember_burn = nil
     for enemy, amount in pairs(pending) do
         if amount > 0 and not enemy.defeated and enemy.health > 0 and enemy.parent then
+            if enemy.scaleIncomingDamage then
+                amount = enemy:scaleIncomingDamage(amount)
+            end
             enemy.health = math.max(0, enemy.health - amount)
             enemy:statusMessage("damage", amount, {1, 0.5, 0})
             local sound = enemy:getDamageSound() or "damage"

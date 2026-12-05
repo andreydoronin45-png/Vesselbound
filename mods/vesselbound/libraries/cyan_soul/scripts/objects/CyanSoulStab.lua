@@ -42,6 +42,7 @@ function CyanSoulStab:cutBullets()
 end
 
 function CyanSoulStab:update()
+    if self.parent and self.parent.knight_clash then return end
     self.timer = self.timer + DT
 
     self:cutBullets()

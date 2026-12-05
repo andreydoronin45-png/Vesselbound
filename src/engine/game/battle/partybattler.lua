@@ -64,6 +64,8 @@ end
 --- *(Override)*
 ---@return boolean
 function PartyBattler:canTarget()
+    local encounter = Game.battle and Game.battle.encounter
+    if encounter and encounter.merciless then return not self.merciless_shattered and not self.usedup end
     return (not self.is_down)
 end
 
@@ -135,6 +137,14 @@ end
 ---|"swoon" # Whether the damage should swoon the battler instead of downing them
 function PartyBattler:hurt(amount, exact, color, options)
     options = options or {}
+    local encounter = Game.battle.encounter
+    if encounter.merciless then
+        if self.merciless_shattered or self.usedup or encounter.merciless_gameover then return end
+        if self.is_down then
+            encounter:mercilessHit(self)
+            return
+        end
+    end
 
     local swoon = options["swoon"]
 
@@ -254,6 +264,9 @@ end
 
 function PartyBattler:down()
     self.is_down = true
+    if Game.battle.encounter.merciless and not self.usedup then
+        Game.battle.encounter.merciless_forced = self
+    end
     self.sleeping = false
     self.hurting = false
     self:toggleOverlay(true)
@@ -285,6 +298,7 @@ function PartyBattler:setSleeping(sleeping)
 end
 
 function PartyBattler:revive()
+    if self.merciless_shattered then return end
     self.is_down = false
     self:toggleOverlay(false)
 end
@@ -306,6 +320,7 @@ end
 ---@param show_up?          boolean Whether the "UP" status message should show if the battler is revived by the heal
 ---@param playsound?        boolean Whether to play a sound when healed
 function PartyBattler:heal(amount, sparkle_color, show_up, playsound)
+    if self.merciless_shattered then return end
     amount = math.floor(amount)
 
     local max_hp = self.chara:heal(amount, playsound)

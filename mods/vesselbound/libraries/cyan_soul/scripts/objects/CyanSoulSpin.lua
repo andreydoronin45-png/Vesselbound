@@ -60,6 +60,23 @@ function CyanSoulSpin:cutSwept(from_rotation, to_rotation)
         local rotation = from_rotation + (delta * (i / steps))
         self:setTransformForSoulRotation(rotation)
         self:collectCutBullets(cut)
+        for bullet in pairs(cut) do
+            if bullet.parent and bullet.knight_clash_required and bullet.cyan_knife_destroyable ~= false then
+                local soul = self.soul
+                if soul and soul.spinning then
+                    local progress = Utils.clamp((rotation - soul.spin_from_rotation) / soul.spin_angle, 0, 1)
+                    local time = soul.spin_duration * (1 - math.sqrt(1 - progress))
+                    soul.spin_timer = time
+                    soul.current_rotation = rotation
+                    soul.sprite.rotation = rotation
+                    self.timer = time
+                    self.last_cut_rotation = rotation
+                    self:setTransformForSoulRotation(rotation)
+                    CyanSoulBreak.destroyBullet(self, bullet)
+                    if soul.knight_clash then return end
+                end
+            end
+        end
     end
 
     for bullet in pairs(cut) do
@@ -90,6 +107,10 @@ function CyanSoulSpin:syncToSoul(do_cut, rotation_override)
 end
 
 function CyanSoulSpin:update()
+    if self.parent and self.parent.knight_clash then
+        super.update(self)
+        return
+    end
     if self.finishing then
         self.finish_timer = self.finish_timer + DT
 

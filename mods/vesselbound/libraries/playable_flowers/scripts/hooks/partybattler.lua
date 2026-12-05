@@ -63,7 +63,9 @@ end
 
 
 function PartyBattler:onConnect() 
-    if self.connected or not self.chara then return end
+    if self.connected or not self.chara or self.merciless_shattered then return end
+    local encounter = Game.battle and Game.battle.encounter
+    local raw_health = self.chara:getBaseStat("health") + self.chara:getEquipmentBonus("health") + self.chara:getStatBuff("health")
     self.old_color = self.chara.color
     self.connected = true
     self.connected_afterimage_timer = 0
@@ -76,11 +78,11 @@ function PartyBattler:onConnect()
 
     for _, name in ipairs(stat_names) do
         local value = self.chara:getStat(name)
-        local bonus = math.floor(value * 0.5 + 0.5)
+        local bonus = value
         self.chara:addStatBuff(name, bonus)
         self.connection_bonuses[name] = bonus
     end
-    local bonus_health = self.chara:getStat("health")
+    local bonus_health = encounter and encounter.merciless and raw_health or self.chara:getStat("health")
     local health_bonus = bonus_health * 2
     self.chara:addStatBuff("health", health_bonus)
     self.connection_bonuses.health = health_bonus
@@ -100,6 +102,8 @@ end
 
 function PartyBattler:onDisconnect()
     if not self.connected then return end
+    local encounter = Game.battle and Game.battle.encounter
+    local previous_hp = self.chara and self.chara:getHealth()
     if self.chara then
         for stat, amount in pairs(self.connection_bonuses or {}) do
             self.chara:addStatBuff(stat, -amount)
@@ -124,7 +128,12 @@ function PartyBattler:onDisconnect()
     self.previous_weirder = nil
     if self.chara then
         local max_hp = self.chara:getStat("health")
-        self.chara:setHealth(math.min(self.chara:getHealth(), max_hp))
+        if encounter and encounter.merciless then
+            local hp = previous_hp > 0 and math.ceil(previous_hp / 3) or math.floor(previous_hp / 3)
+            self.chara:setHealth(math.min(hp, max_hp))
+        else
+            self.chara:setHealth(math.min(self.chara:getHealth(), max_hp))
+        end
         self:checkHealth(false)
     end
 end

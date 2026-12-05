@@ -744,6 +744,7 @@ end
 --- Called when the [`BattleState`](lua://BattleState) is changed to VICTORY.
 ---@private
 function Battle:onVictory()
+    if self.encounter.merciless then self.encounter:clearMerciless() end
     self:undarken()
     self:hideTargets()
 
@@ -2197,6 +2198,11 @@ end
 
 ---@return "ALL"|PartyBattler
 function Battle:randomTargetOld()
+    if self.encounter.merciless then
+        local target = self.encounter:mercilessTarget()
+        if target then target.targeted = true; target.should_darken = false; return target end
+        return "ALL"
+    end
     -- This is "scr_randomtarget_old".
     local none_targetable = true
     for _, battler in ipairs(self.party) do
@@ -2303,6 +2309,48 @@ function Battle:hurt(amount, exact, target, swoon)
     -- "ANY" will choose the target randomly
     -- "ALL" will hurt the entire party all at once
     target = target or "ANY"
+    if self.encounter.merciless then
+        local encounter = self.encounter
+        if encounter.merciless_gameover or amount <= 0 then return {} end
+        local forced = encounter.merciless_forced
+        local excluded = encounter.merciless_excluded
+        encounter.merciless_forced = nil
+        encounter.merciless_excluded = nil
+        if excluded then
+            target = encounter:mercilessTarget(excluded) or encounter:mercilessTarget()
+            if forced and forced ~= excluded and forced.is_down and not forced.merciless_shattered and not forced.usedup then
+                target = forced
+                encounter.merciless_excluded = forced
+            end
+        elseif forced and forced.is_down and not forced.merciless_shattered and not forced.usedup then
+            target = forced
+            encounter.merciless_excluded = forced
+        end
+        if type(target) == "number" then target = self.party[target] end
+        if target == "ALL" then
+            local hit = {}
+            local living_hit = false
+            for _, battler in ipairs(self.party) do
+                if not battler.merciless_shattered and not battler.usedup and not encounter.merciless_gameover then
+                    hit[#hit + 1] = battler
+                    if not battler.is_down then living_hit = true end
+                    battler:hurt(amount, exact, nil, {all = not battler.is_down})
+                end
+            end
+            if living_hit and not encounter.merciless_gameover then Assets.playSound("hurt") end
+            return hit
+        end
+        if target == "ANY" or not target or target.merciless_shattered or target.usedup then
+            target = encounter:mercilessTarget()
+        elseif target.is_down and target ~= forced and not excluded then
+            target = encounter:mercilessTarget(target) or target
+        end
+        if not target then return {} end
+        target.targeted = true
+        target.should_darken = false
+        target:hurt(amount, exact)
+        return {target}
+    end
 
     -- Alright, first let's try to adjust targets.
 
@@ -2608,6 +2656,7 @@ end
 
 --- Checks to see whether the whole party is downed and starts a [`GameOver`](lua://GameOver.init) if they are
 function Battle:checkGameOver()
+    if self.encounter.merciless_gameover then return end
     for _, battler in ipairs(self.party) do
         if not battler.is_down then
             return

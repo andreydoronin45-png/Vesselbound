@@ -11,7 +11,7 @@ function Connect:init()
 
     self.effect = "?"
     
-    self.description = "Connect for 3 turns: 1.5x AT, DF and MAG, triple max HP. Your Vessel recovers afterward."
+    self.description = "Connect for 3 turns: 2x AT, DF and MAG, triple max HP. Your Vessel recovers afterward."
     
     self.cost = 100
 
@@ -32,7 +32,7 @@ function Connect:onCast(user, target)
     end
 
 
-    if target.connected then return end
+    if target.connected or target.merciless_shattered then return end
     local cutscene = battle:startCutscene("connect", "connect", user, target)
     if not cutscene then return end
     cutscene:after(function()

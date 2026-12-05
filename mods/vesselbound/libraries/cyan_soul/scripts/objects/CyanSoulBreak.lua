@@ -120,8 +120,18 @@ local function spawnCyanCutEffect(bullet)
     end
 end
 
+function CyanSoulBreak.spawnReward(bullet, count)
+    if Game.battle and count > 0 then
+        Game.battle:addChild(CyanKnifeBurst(bullet.x, bullet.y, count))
+    end
+end
+
 function CyanSoulBreak.destroyBullet(source, bullet)
     if not bullet or not bullet.parent or bullet.cyan_knife_destroyable == false then return end
+    if bullet.onCyanClash then
+        bullet:onCyanClash(source)
+        return
+    end
     Kristal.callEvent("onCyanKnifeCutBullet", source, bullet)
     spawnCyanCutEffect(bullet)
     Assets.playSound("bell")
