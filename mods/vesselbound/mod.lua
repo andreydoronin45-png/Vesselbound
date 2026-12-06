@@ -5,6 +5,21 @@ function Mod:init()
         return Squeak(data.x, data.y, {data.width, data.height, data.polygon})
     end)
 
+    Utils.hook(Kristal, "draw", function(orig, ...)
+        local barrier = Game and Game.world and Game.world.map and Game.world.map:getEvent("utbarrier3d")
+        if barrier and barrier.drawNativeHD then
+            local win_w, win_h = love.graphics.getDimensions()
+            local scale = math.min(win_w / SCREEN_WIDTH, win_h / SCREEN_HEIGHT)
+            if Kristal.getBorder() and BORDER_SCALE then
+                scale = BORDER_SCALE
+            end
+            local ox = (win_w - SCREEN_WIDTH * scale) * 0.5
+            local oy = (win_h - SCREEN_HEIGHT * scale) * 0.5
+            barrier:drawNativeHD(ox, oy, scale)
+        end
+        orig(...)
+    end)
+
     Mod.logger:info("Loaded " .. self.info.name .. "!")
 end
 

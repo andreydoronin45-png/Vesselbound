@@ -80,7 +80,7 @@ function BarrierTileFX:init(priority)
 end
 
 function BarrierTileFX:draw(texture)
-    local barrier = Game.world and Game.world.map and Game.world.map:getEvent("utbarrier")
+    local barrier = Game.world and Game.world.map and (Game.world.map:getEvent("utbarrier") or Game.world.map:getEvent("utbarrier3d"))
     if not barrier then
         Draw.draw(texture)
         return

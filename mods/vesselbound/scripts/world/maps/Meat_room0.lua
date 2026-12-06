@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 5,
-  nextobjectid = 27,
+  nextobjectid = 28,
   properties = {
     ["border"] = "meat_factory",
     ["music"] = "meat_factory"
@@ -31,8 +31,7 @@ return {
     {
       name = "true_lab-export",
       firstgid = 105,
-      filename = "../tilesets/true_lab-export.tsx",
-      exportfilename = "../tilesets/true_lab-export.lua"
+      filename = "../tilesets/true_lab-export.tsx"
     }
   },
   layers = {

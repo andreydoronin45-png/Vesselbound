@@ -95,7 +95,7 @@ function lib:onBorderDraw(border_sprite)
         love.graphics.setColor(0, 0, 0, BORDER_ALPHA)
         love.graphics.rectangle("fill", -8, -8, BORDER_WIDTH * BORDER_SCALE + 16, BORDER_HEIGHT * BORDER_SCALE + 16)
 
-        local barrier = Game.world and Game.world.map and Game.world.map:getEvent("utbarrier")
+        local barrier = Game.world and Game.world.map and (Game.world.map:getEvent("utbarrier") or Game.world.map:getEvent("utbarrier3d"))
         if barrier and barrier.wave_layers and #barrier.wave_layers > 0 then
             local outer_steps = 24
             local base_phase = barrier.wave_layers[1].wave_phase

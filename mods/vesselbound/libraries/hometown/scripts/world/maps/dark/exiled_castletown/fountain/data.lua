@@ -119,7 +119,7 @@ return {
       objects = {
         {
           id = 4,
-          name = "utbarrier",
+          name = "utbarrier3d",
           type = "",
           shape = "rectangle",
           x = 160,

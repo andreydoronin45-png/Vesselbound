@@ -70,7 +70,7 @@ function BarrierLightFX:init(priority)
 end
 
 function BarrierLightFX:draw(texture)
-    local barrier = Game.world and Game.world.map and Game.world.map:getEvent("utbarrier")
+    local barrier = Game.world and Game.world.map and (Game.world.map:getEvent("utbarrier") or Game.world.map:getEvent("utbarrier3d"))
 
     local red, green, blue = 1, 1, 1
     local ahead_r, ahead_g, ahead_b = 1, 1, 1

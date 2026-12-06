@@ -57,7 +57,7 @@
 </data>
  </layer>
  <objectgroup id="2" name="objects">
-  <object id="4" name="utbarrier" x="160" y="200" width="360" height="440"/>
+  <object id="4" name="utbarrier3d" x="160" y="200" width="360" height="440"/>
  </objectgroup>
  <objectgroup color="#55ffff" id="4" name="collisions">
   <object id="5" x="160" y="640" width="40" height="160"/>
