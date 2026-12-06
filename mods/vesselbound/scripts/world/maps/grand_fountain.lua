@@ -13,7 +13,8 @@ return {
   nextobjectid = 18,
   properties = {
     ["border"] = "nil",
-    ["inside"] = true
+    ["inside"] = true,
+    ["music"] = "grand_holy"
   },
   tilesets = {},
   layers = {

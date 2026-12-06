@@ -6,6 +6,7 @@
  <properties>
   <property name="border" value="nil"/>
   <property name="inside" type="bool" value="true"/>
+  <property name="music" value="grand_holy"/>
  </properties>
  <objectgroup color="#ff00ff" id="2" name="objects_floor">
   <object id="3" name="depthfountainfloor" x="200" y="480" width="280" height="120"/>

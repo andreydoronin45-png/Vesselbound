@@ -45,10 +45,19 @@ end
 
 function DepthFountainFloor:findFountain()
     if self.fountain then return true end
+
+    if Game.world and Game.world.map then
+        local ev = Game.world.map:getEvent("depthfountain")
+        if ev then
+            self.fountain = ev
+            return true
+        end
+    end
+
     local parent = self.parent
     if not parent then return false end
 
-    if parent.getObjects then
+    if parent.getObjects and DepthFountain then
         local ok, fountains = pcall(parent.getObjects, parent, DepthFountain)
         if ok and fountains and fountains[1] then
             self.fountain = fountains[1]
@@ -58,13 +67,13 @@ function DepthFountainFloor:findFountain()
 
     if parent.children then
         for _, obj in ipairs(parent.children) do
-            if obj ~= self and obj.getPaletteColor and obj.palette then
+            if obj ~= self and obj.getPaletteColor then
                 self.fountain = obj
                 return true
             end
             if obj.children then
                 for _, sub in ipairs(obj.children) do
-                    if sub ~= self and sub.getPaletteColor and sub.palette then
+                    if sub ~= self and sub.getPaletteColor then
                         self.fountain = sub
                         return true
                     end
