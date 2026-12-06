@@ -56,6 +56,9 @@ function DepthFountain:init(x, y, properties)
     self.shift_speed = 0.1
 
     self.fountain_canvas = nil
+	
+	self.ambient_particles = {}
+    self.particle_spawn_timer = 0
 end
 
 function DepthFountain:onAdd(parent)
@@ -145,6 +148,53 @@ function DepthFountain:update()
     local bg_h = (self.bg_texture and self.bg_texture:getHeight() or 120) * 2
     self.bg_scroll_x = ((self.bg_scroll_x or 0) + DTMULT) % bg_w
     self.bg_scroll_y = ((self.bg_scroll_y or 0) + DTMULT) % bg_h
+
+    self.ambient_particles = self.ambient_particles or {}
+    self.particle_spawn_timer = (self.particle_spawn_timer or 0) - DTMULT
+    if self.particle_spawn_timer <= 0 then
+        self.particle_spawn_timer = MathUtils.random(3, 10)
+
+        local kinds = { "orb", "spark", "dust", "dust" }
+        local kind = kinds[MathUtils.randomInt(1, #kinds)]
+        local spawn_y = MathUtils.random(self.height * 0.12, self.height * 0.94)
+        local _, span_w = self:getSpanAtY(spawn_y)
+
+        local dir = (MathUtils.random() < 0.5) and -1 or 1
+        local start_x = (self.width * 0.5) + dir * MathUtils.random(span_w * 0.35, span_w * 0.52)
+
+        local max_life
+        if kind == "orb" then
+            max_life = MathUtils.random(180, 320)
+        elseif kind == "spark" then
+            max_life = MathUtils.random(130, 260)
+        else
+            max_life = MathUtils.random(160, 360)
+        end
+
+        table.insert(self.ambient_particles, {
+            kind = kind,
+            x = start_x,
+            y = spawn_y,
+            vx = dir * MathUtils.random(0.65, 1.35), 
+            vy = -MathUtils.random(0.20, 0.55),      
+            life = 0,
+            max_life = max_life,
+            size = (kind == "orb") and MathUtils.random(3.5, 6.5) or ((MathUtils.random() < 0.35) and 4 or 2),
+            phase = MathUtils.random(0, math.pi * 2),
+        })
+    end
+
+    for i = #self.ambient_particles, 1, -1 do
+        local p = self.ambient_particles[i]
+        p.life = p.life + DTMULT
+        p.x = p.x + p.vx * DTMULT
+        p.y = p.y + (p.vy + math.sin(p.life * 0.03 + p.phase) * 0.08) * DTMULT
+        p.vx = p.vx * (1 - 0.002 * DTMULT)
+
+        if p.life >= p.max_life then
+            table.remove(self.ambient_particles, i)
+        end
+    end
 
     if Game.world then
         for _, entity in ipairs(Game.world.children) do
@@ -329,6 +379,41 @@ function DepthFountain:draw()
     love.graphics.setBlendMode("alpha")
 
     love.graphics.setShader(prev_shader)
+    Draw.setColor(1, 1, 1, 1)
+
+    local ec = self:getPaletteColor(self.shift)
+    love.graphics.setBlendMode("add")
+
+    for _, p in ipairs(self.ambient_particles) do
+        local progress = p.life / p.max_life
+        local fade_in = MathUtils.clamp(progress / 0.15, 0, 1)
+        local fade_out = 1 - MathUtils.clamp((progress - 0.15) / 0.85, 0, 1)
+        local alpha = fade_in * (fade_out * fade_out) * self.eyebody
+
+        local px = math.floor(p.x)
+        local py = math.floor(p.y)
+
+        if p.kind == "orb" then
+            local r = p.size * (0.9 + math.sin(p.life * 0.05 + p.phase) * 0.1)
+            Draw.setColor(0.05, 0.78, 1.0, alpha * 0.25)
+            love.graphics.circle("fill", px, py, r * 2.1)
+
+            Draw.setColor(0.25, 0.92, 1.0, alpha * 0.55)
+            love.graphics.circle("fill", px, py, r * 1.15)
+
+            Draw.setColor(0.88, 0.99, 1.0, alpha * 0.85)
+            love.graphics.circle("fill", px, py, r * 0.5)
+        elseif p.kind == "spark" then
+            Draw.setColor(ec[1] * 0.4 + 0.55, ec[2] * 0.4 + 0.6, 1.0, alpha * 0.75)
+            love.graphics.rectangle("fill", px, py, p.size, p.size * 2)
+        else
+            local twinkle = 0.55 + 0.45 * math.sin(p.life * 0.06 + p.phase)
+            Draw.setColor(0.78, 0.96, 1.0, alpha * twinkle * 0.65)
+            love.graphics.rectangle("fill", px, py, 2, 2)
+        end
+    end
+
+    love.graphics.setBlendMode("alpha")
     Draw.setColor(1, 1, 1, 1)
 
     super.draw(self)
