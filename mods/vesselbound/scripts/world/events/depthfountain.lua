@@ -216,6 +216,29 @@ function DepthFountain:draw()
     local cw = math.ceil(self.width)
     local ch = math.ceil(self.height)
 
+    local ec = self:getPaletteColor(self.shift)
+    love.graphics.setBlendMode("add")
+    for st = 1, 28 do
+        local side = (st % 2 == 0) and 1 or -1
+        local star_x = (self.width * 0.5) + side * (self.width * 0.42 + ((st * 73) % 240))
+        local star_y = ((st * 137) % math.max(1, self.height - 40)) + 20
+
+        local twinkle = math.max(0, math.sin(self.siner * (0.025 + (st % 5) * 0.008) + st * 1.9))
+        local star_alpha = (twinkle * twinkle) * 0.75 * self.eyebody
+
+        if star_alpha > 0.05 then
+            Draw.setColor(ec[1] * 0.4 + 0.6, ec[2] * 0.4 + 0.6, 1.0, star_alpha)
+            love.graphics.rectangle("fill", math.floor(star_x), math.floor(star_y), 2, 2)
+
+            if st % 4 == 0 and twinkle > 0.7 then
+                Draw.setColor(0.85, 0.98, 1.0, star_alpha * 0.5)
+                love.graphics.rectangle("fill", math.floor(star_x) - 2, math.floor(star_y), 6, 2)
+                love.graphics.rectangle("fill", math.floor(star_x), math.floor(star_y) - 2, 2, 6)
+            end
+        end
+    end
+    love.graphics.setBlendMode("alpha")
+
     if not self.fountain_canvas or self.fountain_canvas:getWidth() ~= cw or self.fountain_canvas:getHeight() ~= ch then
         self.fountain_canvas = love.graphics.newCanvas(cw, ch)
     end
