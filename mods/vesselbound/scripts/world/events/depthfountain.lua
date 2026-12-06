@@ -147,20 +147,13 @@ function DepthFountain:update()
     self.bg_scroll_y = ((self.bg_scroll_y or 0) + DTMULT) % bg_h
 
     if Game.world then
-        local fc = self:getPaletteColor(self.shift)
         for _, entity in ipairs(Game.world.children) do
             if entity:includes(Character) then
+                if entity:getFX("shadow") then
+                    entity:removeFX("shadow")
+                end
                 if not entity:getFX("depthfountain_light") and DepthFountainLightFX then
                     entity:addFX(DepthFountainLightFX(50), "depthfountain_light")
-                end
-                if not entity.no_shadow and FountainShadowFX then
-                    local shadow_fx = entity:getFX("shadow")
-                    if not shadow_fx then
-                        shadow_fx = FountainShadowFX(0.75, {fc[1], fc[2], fc[3], 0.85}, 1, 100)
-                        entity:addFX(shadow_fx, "shadow")
-                    elseif shadow_fx.setHighlight then
-                        shadow_fx:setHighlight(fc[1], fc[2], fc[3], 0.85)
-                    end
                 end
             end
         end

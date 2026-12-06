@@ -3,9 +3,20 @@ local DepthFountainLightFX, super = Class(FXBase)
 function DepthFountainLightFX:init(priority)
     super.init(self, priority or 50)
 
-    self.shader = love.graphics.newShader([[
+    self.rim_shader = love.graphics.newShader([[
         extern vec3 fountain_color;
-        extern number tint_strength;
+        vec4 effect(vec4 color, Image tex, vec2 tex_coord, vec2 screen_coord) {
+            vec4 pixel = Texel(tex, tex_coord) * color;
+            if (pixel.a <= 0.0) {
+                return pixel;
+            }
+            return vec4(fountain_color, pixel.a);
+        }
+    ]])
+
+    self.dark_shader = love.graphics.newShader([[
+        extern vec3 fountain_color;
+        extern number darkness;
 
         vec4 effect(vec4 color, Image tex, vec2 tex_coord, vec2 screen_coord) {
             vec4 pixel = Texel(tex, tex_coord) * color;
@@ -18,11 +29,8 @@ function DepthFountainLightFX:init(priority)
                 return pixel;
             }
 
-            float luminance = dot(pixel.rgb, vec3(0.299, 0.587, 0.114));
-            vec3 fountain_tinted = mix(vec3(luminance), vec3(luminance) * fountain_color * 1.35, tint_strength);
-            vec3 final_base = mix(pixel.rgb, fountain_tinted, 0.78);
-
-            return vec4(final_base, pixel.a);
+            vec3 darkened = pixel.rgb * (1.0 - darkness) + (fountain_color * 0.08);
+            return vec4(darkened, pixel.a);
         }
     ]])
 end
@@ -35,14 +43,26 @@ function DepthFountainLightFX:draw(texture)
     end
 
     local fc = fountain:getPaletteColor(fountain.shift)
-
     local prev_shader = love.graphics.getShader()
-    love.graphics.setShader(self.shader)
 
-    self.shader:send("fountain_color", { fc[1], fc[2], fc[3] })
-    self.shader:send("tint_strength", 0.9)
+    if not (self.parent and self.parent.no_shadow) then
+        local ox, oy, ow, oh = self:getObjectBounds()
+        Draw.setColor(0, 0, 0, 0.80)
+        Draw.draw(texture, ox, oy + oh, 0, 1, -1, ox, oy + oh)
+        Draw.setColor(1, 1, 1, 1)
+    end
 
-    Draw.draw(texture)
+    local sy = (self.parent and select(2, self.parent:getFullScale())) or 2
+    love.graphics.setShader(self.rim_shader)
+    self.rim_shader:send("fountain_color", { fc[1], fc[2], fc[3] })
+    Draw.setColor(1, 1, 1, 1)
+    Draw.draw(texture, 0, -sy)
+
+    love.graphics.setShader(self.dark_shader)
+    self.dark_shader:send("fountain_color", { fc[1], fc[2], fc[3] })
+    self.dark_shader:send("darkness", 0.82)
+    Draw.draw(texture, 0, 0)
+
     love.graphics.setShader(prev_shader)
 end
 
