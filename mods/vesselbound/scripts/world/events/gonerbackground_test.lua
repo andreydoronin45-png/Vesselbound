@@ -296,7 +296,6 @@ function PersistentGonerBG:draw()
 
     love.graphics.setBlendMode("add")
 
-    -- 1. Пепельно-белые пылинки по всему фону
     for _, m in ipairs(self.ambient_motes) do
         local twinkle = 0.45 + 0.55 * math.sin(self.siner * 0.05 + m.phase)
         local ma = twinkle * 0.55 * a
