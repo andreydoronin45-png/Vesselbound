@@ -1,7 +1,8 @@
 local DepthFountainLightFX, super = Class(FXBase)
 
-function DepthFountainLightFX:init(priority)
+function DepthFountainLightFX:init(priority, color)
     super.init(self, priority or 50)
+    self.fallback_color = color or { 0x00 / 255, 0xC5 / 255, 0xFF / 255 }
 
     self.rim_shader = love.graphics.newShader([[
         extern vec3 fountain_color;
@@ -36,16 +37,28 @@ function DepthFountainLightFX:init(priority)
 end
 
 function DepthFountainLightFX:draw(texture)
-    local fountain = Game.world and Game.world.map and Game.world.map:getEvent("depthfountain")
-    if not fountain then
+    local fountain = nil
+    if Game.battle and Game.battle.encounter and Game.battle.encounter.fountain then
+        fountain = Game.battle.encounter.fountain
+    elseif Game.world and Game.world.map then
+        fountain = Game.world.map:getEvent("depthfountain")
+    end
+
+    local fc
+    if fountain and fountain.getPaletteColor then
+        fc = fountain:getPaletteColor(fountain.shift)
+    elseif fountain and fountain.cur_color then
+        fc = fountain.cur_color
+    elseif Game.battle then
+        fc = self.fallback_color
+    else
         Draw.draw(texture)
         return
     end
 
-    local fc = fountain:getPaletteColor(fountain.shift)
     local prev_shader = love.graphics.getShader()
 
-    if not (self.parent and self.parent.no_shadow) then
+    if not Game.battle and not (self.parent and self.parent.no_shadow) then
         local ox, oy, ow, oh = self:getObjectBounds()
         Draw.setColor(0, 0, 0, 0.80)
         Draw.draw(texture, ox, oy + oh, 0, 1, -1, ox, oy + oh)

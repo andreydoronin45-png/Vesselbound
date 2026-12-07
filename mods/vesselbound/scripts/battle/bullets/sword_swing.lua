@@ -1,10 +1,4 @@
-
 local SwingBullet, super = Class(Bullet)
-
-
-
-
-
 
 function SwingBullet:init(x, y, dir, speed, fatal)
     super.init(self, x, y, "bullets/swing_bullet")

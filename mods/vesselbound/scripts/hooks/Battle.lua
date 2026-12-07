@@ -1,8 +1,75 @@
 local Battle, super = HookSystem.hookScript(Battle)
 
+local function hasWorldFountainLight()
+    if Game.world and Game.world.map and Game.world.map:getEvent("depthfountain") then
+        return true
+    end
+    if Game.world and Game.world.player and Game.world.player:getFX("depthfountain_light") then
+        return true
+    end
+    if Game.world and Game.world.children then
+        for _, child in ipairs(Game.world.children) do
+            if child.getFX and child:getFX("depthfountain_light") then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+local function getWorldFountainColor()
+    if Game.world and Game.world.map then
+        local ftn = Game.world.map:getEvent("depthfountain")
+        if ftn and ftn.getPaletteColor then
+            return ftn:getPaletteColor(ftn.shift)
+        end
+    end
+    return { 0x00 / 255, 0xC5 / 255, 0xFF / 255 }
+end
+
 function Battle:init()
     super.init(self)
     self.awesomenessdone = false
+end
+
+function Battle:postInit(state, encounter)
+    super.postInit(self, state, encounter)
+
+    if not DepthFountainLightFX then return end
+
+    local in_fountain_room = hasWorldFountainLight()
+    local enc_force_fx = encounter and encounter.fountain_light_fx
+
+    if not in_fountain_room and not enc_force_fx then
+        return
+    end
+
+    self._has_fountain_fx = true
+    local light_color = (encounter and encounter.fountain_light_color) or getWorldFountainColor()
+
+    for _, battler in ipairs(self.party or {}) do
+        if not battler:getFX("depthfountain_light") then
+            local fx = DepthFountainLightFX(50, light_color, in_fountain_room and 1.0 or 0.0)
+            battler:addFX(fx, "depthfountain_light")
+            if not in_fountain_room and fx.fadeTo then
+                fx:fadeTo(1.0, 0.35)
+            end
+        end
+    end
+
+    local global_enemy_fx = encounter and encounter.enemy_fx == true
+    for _, enemy in ipairs(self.enemies or {}) do
+        if global_enemy_fx or enemy.enemy_fx == true then
+            local target = enemy.sprite or enemy
+            if not target:getFX("depthfountain_light") then
+                local fx = DepthFountainLightFX(50, light_color, in_fountain_room and 1.0 or 0.0)
+                target:addFX(fx, "depthfountain_light")
+                if not in_fountain_room and fx.fadeTo then
+                    fx:fadeTo(1.0, 0.35)
+                end
+            end
+        end
+    end
 end
 
 function Battle:createPartyBattlers()
@@ -65,11 +132,44 @@ function Battle:updateTransition()
     end
 end
 
+function Battle:onStateChange(old, new)
+    super.onStateChange(self, old, new)
+
+    if new == "TRANSITIONOUT" and self._has_fountain_fx and not hasWorldFountainLight() then
+        for _, battler in ipairs(self.party or {}) do
+            local fx = battler:getFX("depthfountain_light")
+            if fx and fx.fadeTo then
+                fx:fadeTo(0.0, 0.30)
+            end
+        end
+        for _, enemy in ipairs(self.enemies or {}) do
+            local target = enemy.sprite or enemy
+            local fx = target:getFX("depthfountain_light")
+            if fx and fx.fadeTo then
+                fx:fadeTo(0.0, 0.30)
+            end
+        end
+    end
+end
+
 function Battle:returnToWorld()
     if self.vesselbound_solo_ralsei and self.encounter
         and not self.encounter.cleanup_done then
         self.encounter:onBattleEnd()
     end
+
+    for _, battler in ipairs(self.party or {}) do
+        if battler:getFX("depthfountain_light") then
+            battler:removeFX("depthfountain_light")
+        end
+    end
+    for _, enemy in ipairs(self.enemies or {}) do
+        local target = enemy.sprite or enemy
+        if target:getFX("depthfountain_light") then
+            target:removeFX("depthfountain_light")
+        end
+    end
+
     local previous_party = self.vesselbound_previous_party
     if previous_party then
         for id, saved in pairs(self.vesselbound_previous_appearance or {}) do
@@ -122,6 +222,5 @@ function Battle:spawnSoul(x, y)
         end
     end
 end
-
 
 return Battle

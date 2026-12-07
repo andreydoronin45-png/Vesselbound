@@ -8,13 +8,15 @@ function KnightEncounter:init()
     self.merciless = true
     self.merciless_losses = {}
     self.merciless_pending = {}
+
+    self.fountain_light_fx = true 
+    self.enemy_fx = false         
+
     self:addEnemy("roaring_knight_kris")
 end
 
-
 function KnightEncounter:registerActionButtons()
 end
-
 
 function KnightEncounter:createSoul(x, y, color)
     local soul = CyanSoul(x, y, color)

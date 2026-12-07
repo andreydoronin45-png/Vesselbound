@@ -18,6 +18,9 @@ function KnightFireSword:init(x, y, dir, speed, fire_interval)
     self.fire_timer = 0
     self.fire_interval = fire_interval or FIRE_INTERVAL
     self.bursts = 0
+
+    self.life_time = 0
+    self.shine_tex = Assets.getTexture("effects/explosion_vfx_shine")
 end
 
 function KnightFireSword:emitFire()
@@ -41,6 +44,8 @@ end
 function KnightFireSword:update()
     super.update(self)
     if not self.parent then return end
+
+    self.life_time = self.life_time + DT
 
     self.trail_timer = self.trail_timer + 1
     if self.trail_timer >= 2 then
@@ -68,6 +73,40 @@ function KnightFireSword:update()
     if self.fire_timer >= self.fire_interval then
         self.fire_timer = self.fire_timer - self.fire_interval
         self:emitFire()
+    end
+end
+
+function KnightFireSword:draw()
+    super.draw(self)
+
+    if self.shine_tex then
+        local mode, alpha_mode = love.graphics.getBlendMode()
+        love.graphics.setBlendMode("add")
+
+        local sw = self.shine_tex:getWidth()
+        local sh = self.shine_tex:getHeight()
+
+        local pulse = 0.94 + 0.06 * math.sin(self.life_time * 16)
+        local alpha = (self.alpha or 1) * 0.32
+
+        local vertical_rot = -self.rotation + math.pi * 0.5
+        local cx = (self.width or 16) * 0.5
+        local cy = (self.height or 32) * 0.5
+
+        Draw.setColor(1.0, 1.0, 1.0, alpha)
+        love.graphics.draw(
+            self.shine_tex,
+            cx,
+            cy,
+            vertical_rot,
+            0.28 * pulse,
+            0.90 * pulse,
+            sw * 0.5,
+            sh * 0.5
+        )
+
+        Draw.setColor(1, 1, 1, 1)
+        love.graphics.setBlendMode(mode, alpha_mode)
     end
 end
 

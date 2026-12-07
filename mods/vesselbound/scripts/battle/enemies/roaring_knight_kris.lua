@@ -6,7 +6,6 @@ function Knight:init()
     self:setActor("knight_kris")
     self:setAnimation("battle/idle")
 
-
     for _, sprite in ipairs({self.sprite, self.overlay_sprite}) do
         sprite.flip_x = true
     end
@@ -25,35 +24,65 @@ function Knight:init()
     self.check = "AT 74 DF 25\n* Kris's soulless body, remade\n into a being of pure darkness."
     self.text = {"* The knight that makes\nwith blackened knife..."}
 
+    local aura_shader = love.graphics.newShader([[
+        extern vec3 glow_color;
+        extern number alpha_mul;
+        vec4 effect(vec4 color, Image tex, vec2 uv, vec2 screen_coords) {
+            vec4 pixel = Texel(tex, uv) * color;
+            if (pixel.a <= 0.01) {
+                return vec4(0.0);
+            }
+            return vec4(glow_color, pixel.a * alpha_mul);
+        }
+    ]])
+    aura_shader:send("glow_color", { 1.0, 0.4549, 0.1373 }) -- #FF7423
 
-    local sprite = self.sprite
-    if sprite then
-        local glow = Sprite("effects/knight_silhouette_glow/idle_1", 0, 0)
-        glow.layer = -1
-        glow.alpha = 0.95
-        sprite.draw_children_below = 0
-        sprite:addChild(glow)
-        function glow:draw()
-            local host = self.parent
-            local name = host and host.sprite
-            if name == "idle" then name = "idle_" .. tostring(host.frame or 1) end
-            if name then
-                local path = "effects/knight_silhouette_glow/" .. name
-                if self.current_glow ~= path then
-                    if Assets.getTexture(path) then
-                        self:setSprite(path)
-                        self.alpha = 0.95
-                    else
-                        self.alpha = 0
-                    end
-                    self.current_glow = path
-                end
+    local owner = self
+    local sp = self.sprite
+    if sp then
+        Utils.hook(sp, "draw", function(orig, s)
+            local prev_shader = love.graphics.getShader()
+            local prev_mode, prev_alpha = love.graphics.getBlendMode()
+
+            local t = owner.float_time or 0
+            local pulse = 0.88 + 0.12 * math.sin(t * 5.0)
+            local spread = 2.8 + math.sin(t * 3.5) * 0.6 
+
+            love.graphics.setBlendMode("add")
+            love.graphics.setShader(aura_shader)
+            Draw.setColor(1, 1, 1, 1)
+
+            aura_shader:send("alpha_mul", 0.26 * pulse)
+            local outer_offsets = {
+                { -spread, 0 }, { spread, 0 }, { 0, -spread }, { 0, spread },
+                { -spread * 0.72, -spread * 0.72 }, { spread * 0.72, -spread * 0.72 },
+                { -spread * 0.72,  spread * 0.72 }, { spread * 0.72,  spread * 0.72 },
+            }
+            for _, off in ipairs(outer_offsets) do
+                love.graphics.push()
+                love.graphics.translate(off[1], off[2])
+                orig(s)
+                love.graphics.pop()
             end
-            local mode, alpha = love.graphics.getBlendMode()
-            love.graphics.setBlendMode("add", "alphamultiply")
-            Sprite.draw(self)
-            love.graphics.setBlendMode(mode, alpha)
-        end
+
+            aura_shader:send("alpha_mul", 0.58 * pulse)
+            local inner_offsets = {
+                { -1.3, 0 }, { 1.3, 0 }, { 0, -1.3 }, { 0, 1.3 },
+                { -0.9, -0.9 }, { 0.9, -0.9 }, { -0.9, 0.9 }, { 0.9, 0.9 },
+            }
+            for _, off in ipairs(inner_offsets) do
+                love.graphics.push()
+                love.graphics.translate(off[1], off[2])
+                orig(s)
+                love.graphics.pop()
+            end
+
+            love.graphics.setShader(prev_shader)
+            love.graphics.setBlendMode(prev_mode, prev_alpha)
+            Draw.setColor(1, 1, 1, 1)
+
+            orig(s)
+        end)
     end
 end
 
@@ -96,8 +125,6 @@ function Knight:update()
     local y = self.float_base_y + math.sin(self.float_time * 2.4) * 3
     self.sprite.y = y
     if self.overlay_sprite then self.overlay_sprite.y = y end
-
-
 end
 
 function Knight:onDefeat(damage, battler)
