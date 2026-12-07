@@ -15,6 +15,18 @@ function RoomGlow:init(data)
 	self.shadow = properties["shadow"] ~= false
 	self.actind = properties["alpha"] or 0
 	self.lerpstrength = 0.125
+    self.fountain_cycle = properties["fountain_cycle"] == true
+    if self.fountain_cycle then
+        self.cycle_colors = {
+            {0x00/255, 0xC5/255, 0xFF/255},
+            {0xB8/255, 0x45/255, 0xFF/255},
+            {0x18/255, 0xF0/255, 0x98/255},
+        }
+        self.cycle_index = 1
+        self.cycle_color = {unpack(self.cycle_colors[1])}
+        self.cycle_timer = 95
+        self:updateFountainColors(0)
+    end
 end
 
 function RoomGlow:onAdd(parent)
@@ -42,10 +54,32 @@ function RoomGlow:postLoad()
 	end
 end
 
+function RoomGlow:updateFountainColors(dt)
+    self.cycle_timer = self.cycle_timer - dt
+    if self.cycle_timer <= 0 then
+        self.cycle_index = self.cycle_index % #self.cycle_colors + 1
+        self.cycle_timer = MathUtils.random(150, 210)
+    end
+    local target = self.cycle_colors[self.cycle_index]
+    local rate = 1 - (1 - 0.032) ^ math.max(0, dt)
+    for i = 1, 3 do
+        self.cycle_color[i] = MathUtils.lerp(self.cycle_color[i], target[i], rate)
+    end
+    self.highlight = {unpack(self.cycle_color)}
+    self.tint = {}
+    for i = 1, 3 do
+        self.tint[i] = MathUtils.lerp(1, self.cycle_color[i], 0.45)
+    end
+end
+
 function RoomGlow:update()
     super.update(self)
 
     if not self.stage then return end
+
+    if self.fountain_cycle then
+        self:updateFountainColors(DTMULT)
+    end
 
 	if self.prophecy_glow then
 		self.glowactive = false

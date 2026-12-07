@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 11,
-  nextobjectid = 38,
+  nextobjectid = 39,
   backgroundcolor = { 0, 0, 0 },
   properties = {
     ["inside"] = true,
@@ -108,6 +108,7 @@ return {
       parallaxy = 1,
       properties = {},
       objects = {
+        { id = 38, name = "entry_prophecy", type = "", shape = "point", x = 620, y = 224, width = 0, height = 0, rotation = 0, visible = true, properties = {} },
         {
           id = 33,
           name = "spawn",
@@ -209,7 +210,7 @@ return {
           opacity = 1,
           visible = true,
           properties = {
-            ["map"] = "grand_fountain",
+            ["map"] = "final_prophecy",
             ["marker"] = "spawn"
           }
         },

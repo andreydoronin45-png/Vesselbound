@@ -53,6 +53,7 @@ function Prophecy:init(data)
     self.panel.sprite_offset_y = self.sprite_offset_y
     self.panel.text_offset_x   = self.text_offset_x
     self.panel.text_offset_y   = self.text_offset_y
+    self.panel.text_crop_top = properties["text_crop_top"] or 10
 	self.panel.no_back		   = self.no_back
 	self.panel.fade_edges	   = self.fade_edges
 	self.panel.draw_back	   = self.draw_back

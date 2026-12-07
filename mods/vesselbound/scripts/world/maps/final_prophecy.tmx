@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="19" height="108" tilewidth="40" tileheight="40" infinite="0" backgroundcolor="#000000" nextlayerid="5" nextobjectid="26">
+ <editorsettings>
+  <export target="final_prophecy.lua" format="lua"/>
+ </editorsettings>
+ <properties>
+  <property name="border" value="nil"/>
+  <property name="inside" type="bool" value="true"/>
+  <property name="music" value="grand_holy"/>
+ </properties>
+ <tileset firstgid="1" source="../tilesets/final_prophecy_church.tsx"/>
+ <tileset firstgid="273" source="../tilesets/castle.tsx"/>
+ <layer id="1" name="tiles" width="19" height="108">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,278,279,279,279,279,279,279,279,279,279,279,279,280,0,0,0,
+0,0,0,282,273,273,273,273,0,0,0,273,273,273,273,284,0,0,0,
+0,0,0,282,273,273,273,0,0,0,0,0,273,273,273,284,0,0,0,
+0,0,0,282,273,273,283,283,283,283,283,283,283,273,273,284,0,0,0,
+0,0,0,282,273,273,283,0,283,283,283,0,283,273,273,284,0,0,0,
+0,0,0,282,273,273,283,0,283,283,283,283,283,273,273,284,0,0,0,
+0,0,0,282,273,273,273,0,283,283,283,283,273,273,273,284,0,0,0,
+0,0,0,282,273,273,273,273,283,283,283,273,273,273,273,284,0,0,0,
+0,0,0,286,287,287,287,287,283,283,283,287,287,287,287,288,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,274,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,274,275,276,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup id="2" name="markers">
+  <object id="1" name="spawn" x="380" y="4235.89">
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="3" name="objects">
+  <object id="3" name="prophecy" x="316.822" y="3646.25" width="120" height="180">
+   <properties>
+    <property name="can_break" type="bool" value="false"/>
+    <property name="fade_edges" type="bool" value="true"/>
+    <property name="no_back" type="bool" value="false"/>
+    <property name="offx" type="int" value="-116"/>
+    <property name="offy" type="int" value="90"/>
+    <property name="panel_h" type="int" value="90"/>
+    <property name="panel_w" type="int" value="140"/>
+    <property name="text">THE LAST PROPHECY.
+THE STORY'S END.</property>
+    <property name="text_crop_top" type="int" value="0"/>
+    <property name="texture" value="final_prophecy_laststory"/>
+    <property name="txt_offx" type="int" value="-180"/>
+    <property name="txt_offy" type="int" value="-36"/>
+    <property name="uid" value="final_prophecy_panel_1"/>
+   </properties>
+  </object>
+  <object id="4" name="prophecy" x="316.822" y="2917.63" width="120" height="180">
+   <properties>
+    <property name="can_break" type="bool" value="false"/>
+    <property name="fade_edges" type="bool" value="true"/>
+    <property name="no_back" type="bool" value="false"/>
+    <property name="offx" type="int" value="236"/>
+    <property name="offy" type="int" value="90"/>
+    <property name="panel_h" type="int" value="90"/>
+    <property name="panel_w" type="int" value="140"/>
+    <property name="text">AND THEN.
+WHEN ALL HOPE IS
+LOST FOR THE TALE</property>
+    <property name="text_crop_top" type="int" value="0"/>
+    <property name="texture" value="end"/>
+    <property name="txt_offx" type="int" value="-180"/>
+    <property name="txt_offy" type="int" value="-88"/>
+    <property name="uid" value="final_prophecy_panel_2"/>
+   </properties>
+  </object>
+  <object id="5" name="prophecy" x="316.822" y="2227.14" width="120" height="180">
+   <properties>
+    <property name="can_break" type="bool" value="false"/>
+    <property name="fade_edges" type="bool" value="true"/>
+    <property name="no_back" type="bool" value="false"/>
+    <property name="offx" type="int" value="-116"/>
+    <property name="offy" type="int" value="90"/>
+    <property name="panel_h" type="int" value="90"/>
+    <property name="panel_w" type="int" value="140"/>
+    <property name="text">THE FINAL TRAGEDY
+UNVEILS.</property>
+    <property name="text_crop_top" type="int" value="0"/>
+    <property name="texture" value="end"/>
+    <property name="txt_offx" type="int" value="-180"/>
+    <property name="txt_offy" type="int" value="-60"/>
+    <property name="uid" value="final_prophecy_panel_3"/>
+   </properties>
+  </object>
+  <object id="6" name="prophecy" x="316.822" y="1508.05" width="120" height="180">
+   <properties>
+    <property name="can_break" type="bool" value="false"/>
+    <property name="fade_edges" type="bool" value="true"/>
+    <property name="no_back" type="bool" value="false"/>
+    <property name="offx" type="int" value="252"/>
+    <property name="offy" type="int" value="90"/>
+    <property name="panel_h" type="int" value="90"/>
+    <property name="panel_w" type="int" value="140"/>
+    <property name="text">TO SAVE THE WORLDS,
+THERE IS ONLY
+ONE WAY.</property>
+    <property name="text_crop_top" type="int" value="0"/>
+    <property name="texture" value="final_prophecy_savetheworlds"/>
+    <property name="txt_offx" type="int" value="-170"/>
+    <property name="txt_offy" type="int" value="-64"/>
+    <property name="uid" value="final_prophecy_panel_4"/>
+   </properties>
+  </object>
+  <object id="14" name="prophecy" x="281.867" y="990.08" width="189.911" height="180">
+   <properties>
+    <property name="can_break" type="bool" value="false"/>
+    <property name="fade_edges" type="bool" value="true"/>
+    <property name="no_back" type="bool" value="false"/>
+    <property name="offx" type="int" value="90"/>
+    <property name="offy" type="int" value="0"/>
+    <property name="panel_h" type="int" value="90"/>
+    <property name="panel_w" type="int" value="140"/>
+    <property name="text">ONE HERO
+MUST DON THE KNIGHT'S ARRAY</property>
+    <property name="text_crop_top" type="int" value="0"/>
+    <property name="texture" value="knightprophecy"/>
+    <property name="txt_offx" type="int" value="-180"/>
+    <property name="txt_offy" type="int" value="-30"/>
+    <property name="uid" value="final_prophecy_panel_4"/>
+   </properties>
+  </object>
+  <object id="7" name="transition" x="320" y="4280" width="120" height="40">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="map" value="dark/castletown/castle_1f"/>
+    <property name="marker" value="entry_prophecy"/>
+   </properties>
+  </object>
+  <object id="12" name="roomglow" x="-181.132" y="399.603" width="1118.57" height="3978.55">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="alpha" type="float" value="1"/>
+    <property name="darkness" type="color" value="#ff404040"/>
+    <property name="fountain_cycle" type="bool" value="true"/>
+    <property name="highlight" type="color" value="#ff42d0ff"/>
+    <property name="prophecy" type="bool" value="false"/>
+    <property name="shadow" type="bool" value="true"/>
+    <property name="tint" type="color" value="#ff528fc8"/>
+   </properties>
+  </object>
+  <object id="16" x="1143.99" y="1101.89"/>
+  <object id="25" name="transition" x="251.043" y="400.397" width="279.643" height="108.044">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="map" value="grand_fountain"/>
+    <property name="marker" value="spawn"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="4" name="collision">
+  <object id="8" x="0" y="1241.23" width="320" height="3078.77"/>
+  <object id="9" x="440" y="1244.41" width="320" height="3075.59"/>
+  <object id="11" x="320" y="4320" width="120" height="40"/>
+  <object id="17" x="-9.53327" y="666.534" width="133.466" height="571.996"/>
+  <object id="20" x="638.729" y="723.734" width="193.843" height="517.974"/>
+  <object id="21" x="279.643" y="993.843" width="190.665" height="133.466"/>
+  <object id="22" x="-387.686" y="1327.51"/>
+  <object id="23" x="444.886" y="397.22" width="222.443" height="479.841"/>
+  <object id="24" x="98.5104" y="400.397" width="222.443" height="476.664"/>
+ </objectgroup>
+</map>

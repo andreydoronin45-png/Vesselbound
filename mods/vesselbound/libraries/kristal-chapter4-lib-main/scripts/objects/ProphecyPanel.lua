@@ -404,7 +404,8 @@ function ProphecyPanel:draw()
 			end
 		end
 		if not self.no_text then
-			local text_canvas = Draw.pushCanvas(320, self.text.canvas:getHeight()-10)
+			local crop_top = self.text_crop_top or 10
+			local text_canvas = Draw.pushCanvas(320, self.text.canvas:getHeight()-crop_top)
 			if Ch4Lib.accurate_blending then
 				self:setGMBlendMode("bm_normal")
 				love.graphics.clear(self.text_color)
@@ -412,13 +413,13 @@ function ProphecyPanel:draw()
 				Draw.setColor(1, 1, 1, 1)
 				self:setGMBlendMode("bm_subtract")
 				Draw.setColor(0,0,0,1)
-				Draw.draw(self.text.canvas, 0, -10, 0, 1, 1)
+				Draw.draw(self.text.canvas, 0, -crop_top, 0, 1, 1)
 				self:setGMBlendMode("bm_normal")
 			else
 				love.graphics.stencil(function()
 					local last_shader = love.graphics.getShader()
 					love.graphics.setShader(Kristal.Shaders["Mask"])
-					Draw.draw(self.text.canvas, 0, -10, 0, 1, 1)
+					Draw.draw(self.text.canvas, 0, -crop_top, 0, 1, 1)
 					love.graphics.setShader(last_shader)
 				end, "replace", 1)
 				love.graphics.setStencilTest("greater", 0)
