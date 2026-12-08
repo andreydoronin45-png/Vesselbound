@@ -7,6 +7,7 @@ function KnightKris:init()
     self.height = 48
     self.path = "enemies/knight_kris"
     self.default = "idle"
+	self.voice = "kris"
     self.animations = {
         ["battle/idle"] = {"idle", 1/6, true},
         ["battle/attack"] = {"idle", 1/6, false},
