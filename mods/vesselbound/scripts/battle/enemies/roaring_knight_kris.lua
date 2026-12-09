@@ -5,6 +5,7 @@ function Knight:init()
     self.name = "Knightmare"
     self:setActor("knight_kris")
     self:setAnimation("battle/idle")
+    self.dialogue_offset = {-160, 60}
 
     for _, sprite in ipairs({self.sprite, self.overlay_sprite}) do
         sprite.flip_x = true

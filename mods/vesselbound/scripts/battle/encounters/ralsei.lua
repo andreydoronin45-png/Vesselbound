@@ -110,7 +110,7 @@ function Ralsei:init()
     end
 
     self.previous_border = Game:getBorder()
-    Game:setBorder("exiled_kingdom")
+    Game:setBorder("sealed_town")
 
     Game.battle.timer:afterCond(GetUI, function ()
         local tpbar, ui = GetUI()

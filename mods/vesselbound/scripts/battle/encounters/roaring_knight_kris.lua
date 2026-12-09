@@ -111,15 +111,15 @@ function KnightEncounter:getEncounterText()
     local lines = {}
     if pending.susie or pending.ralsei then
         if susie and susie.merciless_shattered and ralsei and ralsei.merciless_shattered then
-            lines[#lines + 1] = "[color:#FF8000][shake:1]* Oops! Missed a spot![shake:0][color:reset]"
+            lines[#lines + 1] = "[voice:kris][color:#FF8000][shake:1]* Oops! Missed a spot![shake:0][color:reset]"
         elseif pending.susie then
-            lines[#lines + 1] = "[color:#FF8000][shake:1]* Hahaha! I've seen you take worse![shake:0][color:reset]"
+            lines[#lines + 1] = "[voice:kris][color:#FF8000][shake:1]* Hahaha! I've seen you take worse![shake:0][color:reset]"
         else
-            lines[#lines + 1] = "[color:#FF8000][shake:1]* Aww, it's okay not to smile![shake:0][color:reset]"
+            lines[#lines + 1] = "[voice:kris][color:#FF8000][shake:1]* Aww, it's okay not to smile![shake:0][color:reset]"
         end
     end
     if pending.soul then
-        lines[#lines + 1] = ({"* Your form weakens", "* Your shape destabilizes", "[color:red][shake:1]* Shattering…[shake:0][color:reset]"})[pending.soul]
+        lines[#lines + 1] = ({"[style:GONER]* Your form weakens", "* Your shape destabilizes", "[color:red][shake:1]* Shattering…[shake:0][color:reset]"})[pending.soul]
     end
     self.merciless_pending = {}
     if #lines > 0 then return table.concat(lines, "\n") end
