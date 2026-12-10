@@ -8,22 +8,28 @@ local MOVE_TIME = 0.25
 local RETURN_OFFSET = 5
 local LEFT_POSITION_OFFSET = 25
 local POSE_HOLD = 0.50
-local COUNTS = {3, 3, 4, 5}
-local SLASH_INTERVAL = 0.70
-local WARNING_TIME = 0.60 
+local COUNTS = {{2, 3, 4, 5}, {2, 3, 4, 5}, {2, 3, 4, 4}}
+local MIN_SEPARATION = 32
+local NEAR_DISTANCE = 65
+local MIN_ANGLE = math.rad(15)
+local WARNING_TIME = 0.90 
 local WARNING_FADE_TIME = WARNING_TIME + 0.25
+local FINALE_WARNING_TIME = 0.60
+local FINALE_STARS = 16
+local FINALE_SECOND_WARNING_DELAY = 0.70
+local FINALE_ROTATION_OFFSET = math.pi / 8
 local SLASH_TIME = 0.75
 local EXPLOSION_GROW = 0.50
 local EXPLOSION_BURST = 0.20
-local RETURN_AFTER_LAST_EXPLOSION = 1.85 
+local RETURN_AFTER_LAST_EXPLOSION = 1.50 
 local STARS_PER_SLASH = 13 
+local BARRAGE_STARS = {[2] = 13, [3] = 11, [4] = 8, [5] = 6}
 
 function KnightExplosionSlashes:init()
     super.init(self)
     self.tier = math.min(3, math.floor((math.max(1, Game.battle.turn_count) - 1) / 3) + 1)
     self.time = self.tier == 3 and 40.25 or 30
-    self.counts = self.tier == 1 and COUNTS or {3, 3, 5, 5}
-    self.slash_interval = self.tier == 1 and SLASH_INTERVAL or 0.78
+    self.counts = COUNTS[self.tier]
     self:setArenaSize(WIDTH, HEIGHT)
     self.explosion_objects = {}
     self.explosion_stars = {}
@@ -67,10 +73,12 @@ function KnightExplosionSlashes:chooseSlashPosition(cross)
     local cx, cy = arena:getCenter()
     local soul = Game.battle.soul
     local best_x, best_y, best_angle, best_score
+    local period = math.pi / (self.tier == 3 and 3 or (cross and 2 or 1))
+    local best_valid = false
     for attempt = 1, 60 do
         local x = cx + love.math.random(-74, 74)
         local y = cy + love.math.random(-36, 36)
-        local angle = math.rad(love.math.random(0, 120))
+        local angle = love.math.random() * period
         local score = 100
         if soul then
             score = math.abs((soul.x - x) * math.cos(angle)
@@ -86,17 +94,27 @@ function KnightExplosionSlashes:chooseSlashPosition(cross)
                     + (soul.y - y) * math.cos(angle)))
             end
         end
-        if self.last_slash_x then
-            local dx, dy = x - self.last_slash_x, y - self.last_slash_y
+        local valid = true
+        for _, previous in ipairs(self.barrage_positions) do
+            local dx, dy = x - previous.x, y - previous.y
             local separation = math.sqrt(dx * dx + dy * dy)
+            local angle_diff = math.abs(angle - previous.angle) % period
+            angle_diff = math.min(angle_diff, period - angle_diff)
+            if separation < MIN_SEPARATION or (separation < NEAR_DISTANCE and angle_diff < MIN_ANGLE) then
+                valid = false
+            end
             score = math.min(score, separation * 0.9)
+            if separation < NEAR_DISTANCE then
+                score = score - math.max(0, MIN_ANGLE - angle_diff) * 30
+            end
         end
-        if not best_score or score > best_score then
+        if best_score == nil or (valid and not best_valid) or (valid == best_valid and score > best_score) then
             best_x, best_y, best_angle, best_score = x, y, angle, score
+            best_valid = valid
         end
-        if score >= 48 then break end
+        if valid and score >= 48 then break end
     end
-    self.last_slash_x, self.last_slash_y = best_x, best_y
+    self.barrage_positions[#self.barrage_positions + 1] = {x = best_x, y = best_y, angle = best_angle}
     return best_x, best_y, best_angle
 end
 
@@ -105,7 +123,7 @@ function KnightExplosionSlashes:makeSlash(cross, star_count)
     if not arena then return end
     local x, y, rotation = self:chooseSlashPosition(cross)
     if self.tier == 3 then
-        self:pointedSlash(x, y, rotation, 3, 18, false)
+        self:pointedSlash(x, y, rotation, 3, star_count, false)
         return
     end
     self:warnSlash(x, y, rotation, false, cross, star_count)
@@ -136,13 +154,13 @@ function KnightExplosionSlashes:warnSlash(x, y, rotation, secondary, cross, star
     self.timer:tween(manual and 1.35 or WARNING_TIME, warning, {rotation = rotation}, "out-quad")
     local function fadeWarning()
         if not warning.parent then return end
-        self.timer:tween(WARNING_FADE_TIME, warning, {alpha = 0}, "out-quad")
-        self.timer:tween(WARNING_FADE_TIME, warning, {scale_y = 0}, "out-quad", function()
+        self.timer:tween(manual and (FINALE_WARNING_TIME + 0.25) or WARNING_FADE_TIME, warning, {alpha = 0}, "out-quad")
+        self.timer:tween(manual and (FINALE_WARNING_TIME + 0.25) or WARNING_FADE_TIME, warning, {scale_y = 0}, "out-quad", function()
             if warning.parent then warning:remove() end
         end)
     end
     if manual then
-        self.timer:after(1.35 - WARNING_TIME, fadeWarning)
+        self.timer:after(1.35 - FINALE_WARNING_TIME, fadeWarning)
     else
         fadeWarning()
     end
@@ -395,16 +413,14 @@ function KnightExplosionSlashes:beginBarrage(index)
     self:setKrisVisible(false)
     local count = self.counts[index]
     if not count then return end
+    self.barrage_positions = {}
     for i = 1, count do
         local cross = self.tier >= 2
-        local star_count = self.tier == 2 and 15 or nil
-        self.timer:after((i - 1) * self.slash_interval, function()
-            self:makeSlash(cross, star_count)
-        end)
+        local star_count = BARRAGE_STARS[count]
+        self:makeSlash(cross, star_count)
     end
 
-    local last_explosion = (count - 1) * self.slash_interval
-        + WARNING_TIME + (EXPLOSION_GROW + EXPLOSION_BURST)
+    local last_explosion = WARNING_TIME + EXPLOSION_GROW + EXPLOSION_BURST
     self.timer:after(last_explosion + RETURN_AFTER_LAST_EXPLOSION, function()
         if index < #self.counts then
             self:crossToNextBarrage(index + 1)
@@ -470,7 +486,7 @@ function KnightExplosionSlashes:finishPointedSlash()
             self.timer:tween(1.25, shine, {rotation = math.pi / 2}, "linear")
             local x, y = arena:getCenter()
             for i = 0, 3 do
-                self:warnSlash(x, y, i * math.pi / 4, i ~= 0, true, 24, true, true)
+                self:warnSlash(x, y, i * math.pi / 4, i ~= 0, true, FINALE_STARS, true, true)
             end
             wait(1.05)
             self.timer:tween(0.3, shine, {scale_x = 0.9, scale_y = 0.9, alpha = 0}, "out-quad")
@@ -478,7 +494,7 @@ function KnightExplosionSlashes:finishPointedSlash()
             if shine.parent then shine:remove() end
             self:setKrisPose("attack_6")
             for i = 0, 3 do
-                self:activateSlash(x, y, i * math.pi / 4, i ~= 0, true, 24, true)
+                self:activateSlash(x, y, i * math.pi / 4, i ~= 0, true, FINALE_STARS, true)
             end
             for frame = 7, 9 do
                 wait(0.083)
@@ -486,7 +502,12 @@ function KnightExplosionSlashes:finishPointedSlash()
             end
             wait(0.19)
             self:restoreKris()
-            wait(3)
+            -- Telegraph the second formation after the first slash has nearly cleared.
+            wait(FINALE_SECOND_WARNING_DELAY - (3 * 0.083 + 0.19))
+            self:pointedSlash(x, y, FINALE_ROTATION_OFFSET, 4, FINALE_STARS, true)
+            -- The second formation uses the ordinary 0.90s warning, then explodes.
+            -- Allow its stars the same clearance time as the original finale.
+            wait(WARNING_TIME + 3)
             self:setFinished()
         end)
     end)

@@ -65,7 +65,7 @@ end
 ---@return boolean
 function PartyBattler:canTarget()
     local encounter = Game.battle and Game.battle.encounter
-    if encounter and encounter.merciless then return not self.merciless_shattered and not self.usedup end
+    if encounter and encounter.merciless then return encounter:canMercilessTarget(self) end
     return (not self.is_down)
 end
 
@@ -139,14 +139,15 @@ function PartyBattler:hurt(amount, exact, color, options)
     options = options or {}
     local encounter = Game.battle.encounter
     if encounter.merciless then
-        if self.merciless_shattered or self.usedup or encounter.merciless_gameover then return end
+        if not encounter:canMercilessTarget(self) or encounter.merciless_gameover then return end
         if self.is_down then
+            encounter:showSmallSlash(self)
             encounter:mercilessHit(self)
             return
         end
     end
 
-    local swoon = options["swoon"]
+    local swoon = options["swoon"] or encounter.merciless
 
     if not options["all"] then
         Assets.playSound("hurt")
@@ -183,8 +184,14 @@ function PartyBattler:hurt(amount, exact, color, options)
         self:removeHealthBroken(amount, swoon) -- Use a separate function for cleanliness
     end
 
+    if encounter.merciless and amount > 0 then encounter:showSmallSlash(self) end
     if (self.chara:getHealth() <= 0) then
-        self:statusMessage("msg", swoon and "swoon" or "down", COLORS.red, true)
+        if encounter.merciless and swoon then
+            self:statusMessage("msg", "swoon_eram", {1, 1, 1}, true)
+            encounter:playMercilessSound()
+        else
+            self:statusMessage("msg", swoon and "swoon" or "down", COLORS.red, true)
+        end
     else
         self:statusMessage("damage", amount, color, true)
     end
@@ -252,6 +259,10 @@ end
 
 function PartyBattler:swoon()
     self.is_down = true
+    if Game.battle.encounter.merciless then
+        self.merciless_swooned = true
+        if not self.usedup then Game.battle.encounter.merciless_forced = self end
+    end
     self.sleeping = false
     self.hurting = false
     self:toggleOverlay(true)
@@ -299,6 +310,7 @@ end
 
 function PartyBattler:revive()
     if self.merciless_shattered then return end
+    self.merciless_swooned = nil
     self.is_down = false
     self:toggleOverlay(false)
 end

@@ -164,10 +164,10 @@ function Redacted:hurt(amount, battler, on_defeat, color, options)
         end
     end
 
-    if is_regular_attack then
+    if is_regular_attack and not self.ember_burn_tick then
         amount = 0
     elseif amount > 0 then
-        amount = math.ceil(amount * 5)
+        if not self.ember_burn_tick then amount = math.ceil(amount * 5) end
         self:lockMercy()
     end
 

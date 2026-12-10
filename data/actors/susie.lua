@@ -76,6 +76,7 @@ function actor:init(style)
         ["battle/victory"]      = {"battle/victory", 1/10, false},
         ["battle/transition_out"] = {"battle/transition_out", 1/15, false},
 
+        ["battle/rude_wake"]    = {"battle/rudewake", 3/30, false},
         ["battle/rude_buster"]  = {"battle/rudebuster", 1/15, false, next="battle/idle"},
 
         -- Cutscene animations
@@ -163,6 +164,7 @@ function actor:init(style)
 
         ["battle/victory"] = {-28, -7},
 
+        ["battle/rudewake"] = {-26, -25},
         ["battle/rudebuster"] = {-44, -33},
 
         -- Cutscene offsets

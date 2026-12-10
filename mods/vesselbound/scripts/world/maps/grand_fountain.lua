@@ -14,7 +14,7 @@ return {
   properties = {
     ["border"] = "nil",
     ["inside"] = true,
-    ["music"] = "grand_holy"
+    ["music"] = "knightmare_cutscene_theme"
   },
   tilesets = {},
   layers = {

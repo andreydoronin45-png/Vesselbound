@@ -1537,10 +1537,22 @@ function Battle:processAction(action)
             if text then
                 self:battleText(text)
             end
-            battler:setAnimation("battle/item", function()
+            local used = false
+            local function useItem()
+                if used or Game.battle ~= self or self.processed_action[action] or not TableUtils.contains(self.current_actions, action) then return end
+                used = true
                 local result = item:onBattleUse(battler, action.target)
-                if result or result == nil then
-                    self:finishAction(action)
+                if result or result == nil then self:finishAction(action) end
+            end
+            battler:setAnimation("battle/item", useItem)
+            -- An interrupted item animation must not strand the current action.
+            local elapsed = 0
+            self.timer:every(0.10, function()
+                if used or Game.battle ~= self or self.processed_action[action] or not TableUtils.contains(self.current_actions, action) then return false end
+                elapsed = elapsed + 0.10
+                if not battler.sprite.playing or battler.sprite.anim ~= "battle/item" or elapsed >= 3 then
+                    useItem()
+                    return false
                 end
             end)
         end
@@ -1635,6 +1647,7 @@ end
 
 function Battle:finishAction(action, keep_animation)
     action = action or self.current_actions[self.current_action_index]
+    if not action or self.processed_action[action] then return end
 
     local battler = self.party[action.character_id]
 
@@ -1655,7 +1668,10 @@ function Battle:finishAction(action, keep_animation)
                 party_num = party_num - 1
                 if party_num == 0 then
                     TableUtils.removeValue(self.current_actions, iaction)
-                    self:tryProcessNextAction()
+                    self.current_action_index = 1
+                    self.timer:after(0, function()
+                        if Game.battle == self then self:tryProcessNextAction() end
+                    end)
                 end
             end
 
@@ -1710,7 +1726,10 @@ end
 
 function Battle:endActionAnimation(battler, action, callback)
     local _callback = callback
+    local ended = false
     callback = function()
+        if ended then return end
+        ended = true
         -- Remove the battler's action icon
         if battler.action then
             battler.action.icon = nil
@@ -1729,8 +1748,17 @@ function Battle:endActionAnimation(battler, action, callback)
     if action.action ~= "ATTACK" and action.action ~= "AUTOATTACK" then
         if battler.sprite.anim == "battle/" .. action.action:lower() then
             -- Attempt to play the end animation if the sprite hasn't changed
-            if not battler:setAnimation("battle/" .. action.action:lower() .. "_end", callback) then
+            local end_anim = "battle/" .. action.action:lower() .. "_end"
+            if not battler:setAnimation(end_anim, callback) then
                 battler:resetSprite()
+            elseif not ended then
+                self.timer:every(0.10, function()
+                    if ended or Game.battle ~= self then return false end
+                    if not battler.sprite.playing or battler.sprite.anim ~= end_anim then
+                        callback()
+                        return false
+                    end
+                end)
             end
         else
             -- Otherwise, play idle animation
@@ -2318,11 +2346,11 @@ function Battle:hurt(amount, exact, target, swoon)
         encounter.merciless_excluded = nil
         if excluded then
             target = encounter:mercilessTarget(excluded) or encounter:mercilessTarget()
-            if forced and forced ~= excluded and forced.is_down and not forced.merciless_shattered and not forced.usedup then
+            if forced and forced ~= excluded and forced.is_down and encounter:canMercilessTarget(forced) then
                 target = forced
                 encounter.merciless_excluded = forced
             end
-        elseif forced and forced.is_down and not forced.merciless_shattered and not forced.usedup then
+        elseif forced and forced.is_down and encounter:canMercilessTarget(forced) then
             target = forced
             encounter.merciless_excluded = forced
         end
@@ -2331,7 +2359,7 @@ function Battle:hurt(amount, exact, target, swoon)
             local hit = {}
             local living_hit = false
             for _, battler in ipairs(self.party) do
-                if not battler.merciless_shattered and not battler.usedup and not encounter.merciless_gameover then
+                if encounter:canMercilessTarget(battler) and not encounter.merciless_gameover then
                     hit[#hit + 1] = battler
                     if not battler.is_down then living_hit = true end
                     battler:hurt(amount, exact, nil, {all = not battler.is_down})
@@ -2340,9 +2368,9 @@ function Battle:hurt(amount, exact, target, swoon)
             if living_hit and not encounter.merciless_gameover then Assets.playSound("hurt") end
             return hit
         end
-        if target == "ANY" or not target or target.merciless_shattered or target.usedup then
+        if target == "ANY" or not encounter:canMercilessTarget(target) then
             target = encounter:mercilessTarget()
-        elseif target.is_down and target ~= forced and not excluded then
+        elseif target.is_down and not target.usedup and target ~= forced and not excluded then
             target = encounter:mercilessTarget(target) or target
         end
         if not target then return {} end
@@ -2722,9 +2750,10 @@ end
 ---@param text          string|string[]
 ---@param dont_finish?  boolean
 function Battle:setActText(text, dont_finish)
+    local action = self:getCurrentAction()
     self:battleText(text, function()
-        if not dont_finish then
-            self:finishAction()
+        if not dont_finish and action then
+            self:finishAction(action)
         end
         if self.should_finish_action then
             self:finishAction(self.on_finish_action, self.on_finish_keep_animation)
@@ -2752,14 +2781,23 @@ end
 ---@param post_func? fun():boolean|string   When the text is advanced, the name of the state to move to, or a function to run
 function Battle:battleText(text, post_func)
     local target_state = self:getState()
+    if target_state == "BATTLETEXT" then
+        target_state = self.battle_text_return_state or "ACTIONS"
+    end
+    self.battle_text_return_state = target_state
+    self.battle_text_serial = (self.battle_text_serial or 0) + 1
+    local serial = self.battle_text_serial
 
     self.battle_ui.encounter_text:setText(text, function()
+        if Game.battle ~= self or serial ~= self.battle_text_serial then return end
         self.battle_ui:clearEncounterText()
         if type(post_func) == "string" then
             target_state = post_func
         elseif type(post_func) == "function" and post_func() then
             return
         end
+        if serial ~= self.battle_text_serial or self.state ~= "BATTLETEXT" then return end
+        self.battle_text_return_state = nil
         self:setState(target_state)
     end)
     self.battle_ui.encounter_text:setAdvance(true)
@@ -3447,7 +3485,9 @@ end
 
 --- An internal function responsible for adding X-Actions to the battle menu.
 function Battle:addXActionMenuItems(battler)
-    if Game.battle.encounter.default_xactions and battler.chara:hasXAct() then
+    local revival_replacement = self.encounter.knightmare_revival_actions
+        and (battler.chara.id == "susie" or battler.chara.id == "ralsei")
+    if Game.battle.encounter.default_xactions and battler.chara:hasXAct() and not revival_replacement then
         self:addDefaultXActionMenuItems(battler)
     end
 
@@ -3479,9 +3519,36 @@ end
 
 --- An internal function responsible for adding spells to the battle menu.
 function Battle:addSpellMenuItems(battler)
-    for _, spell in ipairs(battler.chara:getSpells()) do
+    local spells = battler.chara:getSpells()
+    if self.encounter.knightmare_revival_actions then
+        if battler.chara.id == "susie" then
+            local ordered = {Registry.createSpell("rudewake")}
+            for _, spell in ipairs(spells) do
+                if spell.id ~= "rudewake" then ordered[#ordered + 1] = spell end
+            end
+            spells = ordered
+        elseif battler.chara.id == "ralsei" then
+            local ordered = {}
+            local revive_song
+            for _, spell in ipairs(spells) do
+                if spell.id == "revivesong" then
+                    revive_song = revive_song or spell
+                else
+                    ordered[#ordered + 1] = spell
+                end
+            end
+            if revive_song then table.insert(ordered, 1, revive_song) end
+            spells = ordered
+        end
+    end
+    for _, spell in ipairs(spells) do
         ---@type table|function
         local color = spell.color or { 1, 1, 1, 1 }
+        if self.encounter.knightmare_revival_actions and
+            ((battler.chara.id == "susie" and spell.id == "rudewake") or
+             (battler.chara.id == "ralsei" and spell.id == "revivesong")) then
+            color = { battler.chara:getXActColor() }
+        end
         if spell:hasTag("spare_tired") then
             local has_tired = false
             for _, enemy in ipairs(Game.battle:getActiveEnemies()) do

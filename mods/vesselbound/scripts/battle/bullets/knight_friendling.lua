@@ -1,15 +1,14 @@
 local KnightFriendling, super = Class(Bullet)
 
-local TILE = 32
 local GRID_COLUMNS, GRID_ROWS = 9, 8
 local DIRECTIONS = {
-    {col = 1, row = 0, angle = 0, frame = 2},
-    {col = 0, row = -1, angle = -math.pi / 2, frame = 3},
-    {col = -1, row = 0, angle = math.pi, frame = 4},
-    {col = 0, row = 1, angle = math.pi / 2, frame = 1},
+    {angle = 0, frame = 2},
+    {angle = -math.pi / 2, frame = 3},
+    {angle = math.pi, frame = 4},
+    {angle = math.pi / 2, frame = 1},
 }
 
-function KnightFriendling:init(x, y, chase, col, row, red)
+function KnightFriendling:init(x, y, steady, col, row, red, direction)
     super.init(self, x, y, "bullets/knight_friendling/appear")
     self.sprite:play(4 / 30, false)
     self.red_friendling = red or false
@@ -20,20 +19,18 @@ function KnightFriendling:init(x, y, chase, col, row, red)
     self.destroy_on_hit = false
     self.can_graze = false
     self.tp = 0.25
-    self.mode = chase and "path" or "wander"
+    self.steady_speed = steady or self.red_friendling
     self.col, self.row = col, row
+    self.spawn_direction = direction
     self.age_ticks = 0
-    self.step_progress = 0
-    self.direction_index = nil
     self.friend_active = false
     self.physics.speed = 0
     self:setHitbox(3, 3, 10, 10)
 end
 
 function KnightFriendling:getSpeed()
-    if self.red_friendling then return (self.mode == "path" and 3.5 or 3) * 0.60 end
     local speed
-    if self.mode == "path" then speed = 3.5
+    if self.steady_speed then speed = 3.5
     elseif self.age_ticks <= 60 then speed = 5
     elseif self.age_ticks >= 180 then speed = 3
     else speed = 6 - (self.age_ticks - 60) / 120 * 3 end
@@ -41,60 +38,36 @@ function KnightFriendling:getSpeed()
 end
 
 function KnightFriendling:chooseDirection()
-    local wave = self.wave
-    if not wave then return end
     local choices = {}
-    for index, direction in ipairs(DIRECTIONS) do
-        if wave:friendCellInBounds(self.col + direction.col, self.row + direction.row) then
-            choices[#choices + 1] = index
-        end
+    if self.col == 0 then
+        choices[#choices + 1] = 1
+    elseif self.col == GRID_COLUMNS - 1 then
+        choices[#choices + 1] = 3
+    end
+    if self.row == 0 then
+        choices[#choices + 1] = 4
+    elseif self.row == GRID_ROWS - 1 then
+        choices[#choices + 1] = 2
     end
     if #choices == 0 then
-        self.physics.speed = 0
-        return
+        choices = {1, 2, 3, 4}
     end
-
-    local chosen
-    local soul = Game.battle and Game.battle.soul
-    if self.mode == "path" and soul then
-        local target_col = Utils.clamp(math.floor((soul.x - wave.grid_x) / TILE + 0.5),
-            0, GRID_COLUMNS - 1)
-        local target_row = Utils.clamp(math.floor((soul.y - wave.grid_y) / TILE + 0.5),
-            0, GRID_ROWS - 1)
-        local nearest
-        for _, index in ipairs(choices) do
-            local direction = DIRECTIONS[index]
-            local distance = math.abs(target_col - self.col - direction.col)
-                + math.abs(target_row - self.row - direction.row)
-            if not nearest or distance < nearest then
-                nearest = distance
-                chosen = index
-            end
-        end
-    else
-        chosen = love.math.random(4)
-        for _ = 1, 4 do
-            local direction = DIRECTIONS[chosen]
-            if wave:friendCellInBounds(self.col + direction.col, self.row + direction.row) then
-                break
-            end
-            chosen = chosen % 4 + 1
-        end
-    end
-    self.direction_index = chosen
-    local direction = DIRECTIONS[chosen]
+    local direction = DIRECTIONS[self.spawn_direction or choices[love.math.random(#choices)]]
     self.sprite:setFrame(direction.frame)
     self.physics.direction = direction.angle
     self.physics.speed = self:getSpeed()
-    self.step_progress = 0
 end
 
 function KnightFriendling:expire()
     if not self.parent then return end
     if self.wave and Game.battle then
         Assets.playSound("snd_face_hit", 0.75)
-        local laugh = self.wave:spawnSprite("bullets/knight_friendling/laugh", self.x, self.y,
+        local x, y = self:getScreenPos()
+        local laugh = self.wave:spawnSprite("bullets/knight_friendling/laugh", x, y,
             BATTLE_LAYERS["bullets"] + 1)
+        if self.masked_to_arena then
+            laugh:addFX(MaskFX(function() return Game.battle.arena end))
+        end
         if self.red_friendling then laugh.color = {1, 0, 0} end
         laugh:play(1 / 12, false, function(sprite)
             if sprite.parent then sprite:remove() end
@@ -119,11 +92,14 @@ function KnightFriendling:onCyanKnifeCut()
             Assets.playSound("damage")
             target.should_darken = false
             target.targeted = true
+            local previous = battle.knightmare_red_friendling_hit
+            battle.knightmare_red_friendling_hit = true
             battle:hurt(50, true, target)
+            battle.knightmare_red_friendling_hit = previous
         end
     end
     if battle and self.wave then
-        local x, y = self.x, self.y
+        local x, y = self:getScreenPos()
         local wave = self.wave
         wave.timer:after(22 / 30, function()
             if not wave.ended and Game.battle == battle and love.math.random() < (wave.candy_chance or 0.10) then
@@ -134,6 +110,16 @@ function KnightFriendling:onCyanKnifeCut()
         end)
     end
     self:expire()
+end
+
+function KnightFriendling:onDamage(soul)
+    local battle = Game.battle
+    if not self.red_friendling or not battle then return super.onDamage(self, soul) end
+    local previous = battle.knightmare_red_friendling_hit
+    battle.knightmare_red_friendling_hit = true
+    local result = super.onDamage(self, soul)
+    battle.knightmare_red_friendling_hit = previous
+    return result
 end
 
 function KnightFriendling:onCollide(soul)
@@ -171,31 +157,12 @@ function KnightFriendling:update()
         self:setSprite("bullets/knight_friendling/idle")
         self:setHitbox(3, 3, 10, 10)
         self.can_graze = true
-        if self.formation_spawn then
-            self.formation_spawn = nil
-            self.grid_offset_x = self.x - (self.wave.grid_x + self.col * TILE)
-            self.grid_offset_y = self.y - (self.wave.grid_y + self.row * TILE)
-        end
         self:chooseDirection()
     elseif self.friend_active then
         self.physics.speed = self:getSpeed()
     end
 
-    local previous_x, previous_y = self.x, self.y
     super.update(self)
-    if not self.friend_active or not self.parent or not self.direction_index then return end
-    self.step_progress = self.step_progress + Utils.dist(self.x, self.y, previous_x, previous_y)
-    if self.step_progress >= (self.mode == "path" and 31.5 or 32) then
-        local direction = DIRECTIONS[self.direction_index]
-        self.col = self.col + direction.col
-        self.row = self.row + direction.row
-        self.x = self.wave.grid_x + self.col * TILE + (self.grid_offset_x or 0)
-        self.y = self.wave.grid_y + self.row * TILE + (self.grid_offset_y or 0)
-        if self.mode == "wander" and not self.wave:hasChasingFriend(self) then
-            self.mode = "path"
-        end
-        self:chooseDirection()
-    end
 end
 
 return KnightFriendling

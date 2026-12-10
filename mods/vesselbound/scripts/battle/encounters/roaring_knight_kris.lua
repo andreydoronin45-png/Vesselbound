@@ -6,6 +6,7 @@ function KnightEncounter:init()
     self.music = "blackened_knife"
     self.background = false
     self.merciless = true
+    self.knightmare_revival_actions = true
     self.merciless_losses = {}
     self.merciless_pending = {}
 
@@ -16,6 +17,18 @@ function KnightEncounter:init()
 end
 
 function KnightEncounter:registerActionButtons()
+end
+
+function KnightEncounter:onPartySelect(state_reason, party_index)
+    local selected = Game.battle.selected_spell
+    if state_reason == "SPELL" and selected and selected.data and selected.data.id == "rudewake" then
+        local target = Game.battle.party[party_index]
+        if not selected.data:canRevive(target) then
+            Assets.playSound("ui_cant_select")
+            return true
+        end
+    end
+    return super.onPartySelect(self, state_reason, party_index)
 end
 
 function KnightEncounter:createSoul(x, y, color)
@@ -50,28 +63,54 @@ function KnightEncounter:mercilessStage()
     return fraction <= 0.25 and 3 or fraction <= 0.5 and 2 or fraction <= 0.75 and 1 or 0
 end
 
+function KnightEncounter:isAutoHealingEnabled(battler)
+    return false
+end
+
+function KnightEncounter:canMercilessTarget(battler)
+    return battler and not battler.merciless_shattered
+        and (not battler.usedup or (battler.chara.id == "vessel" and battler.is_down))
+end
+
+function KnightEncounter:showSmallSlash(battler)
+    local battle = Game.battle
+    if battle.knightmare_red_friendling_hit or not battler.parent then return end
+    local x, y = battler:getRelativePos(battler.width / 2, battler.height / 2, battle)
+    local slash = Sprite("effects/attack/knightmare_smallslash", x, y)
+    slash:setOrigin(0.5, 0.5)
+    slash:setScale(2)
+    slash.layer = battler.layer + 0.01
+    battle:addChild(slash)
+    slash:play(1 / 15, false, function(sprite) if sprite.parent then sprite:remove() end end)
+end
+
 function KnightEncounter:mercilessTarget(excluded)
     local list = {}
     for _, battler in ipairs(Game.battle.party) do
-        if battler ~= excluded and not battler.merciless_shattered and not battler.usedup then
+        if battler ~= excluded and self:canMercilessTarget(battler) then
             list[#list + 1] = battler
         end
     end
     return #list > 0 and TableUtils.pick(list) or nil
 end
 
+function KnightEncounter:playMercilessSound()
+    Assets.playSound("merciless_swoon_all", 1, 0.85)
+    Assets.playSound("merciless_dash", 1, 0.8)
+    Assets.playSound("merciless_impact", 1, 0.8)
+    Assets.playSound("merciless_impact", 1, 0.5)
+end
+
 function KnightEncounter:mercilessHit(battler)
-    if battler.merciless_shattered or battler.usedup then return end
+    if not self:canMercilessTarget(battler) then return end
     local chara = battler.chara
     local before = chara:getStat("health")
     self:mercilessOriginal(chara)
     local old_stage = self:mercilessStage()
     self.merciless_losses[chara] = (self.merciless_losses[chara] or 0) + math.min(40, before) * (3 / self:mercilessMultiplier(chara))
-    Assets.playSound("merciless_swoon_all", 1, 0.85)
-    Assets.playSound("merciless_dash", 1, 0.8)
-    Assets.playSound("merciless_impact", 1, 0.8)
-    Assets.playSound("merciless_impact", 1, 0.5)
-    battler:statusMessage("damage", math.min(40, before), COLORS.red, true)
+    self:playMercilessSound()
+    local number = battler:statusMessage("damage", math.min(40, before), {1, 1, 1}, true)
+    number.font = Assets.getFont("merciless_numbers")
     Game.battle:shakeCamera(4)
     if chara.id == "vessel" then
         local stage = self:mercilessStage()
@@ -127,6 +166,7 @@ function KnightEncounter:getEncounterText()
 end
 
 function KnightEncounter:onTurnEnd()
+    self.knife_reward_tp = 0
     self.merciless_forced = nil
     self.merciless_excluded = nil
 end

@@ -115,9 +115,7 @@ function PartyBattler:onDisconnect()
     self.connected = false
     if self.chara then
         self.chara.color = self.old_color or self.chara.color
-        if self.previous_soul_priority ~= nil then
-            self.chara.soul_priority = self.previous_soul_priority
-        end
+        self.chara.soul_priority = self.previous_soul_priority
     end
     self.old_color = nil
     self.previous_soul_priority = nil
@@ -129,7 +127,8 @@ function PartyBattler:onDisconnect()
     if self.chara then
         local max_hp = self.chara:getStat("health")
         if encounter and encounter.merciless then
-            local hp = previous_hp > 0 and math.ceil(previous_hp / 3) or math.floor(previous_hp / 3)
+            local hp = self.merciless_swooned and previous_hp <= 0 and -999
+                or (previous_hp > 0 and math.ceil(previous_hp / 3) or math.floor(previous_hp / 3))
             self.chara:setHealth(math.min(hp, max_hp))
         else
             self.chara:setHealth(math.min(self.chara:getHealth(), max_hp))

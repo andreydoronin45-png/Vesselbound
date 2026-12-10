@@ -109,7 +109,22 @@ function Knight:scaleIncomingDamage(amount)
 end
 
 function Knight:hurt(amount, ...)
+    self.knight_hurt_remaining = self.hurt_timer
     return super.hurt(self, self:scaleIncomingDamage(amount), ...)
+end
+
+function Knight:onHurt(damage, battler)
+    if damage > 200 then
+        super.onHurt(self, damage, battler)
+        self:getActiveSprite().flip_x = false
+        self.hurt_timer = 0.09 * 3
+    else
+        if not self.overlay_sprite.visible then
+            self.sprite:shake(9, 0, 1, 2 / 30, true)
+        else
+            self.hurt_timer = math.min(self.hurt_timer, self.knight_hurt_remaining or 0.09 * 3)
+        end
+    end
 end
 
 function Knight:onAct(battler, name)
