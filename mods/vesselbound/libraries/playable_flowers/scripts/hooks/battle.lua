@@ -20,18 +20,27 @@ end
 
 function Battle:update()
     super.update(self)
-    if not Game.battle or self.cutscene or self.state == "TRANSITIONOUT" then return end
+    if Game.battle ~= self or self.cutscene or self.state == "TRANSITIONOUT" or self.state == "VICTORY" then return end
     for _, battler in ipairs(self.party) do
         if battler.connected and battler.chara:getHealth() > 0 then
             battler.connected_drain_timer = (battler.connected_drain_timer or 0) + DTMULT
-            while battler.connected_drain_timer >= 60 and battler.connected do
-                battler.connected_drain_timer = battler.connected_drain_timer - 60
+            while battler.connected_drain_timer >= 40 and battler.connected do
+                -- A lethal drain tick during command selection or an action can
+                -- invalidate the selected character or cancel an animation callback.
+                -- Keep that tick pending until the next defense phase.
+                if Game:getTension() < 1 and battler.chara:getHealth() <= 1
+                    and self.state ~= "DEFENDING" then
+                    battler.connected_drain_timer = 40
+                    break
+                end
+                battler.connected_drain_timer = battler.connected_drain_timer - 40
                 if Game:getTension() >= 1 then
                     Game:setTension(Game:getTension() - 1)
                 else
                     Game:setTension(0)
                     battler.chara:setHealth(battler.chara:getHealth() - 1)
                     battler:checkHealth(false)
+                    if Game.battle ~= self or self.encounter.merciless_gameover then return end
                     if battler.chara:getHealth() <= 0 then break end
                 end
             end
@@ -93,7 +102,9 @@ function Battle:onVictory()
 
     for _, battler in ipairs(self.party) do
         if battler.connected then self:restoreConnection(battler) end
-        if battler.chara.id == "vessel" and battler.usedup then
+    end
+    for _, battler in ipairs(self.party) do
+        if battler.chara.id == "vessel" and battler.usedup and not battler.merciless_shattered then
             battler.usedup = false
             battler.chara:setHealth(battler.chara:getStat("health"))
             battler:checkHealth(false)

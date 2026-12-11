@@ -189,24 +189,26 @@ end
 
 function Battle:nextTurn()
     super.nextTurn(self)
-    if self.state ~= "ACTIONSELECT" or not self.ember_burn then
-        return
-    end
+    if Game.battle ~= self or self.state ~= "ACTIONSELECT" or not self.ember_burn then return end
     local pending = self.ember_burn
     self.ember_burn = nil
-    for enemy, amount in pairs(pending) do
-        if amount > 0 and not enemy.defeated and enemy.health > 0 and enemy.parent then
-            if enemy.scaleIncomingDamage then
-                amount = enemy:scaleIncomingDamage(amount)
-            end
-            enemy.health = math.max(0, enemy.health - amount)
-            enemy:statusMessage("damage", amount, {1, 0.5, 0})
+    for enemy, burn in pairs(pending) do
+        if Game.battle ~= self or self.state ~= "ACTIONSELECT" then break end
+        if burn.amount > 0 and not enemy.done_state and not enemy.defeated and not enemy.is_dying and enemy.health > 0 and enemy.parent then
             local sound = enemy:getDamageSound() or "damage"
-            if type(sound) == "string" then
-                Assets.stopAndPlaySound(sound)
+            if type(sound) == "string" then Assets.stopAndPlaySound(sound) end
+            if enemy.id == "redacted" then
+                enemy.ember_burn_tick = true
+                enemy:hurt(burn.amount, burn.caster, nil, {1, 0.5, 0})
+                enemy.ember_burn_tick = nil
+            else
+                local amount = enemy.scaleIncomingDamage and enemy:scaleIncomingDamage(burn.amount) or burn.amount
+                EnemyBattler.hurt(enemy, amount, burn.caster, nil, {1, 0.5, 0})
             end
-            enemy:checkHealth(nil, amount, nil)
         end
+    end
+    if Game.battle == self and self.state == "ACTIONSELECT" and #self:getActiveEnemies() == 0 then
+        self:setState("VICTORY")
     end
 end
 

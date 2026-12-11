@@ -186,9 +186,9 @@ function DialogueText:advance()
         if not self.done then
             self.done = true
             self.line_index = 1
-            if self.advance_callback then
-                self.advance_callback()
-            end
+            local callback = self.advance_callback
+            self.advance_callback = nil
+            if callback then callback() end
         end
     else
         table.remove(self.text_table, 1)

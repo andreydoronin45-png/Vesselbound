@@ -2,14 +2,10 @@
 local UTbarrier3D, super = Class(Event, "utbarrier3d")
 
 UTbarrier3D.TUNNEL_SHADER = love.graphics.newShader([[
-    #ifdef GL_ES
-    precision highp float;
-    #endif
-
     extern vec2 vanish_point;
     extern vec2 tunnel_half_size;
     extern number twist_amount;
-    extern highp number time_sec;
+    extern number time_sec;
 
     varying float v_layer_depth;
     varying float v_wall_id;
@@ -42,13 +38,9 @@ UTbarrier3D.TUNNEL_SHADER = love.graphics.newShader([[
         return transform_projection * vec4(screen_pos, 0.0, 1.0);
     }
 ]], [[
-    #ifdef GL_ES
-    precision highp float;
-    #endif
-
     extern number base_wave_phase;
     extern number is_rainbow_mode;
-    extern highp number time_sec;
+    extern number time_sec;
 
     varying float v_layer_depth;
     varying float v_wall_id;

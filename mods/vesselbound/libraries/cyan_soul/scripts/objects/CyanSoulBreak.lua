@@ -50,7 +50,13 @@ function CyanKnifeBurst:update()
             local dy = target_y - pellet.y
             local distance = math.sqrt(dx * dx + dy * dy)
             if distance <= 9 then
-                Game:giveTension(1)
+                local encounter = Game.battle and Game.battle.encounter
+                local reward = 1
+                if encounter and encounter.merciless then
+                    encounter.knife_reward_tp = (encounter.knife_reward_tp or 0) + 1
+                    if encounter.knife_reward_tp > 25 then reward = 0.6 end
+                end
+                Game:giveTension(reward)
                 table.remove(self.pellets, i)
             else
                 local flight = time - 0.26

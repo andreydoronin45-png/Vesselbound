@@ -133,21 +133,30 @@ function spell:onCast(user, target)
             target:statusMessage("msg", "burned")
             Assets.playSound("spellcast", 0.5, 0.9)
         end
-        target:hurt(damage, user)
-        if ember_equipped and not target.defeated and target.health > 0 then
+        if Game.battle ~= battle then return end
+        if target.parent and not target.done_state and not target.defeated then target:hurt(damage, user) end
+        if ember_equipped and target.parent and not target.done_state and not target.defeated and target.health > 0 then
             battle.ember_burn = battle.ember_burn or {}
-            battle.ember_burn[target] = (battle.ember_burn[target] or 0) + math.max(1, math.floor(damage * 0.25 + 0.5))
+            local pending = battle.ember_burn[target] or {amount = 0}
+            pending.amount = pending.amount + math.max(1, math.floor(damage * 0.25 + 0.5))
+            pending.caster = user
+            battle.ember_burn[target] = pending
         end
         
 
-        Game.battle:finishActionBy(user)
+        if Game.battle == battle then battle:finishActionBy(user) end
     end)
 
     return false
 end
 
 function spell:getDamage(user, target)
-    local min_magic = MathUtils.clamp(user.chara:getStat("magic") - 10, 1, 999)
+    local magic = user.chara:getStat("magic")
+    if user.connected then
+        local bonus = (user.connection_bonuses or {}).magic or 0
+        magic = magic - bonus + math.floor(bonus / 2)
+    end
+    local min_magic = MathUtils.clamp(magic - 10, 1, 999)
 
     local damage = (min_magic * 30) + 90 + MathUtils.random(10)
     if target.id == "roaring_knight_kris" then
@@ -163,6 +172,7 @@ function spell:getDamage(user, target)
     if target.id == "roaring_knight_kris" then
         damage = math.ceil(damage) * 1.25
     end
+    if user.connected then damage = damage * 0.75 end
     return math.ceil(damage)
 end
 

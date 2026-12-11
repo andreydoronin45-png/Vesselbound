@@ -210,7 +210,7 @@ function KnightFireSwing:fire(attacker, t)
     end
 
     local bullet = self:spawnBullet("knight_fire_sword", x, y, dir, 7.2 + (11.7 - 7.2) * t,
-        self.tier >= 2 and 0.46 or 0.55)
+        self.tier >= 2 and 0.24 or 0.28)
 
     if bullet then
         local target_sx = bullet.scale_x or 1

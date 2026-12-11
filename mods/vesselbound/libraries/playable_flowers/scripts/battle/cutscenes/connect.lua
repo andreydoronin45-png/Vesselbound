@@ -32,6 +32,7 @@ return {
     target:onConnect()
     target.chara.color = {1,0,0}
     target:heal(math.huge, nil, true, false)
+    if target.sleeping then target:setSleeping(false) end
     local merciless = Game.battle.encounter.merciless
     if merciless then
         vessel.usedup = true
