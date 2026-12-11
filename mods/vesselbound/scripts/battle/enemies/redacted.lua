@@ -68,6 +68,8 @@ function Redacted:init()
         "fire_rain",
         "fire_alert",
         "fire_enlarge",
+        "ash_rift",     
+        "hand_fire",    
         "fake_heal"
     }
 
@@ -75,6 +77,8 @@ function Redacted:init()
         "wobbly",
         "shard",
         "crying",
+        "lonely_mirror", 
+        "hand_fire",     
         "fake_heal"
     }
 

@@ -47,6 +47,7 @@
     },
     "equipment": {},
     "libraries": [
+        "dark-fountain-soul",
         "Tainted Vessel Encounter",
         "borders",
         "custom-titanspawns-main",

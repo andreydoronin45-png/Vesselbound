@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="16" height="12" tilewidth="40" tileheight="40" infinite="0" nextlayerid="7" nextobjectid="8">
+ <editorsettings>
+  <export target="data.lua" format="lua"/>
+ </editorsettings>
+ <properties>
+  <property name="border" value="simple"/>
+ </properties>
+ <objectgroup color="#ff00ff" id="4" name="objects">
+  <object id="2" name="darkfountain" x="320" y="280">
+   <point/>
+  </object>
+  <object id="3" name="fountainfloor" x="200" y="280" width="240" height="200"/>
+ </objectgroup>
+ <objectgroup id="6" name="markers">
+  <object id="6" name="kris" x="320" y="320">
+   <point/>
+  </object>
+  <object id="7" name="susie" x="360" y="360">
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup color="#ff00ff" id="5" name="controllers">
+  <object id="4" name="fountainshadow" x="0" y="0">
+   <point/>
+  </object>
+ </objectgroup>
+</map>

@@ -82,6 +82,15 @@ function Battle:nextTurn()
 end
 
 function Battle:onVictory()
+    local connected_id = "none"
+    for _, battler in ipairs(self.party or {}) do
+        if battler.connected and battler.chara then
+            connected_id = battler.chara.id
+            break
+        end
+    end
+    Game:setFlag("knight_connected_chara", connected_id)
+
     for _, battler in ipairs(self.party) do
         if battler.connected then self:restoreConnection(battler) end
         if battler.chara.id == "vessel" and battler.usedup then
@@ -116,9 +125,6 @@ function Battle:onVictory()
 
     super.onVictory(self)
 end
-
-
-
 
 function Battle:powerAct(spell, battler, user, target) 
 
@@ -192,8 +198,50 @@ function Battle:set_aqua_soul(duration)
     self.aqua_soul_turn_end = self.turn_count + duration
 end
 
+function Battle:returnToWorld()
+    if Game:getFlag("knight_connected_chara") == nil then
+        local connected_id = "none"
+        for _, battler in ipairs(self.party or {}) do
+            if battler.connected and battler.chara then
+                connected_id = battler.chara.id
+                break
+            end
+        end
+        Game:setFlag("knight_connected_chara", connected_id)
+    end
 
+    if self.vesselbound_solo_ralsei and self.encounter
+        and not self.encounter.cleanup_done then
+        self.encounter:onBattleEnd()
+    end
 
+    for _, battler in ipairs(self.party or {}) do
+        if battler:getFX("depthfountain_light") then
+            battler:removeFX("depthfountain_light")
+        end
+    end
+    for _, enemy in ipairs(self.enemies or {}) do
+        local target = enemy.sprite or enemy
+        if target:getFX("depthfountain_light") then
+            target:removeFX("depthfountain_light")
+        end
+    end
 
+    local previous_party = self.vesselbound_previous_party
+    if previous_party then
+        for id, saved in pairs(self.vesselbound_previous_appearance or {}) do
+            local chara = Game:getPartyMember(id)
+            chara.stat_buffs = saved.buffs
+            chara.color = saved.color
+            chara.soul_priority = saved.soul_priority
+            chara:setHealth(math.min(chara:getHealth(), chara:getStat("health")))
+        end
+    end
+    super.returnToWorld(self)
+    if previous_party then
+        Game.party = previous_party
+        if Game.world then Game.world:spawnSoul() end
+    end
+end
 
 return Battle

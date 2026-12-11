@@ -26,6 +26,13 @@ return {
 
         cutscene:wait(0.7)
 
+        cutscene:text("* ...But Kris...", "frown")
+        cutscene:text("* Their body was being\nheld together by\nthe darkness alone.", "pleading_closed")
+        cutscene:text("* I knew that...\n[wait:8]and I still told you\nto seal every Fountain.", "down_alt")
+        cutscene:text("* If Kris is gone...\n[wait:10]then that's on me.", "down")
+
+        cutscene:wait(0.7)
+
         cutscene:text("* A Darkner isn't real.", "down")
         cutscene:text("* I wasn't supposed\nto remain once\nthe dark faded.", "down")
         cutscene:text("* ...Then why am I\nstill standing here?", "frown")
