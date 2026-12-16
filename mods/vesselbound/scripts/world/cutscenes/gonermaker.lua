@@ -99,6 +99,12 @@ return {
         end
         Game:setBorder("terminal")
 
+        local black_bg = Rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
+        black_bg:setColor(0, 0, 0, 1)
+        black_bg:setParallax(0, 0)
+        black_bg.layer = WORLD_LAYERS["top"] - 10
+        Game.world:addChild(black_bg)
+
         local crt_time = 0
         local crt_fx = ShaderFX("crt_terminal", {
             elapsed = function() return crt_time end,
@@ -133,6 +139,7 @@ return {
 
         Game.world.music:stop()
         local background = TerminalBackground()
+        background:setParallax(0, 0)
         background.layer = WORLD_LAYERS["top"]
         Game.world:addChild(background)
         cutscene:wait(2.5)
@@ -140,6 +147,7 @@ return {
 
         local function makersection()
             local m1 = DeviceGonerMaker(SCREEN_WIDTH / 2, 185)
+            m1:setParallax(0, 0)
             m1.layer = WORLD_LAYERS["top"] + 100
             m1.s = 0
             m1.STEP = 1
@@ -147,6 +155,7 @@ return {
             gonertext("SELECT CRANIAL\nSTRUCTURE.", 0, -60, true, function() return m1.FINISH == 1 end)
 
             local m2 = DeviceGonerMaker(SCREEN_WIDTH / 2, 185)
+            m2:setParallax(0, 0)
             m2.layer = WORLD_LAYERS["top"] + 100
             m2.s = 1
             m2.STEP = 2
@@ -154,6 +163,7 @@ return {
             gonertext("SELECT TORSO\nCONFIGURATION.", 0, -60, true, function() return m2.FINISH == 1 end)
 
             local m3 = DeviceGonerMaker(SCREEN_WIDTH / 2, 185)
+            m3:setParallax(0, 0)
             m3.layer = WORLD_LAYERS["top"] + 100
             m3.s = 2
             m3.STEP = 3
@@ -161,6 +171,7 @@ return {
             gonertext("SELECT LOWER\nLIMB TYPE.", 0, -60, true, function() return m3.FINISH == 1 end)
 
             local final_m = DeviceGonerMaker(SCREEN_WIDTH / 2, 175)
+            final_m:setParallax(0, 0)
             final_m.layer = WORLD_LAYERS["top"] + 100
             final_m.CANCEL = 1
             final_m.FINISH = -1
@@ -357,6 +368,7 @@ return {
 
         gonertext("PARAMETERS SAVED.", 0, 0, false)
         gonertext("STEP 03:\n[wait:20]UNIT DESIGNATION.", 0, 0, false)
+
         local function handleGasterCrash(active_kb)
             if active_kb and active_kb.parent then
                 active_kb:remove()
@@ -397,6 +409,9 @@ return {
             alert_bg:remove()
             err:remove()
             Game.stage:removeFX(crt_fx)
+            if black_bg and black_bg.parent then
+                Game.world:removeChild(black_bg)
+            end
             if background and background.parent then
                 Game.world:removeChild(background)
             end
@@ -456,7 +471,6 @@ return {
             handleGasterCrash(keyboard)
             return
         end
-
         cutscene:during(function()
             if maker.color[1] < 1 then
                 maker.color[1] = math.min(1, maker.color[1] + (DTMULT * 0.05))
@@ -660,20 +674,23 @@ return {
 
         Game.stage:removeFX(crt_fx)
         background.music:stop()
+        if black_bg and black_bg.parent then
+            Game.world:removeChild(black_bg)
+        end
         Game.world:removeChild(background)
         Game.world:removeChild(maker)
 
         Game:setPartyMembers("vessel")
         local player = Game.world.player
-        player:setActor("vessel")
+        player:setActor("vessel_dark")
         if player.sprite then
             player.sprite:remove()
         end
         player.sprite = player.actor:createSprite()
         player:addChild(player.sprite)
         player.sprite.alpha = 1
-		
-		cutscene:wait(0.1)
+
+        cutscene:wait(0.1)
         player.visible = true
         cutscene:loadMap("Meat_room0")
 

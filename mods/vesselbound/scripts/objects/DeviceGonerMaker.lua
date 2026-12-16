@@ -4,6 +4,7 @@ local DeviceGonerMaker, super = Class(Object)
 
 function DeviceGonerMaker:init(x, y)
     super.init(self, x or (SCREEN_WIDTH / 2), y or 110)
+    self:setParallax(0, 0)
 
     self:setScale(1, 1)
     self:setOrigin(0, 0)

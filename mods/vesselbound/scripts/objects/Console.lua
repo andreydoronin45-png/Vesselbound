@@ -862,8 +862,8 @@ function Console:update()
                 love.window.setIcon(love.image.newImageData(mod_heart))
             end
 
-            if self.auto_start_cutscene then
-                self:remove()
+            self:remove()
+            if self.auto_start_cutscene and not (Game.world and Game.world:hasCutscene()) then
                 Game.world:startCutscene("gonermaker", "intro")
             end
         end
