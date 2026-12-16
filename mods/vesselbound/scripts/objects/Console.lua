@@ -445,7 +445,8 @@ function Console:executeCommand(raw_cmd)
         self:addLine("SECTOR-01\\" .. self.user_name .. " [ROLE: SYNTH-OPERATOR]", self.c_bright)
         self:addLine("(WARNING: BIOMETRIC PULSE DOES NOT MATCH REGISTERED EMPLOYEE)", self.c_dim)
     elseif lower == "date" or lower == "time" then
-        self:addLine("CYCLE 666 // SHIFT: ENDLESS [CLOCK FROZEN AT 03:33:33]", self.c_bright)
+        local current_datetime = os.date("%d.%m.%Y // %H:%M:%S")
+        self:addLine("LOCAL SYSTEM CLOCK: " .. current_datetime, self.c_bright)
     elseif lower == "pwd" then
         self:addLine(folder.path, self.c_bright)
     elseif lower == "dir" or lower == "ls" or lower == "ls -la"
