@@ -23,6 +23,26 @@ function Mod:init()
     Mod.logger:info("Loaded " .. self.info.name .. "!")
 end
 
+function Mod:load(data, new_file, index)
+    if Game.world and Game.world.player then
+        local player = Game.world.player
+        local chara = Game:getPartyMember("vessel")
+        if chara then
+            if Game:isLight() then
+                chara:setLightActor("vessel_light")
+                player:setActor("vessel_light")
+            else
+                chara:setActor("vessel_dark")
+                player:setActor("vessel_dark")
+            end
+        end
+        player.alpha = 1
+        if player.sprite then
+            player.sprite.alpha = 1
+        end
+    end
+end
+
 function Mod:getActionButtons(battler, btn_types)
     if battler and battler.chara and battler.chara.id == "ralsei" then
         if Game.battle and Game.battle.redacted_mercy_locked then
@@ -67,4 +87,31 @@ function Mod:postUpdate()
             Game.battle.battle_ui:removeFX("sealed_battle_ui_red")
         end
     end
+end
+
+function Mod:init()
+    self.voice_timer = 0
+end
+
+function Mod:update()
+    self.voice_timer = math.max(0, self.voice_timer - DTMULT)
+end
+
+function Mod:onTextSound(sound, node)
+    if sound == "snd_wngdng" then
+        if self.voice_timer <= 0 then
+            Assets.playSound(Utils.pick({
+                "voice/snd_wngdng1",
+                "voice/snd_wngdng2",
+                "voice/snd_wngdng3",
+                "voice/snd_wngdng4",
+                "voice/snd_wngdng5",
+                "voice/snd_wngdng6",
+                "voice/snd_wngdng7"
+            }))
+            self.voice_timer = 2
+        end
+        return true
+    end
+    return false
 end

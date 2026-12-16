@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 10,
-  nextobjectid = 16,
+  nextobjectid = 17,
   backgroundcolor = { 0, 0, 0 },
   properties = {
     ["inside"] = true,
@@ -359,6 +359,23 @@ return {
             ["chase"] = false,
             ["encounter"] = "tainted_vessel",
             ["once"] = false
+          }
+        },
+        {
+          id = 16,
+          name = "npc",
+          type = "",
+          shape = "rectangle",
+          x = 560,
+          y = 200,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["actor"] = "susie",
+            ["cutscene"] = "debug.open_console"
           }
         }
       }

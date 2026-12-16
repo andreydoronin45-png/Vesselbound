@@ -1,0 +1,11 @@
+{
+    "id": "even_less_basic_vessel",
+    "authors": [
+        "RiotNeko", // New VESSEL sprites and library
+        "Telejaba", // VESSEL library base
+        "SadDiamondMan", // Original VESSEL library
+        "Segoe" // Original GONER Human sprites
+    ],
+    "version": "v0.1.0",
+    "engineVer": "v0.10.0-dev",
+}
