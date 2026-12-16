@@ -93,25 +93,26 @@ function Mod:init()
     self.voice_timer = 0
 end
 
-function Mod:update()
+function Mod:preUpdate(dt)
     self.voice_timer = math.max(0, self.voice_timer - DTMULT)
 end
 
 function Mod:onTextSound(sound, node)
     if sound == "snd_wngdng" then
         if self.voice_timer <= 0 then
-            Assets.playSound(Utils.pick({
-                "voice/snd_wngdng1",
-                "voice/snd_wngdng2",
+            Assets.playSound(Utils.pick{
+                "voice/snd_wngdng1", 
+                "voice/snd_wngdng2", 
                 "voice/snd_wngdng3",
-                "voice/snd_wngdng4",
-                "voice/snd_wngdng5",
-                "voice/snd_wngdng6",
-                "voice/snd_wngdng7"
-            }))
+				"voice/snd_wngdng4",
+				"voice/snd_wngdng5",
+				"voice/snd_wngdng6",
+				"voice/snd_wngdng7"})
             self.voice_timer = 2
         end
         return true
     end
-    return false
+	return false
 end
+
+
